@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #030305;
-    --panel: rgba(9, 6, 12, 0.9);
+    --panel: rgba(9, 6, 12, 0.88);
     --crimson: #ff084a;
     --crimson-glow: rgba(255, 8, 74, 0.42);
     --line: rgba(255, 8, 74, 0.55);
@@ -29,7 +29,36 @@
     perspective: 1600px;
   }
 
-  /* 4D perspective floor */
+  /* 3D-BG-START */
+  .bg-3d-wrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1400px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bg-3d-card {
+    width: min(115vw, 1280px);
+    height: min(115vh, 860px);
+    background: url("/dark.jpg") center / cover no-repeat;
+    opacity: 0.62;
+    filter: saturate(1.35) contrast(1.2) brightness(0.92);
+    border-radius: 36px;
+    transform-style: preserve-3d;
+    animation: spin3dBg 28s linear infinite;
+    mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 96%);
+  }
+  @keyframes spin3dBg {
+    0%   { transform: translateZ(-260px) rotateX(18deg) rotateY(0deg) scale(1.25); }
+    50%  { transform: translateZ(-220px) rotateX(24deg) rotateY(180deg) scale(1.32); }
+    100% { transform: translateZ(-260px) rotateX(18deg) rotateY(360deg) scale(1.25); }
+  }
+  /* 3D-BG-END */
+
   .floor {
     position: fixed;
     inset: -60%;
@@ -40,14 +69,14 @@
     transform: rotateX(68deg);
     animation: floorScroll 10s linear infinite;
     pointer-events: none;
-    mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 96%);
+    mask-image: radial-gradient(circle at 50% 55%, #000 18%, transparent 72%);
+    z-index: 1;
   }
   @keyframes floorScroll {
     from { background-position: 0 0; }
     to { background-position: 0 56px; }
   }
 
-  /* Ambient floating light core */
   .core {
     position: fixed;
     width: 620px;
@@ -57,10 +86,12 @@
     filter: blur(28px);
     pointer-events: none;
     transform: translateZ(-200px);
+    z-index: 1;
   }
 
   .shell {
     position: relative;
+    z-index: 2;
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 22px;
@@ -85,7 +116,6 @@
     pointer-events: none;
   }
 
-  /* Auth gate */
   #gate {
     width: min(92vw, 390px);
     padding: 40px 30px;
@@ -131,7 +161,6 @@
   #gate .btn-primary { width: 100%; padding: 14px; margin-top: 14px; }
   #err { color: #ff5c8a; font-size: 0.82rem; margin-top: 12px; min-height: 18px; }
 
-  /* Chat stage */
   #chat {
     display: none;
     width: min(96vw, 940px);
@@ -180,7 +209,22 @@
     border-color: var(--crimson);
   }
 
+  /* Neon skulls layer inside the chat stream only */
+  .skull-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+    opacity: 0.24;
+  }
+  .skull-layer svg {
+    width: 100%;
+    height: 100%;
+  }
+
   #stream {
+    position: relative;
     flex: 1;
     padding: 24px 26px;
     overflow-y: auto;
@@ -188,22 +232,29 @@
     flex-direction: column;
     gap: 12px;
     scroll-behavior: smooth;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(255, 8, 74, 0.08), rgba(4, 3, 7, 0.78) 72%);
+  }
+  #stream > * {
+    position: relative;
+    z-index: 1;
   }
   .bubble {
     max-width: 72%;
     padding: 12px 16px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    background: rgba(12, 8, 16, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     animation: rise 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     word-break: break-word;
+    backdrop-filter: blur(6px);
   }
   .bubble.mine {
     align-self: flex-end;
-    background: linear-gradient(145deg, rgba(255, 8, 74, 0.32), rgba(110, 0, 34, 0.55));
-    border-color: rgba(255, 8, 74, 0.65);
-    box-shadow: 0 12px 32px rgba(255, 8, 74, 0.2);
+    background: linear-gradient(145deg, rgba(255, 8, 74, 0.36), rgba(110, 0, 34, 0.65));
+    border-color: rgba(255, 8, 74, 0.72);
+    box-shadow: 0 12px 32px rgba(255, 8, 74, 0.24);
   }
   .who {
     font-size: 0.68rem;
@@ -218,7 +269,7 @@
     font-size: 0.7rem;
     letter-spacing: 2.5px;
     text-transform: uppercase;
-    color: rgba(255, 130, 168, 0.7);
+    color: rgba(255, 130, 168, 0.75);
     padding: 6px 0;
   }
   @keyframes rise {
@@ -231,41 +282,10 @@
     display: flex;
     gap: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba(3, 3, 6, 0.78);
+    background: rgba(3, 3, 6, 0.85);
   }
   #msgInput { flex: 1; }
   #sendBtn { padding: 0 26px; font-size: 0.84rem; }
-/* 3D-BG-START */
-  .bg-3d-wrap {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 1400px;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .bg-3d-card {
-    width: min(115vw, 1280px);
-    height: min(115vh, 860px);
-    background: url("/dark.webp") center / cover no-repeat;
-    opacity: 0.62;
-    filter: saturate(1.35) contrast(1.2) brightness(0.92);
-    border-radius: 36px;
-    transform-style: preserve-3d;
-    animation: spin3dBg 28s linear infinite;
-    mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 96%);
-  }
-  @keyframes spin3dBg {
-    0%   { transform: translateZ(-260px) rotateX(18deg) rotateY(0deg) scale(1.25); }
-    50%  { transform: translateZ(-220px) rotateX(24deg) rotateY(180deg) scale(1.32); }
-    100% { transform: translateZ(-260px) rotateX(18deg) rotateY(360deg) scale(1.25); }
-  }
-  .floor, .core { z-index: 1; }
-  .shell { z-index: 2; }
-  /* 3D-BG-END */
 </style>
 </head>
 <body>
@@ -290,7 +310,32 @@
         <button id="clearBtn">CLEAR</button>
       </div>
     </div>
-    <div id="stream"></div>
+    <div id="stream">
+      <div class="skull-layer" aria-hidden="true">
+        <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <pattern id="neonSkulls" width="160" height="160" patternUnits="userSpaceOnUse">
+              <g transform="translate(80,80)" fill="none" stroke-width="2.2">
+                <path d="M-26,-8 C-26,-32 26,-32 26,-8 C26,6 18,14 14,18 L14,32 L-14,32 L-14,18 C-18,14 -26,6 -26,-8 Z"
+                      stroke="#ff1b5b" style="filter:drop-shadow(0 0 6px #ff084a)"/>
+                <circle cx="-10" cy="-6" r="6" stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
+                <circle cx="10" cy="-6" r="6" stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
+                <path d="M0,1 L-4,11 L4,11 Z" stroke="#ff1b5b"/>
+                <path d="M-8,23 L-8,32 M0,23 L0,32 M8,23 L8,32" stroke="#ffffff"/>
+              </g>
+              <g transform="translate(24,26) scale(0.55)" fill="none" stroke-width="2.4">
+                <path d="M-26,-8 C-26,-32 26,-32 26,-8 C26,6 18,14 14,18 L14,32 L-14,32 L-14,18 C-18,14 -26,6 -26,-8 Z"
+                      stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
+                <circle cx="-10" cy="-6" r="6" stroke="#ff1b5b"/>
+                <circle cx="10" cy="-6" r="6" stroke="#ff1b5b"/>
+                <path d="M-8,24 L8,24" stroke="#ff1b5b"/>
+              </g>
+            </pattern>
+          </defs>
+          <rect width="800" height="500" fill="url(#neonSkulls)"/>
+        </svg>
+      </div>
+    </div>
     <div id="dock">
       <input id="msgInput" class="field" placeholder="Write message..." autocomplete="off" />
       <button id="sendBtn" class="btn-primary">SEND</button>
@@ -304,6 +349,7 @@
   const enterBtn = document.getElementById('enterBtn');
   const errEl = document.getElementById('err');
   const stream = document.getElementById('stream');
+  const skullLayer = stream.querySelector('.skull-layer');
   const msgInput = document.getElementById('msgInput');
   const sendBtn = document.getElementById('sendBtn');
   const nickInput = document.getElementById('nickInput');
@@ -316,6 +362,12 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, m => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[m]));
+
+  function resetStream() {
+    [...stream.children].forEach(el => {
+      if (el !== skullLayer) el.remove();
+    });
+  }
 
   function addNote(text) {
     const d = document.createElement('div');
@@ -355,14 +407,14 @@
         authed = true;
         gate.style.display = 'none';
         chat.style.display = 'flex';
-        stream.innerHTML = '';
+        resetStream();
         (data.history || []).forEach(addBubble);
         msgInput.focus();
       } else if (data.type === 'auth_fail') {
         errEl.textContent = 'INVALID KEY';
         passInput.value = '';
       } else if (data.type === 'cleared') {
-        stream.innerHTML = '';
+        resetStream();
         addNote('CLEARED');
       } else if (data.type === 'msg') {
         addBubble(data);
