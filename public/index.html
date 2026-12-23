@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>КУР ОТ ОВЦА</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 20%, #1a000d 0%, #050508 65%, #000 100%);
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, monospace;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1200px;
+  }
+
+  /* 4D GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -50%;
+    background-image:
+      linear-gradient(rgba(255, 0, 76, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 0, 76, 0.14) 1px, transparent 1px);
+    background-size: 48px 48px;
+    transform: rotateX(62deg) translateY(0);
+    animation: gridMove 8s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to { background-position: 0 48px; }
+  }
+
+  /* GATE MODAL */
+  #gate {
+    position: relative;
+    z-index: 2;
+    width: min(92vw, 380px);
+    padding: 32px 24px;
+    background: rgba(10, 10, 16, 0.85);
+    border: 1px solid #ff004c;
+    border-radius: 18px;
+    box-shadow: 0 0 40px rgba(255, 0, 76, 0.35), inset 0 0 24px rgba(255, 0, 76, 0.12);
+    backdrop-filter: blur(12px);
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease;
+    text-align: center;
+  }
+  #gate h1 {
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    color: #ff1e62;
+    text-shadow: 0 0 14px rgba(255, 0, 76, 0.8);
+    margin-bottom: 18px;
+  }
+  #passInput {
+    width: 100%;
+    padding: 14px 16px;
+    background: #07070c;
+    border: 1px solid #ff004c66;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-align: center;
+    outline: none;
+  }
+  #passInput:focus {
+    border-color: #ff004c;
+    box-shadow: 0 0 16px rgba(255, 0, 76, 0.5);
+  }
+  #enterBtn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #ff004c, #b80036);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 0, 76, 0.45);
+  }
+  #err { color: #ff4d7d; font-size: 0.85rem; margin-top: 10px; min-height: 18px; }
+
+  /* 4D VIP CHAT */
+  #chat {
+    display: none;
+    position: relative;
+    z-index: 2;
+    width: min(96vw, 760px);
+    height: 90dvh;
+    flex-direction: column;
+    background: rgba(8, 8, 14, 0.88);
+    border: 1px solid #ff004c;
+    border-radius: 20px;
+    box-shadow: 0 0 55px rgba(255, 0, 76, 0.3), inset 0 0 30px rgba(255, 0, 76, 0.08);
+    backdrop-filter: blur(16px);
+    overflow: hidden;
+  }
+  #chatHeader {
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(90deg, rgba(255,0,76,0.22), rgba(0,0,0,0.6));
+    border-bottom: 1px solid #ff004c55;
+  }
+  #chatHeader .title { font-weight: 800; letter-spacing: 2px; color: #ff2a6d; text-shadow: 0 0 10px #ff004c; }
+  #nickInput {
+    background: #0b0b12;
+    border: 1px solid #ff004c66;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 8px;
+    width: 120px;
+    font-size: 0.85rem;
+    outline: none;
+  }
+  #messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(255, 0, 76, 0.14);
+    border: 1px solid rgba(255, 0, 76, 0.4);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    animation: popIn 0.18s ease-out;
+    word-wrap: break-word;
+  }
+  .msg.mine {
+    align-self: flex-end;
+    background: linear-gradient(135deg, rgba(255,0,76,0.4), rgba(110,0,40,0.6));
+    border-color: #ff2a6d;
+  }
+  .meta { font-size: 0.72rem; color: #ff85a9; margin-bottom: 3px; }
+  .sys {
+    align-self: center;
+    font-size: 0.75rem;
+    color: #00f0ff;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+    padding: 4px 10px;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  #composer {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border-top: 1px solid #ff004c55;
+    background: rgba(5, 5, 10, 0.9);
+  }
+  #msgInput {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #ff004c66;
+    background: #0c0c14;
+    color: #fff;
+    outline: none;
+    font-size: 0.95rem;
+  }
+  #sendBtn {
+    padding: 0 20px;
+    border: none;
+    border-radius: 10px;
+    background: #ff004c;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 16px rgba(255, 0, 76, 0.5);
+  }
+</style>
+</head>
+<body>
+  <div id="gate">
+    <h1>КУР ОТ ОВЦА</h1>
+    <input id="passInput" type="password" placeholder="Въведи парола..." autocomplete="off" />
+    <button id="enterBtn">ВЛЕЗ</button>
+    <div id="err"></div>
+  </div>
+
+  <div id="chat">
+    <div id="chatHeader">
+      <div class="title">4D VIP · КУР ОТ ОВЦА</div>
+      <input id="nickInput" value="АГЕНТ" maxlength="20" title="Прякор" />
+    </div>
+    <div id="messages"></div>
+    <div id="composer">
+      <input id="msgInput" placeholder="Пиши тук..." autocomplete="off" />
+      <button id="sendBtn">ПРАТИ</button>
+    </div>
+  </div>
+
+<script>
+  const gate = document.getElementById('gate');
+  const chat = document.getElementById('chat');
+  const passInput = document.getElementById('passInput');
+  const enterBtn = document.getElementById('enterBtn');
+  const errEl = document.getElementById('err');
+  const messages = document.getElementById('messages');
+  const msgInput = document.getElementById('msgInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const nickInput = document.getElementById('nickInput');
+
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const ws = new WebSocket(`${proto}//${location.host}`);
+
+  ws.onmessage = (e) => {
+    const data = JSON.parse(e.data);
+    if (data.type === 'auth_ok') {
+      gate.style.display = 'none';
+      chat.style.display = 'flex';
+      msgInput.focus();
+    } else if (data.type === 'auth_fail') {
+      errEl.textContent = 'Грешна парола!';
+      passInput.value = '';
+    } else if (data.type === 'system') {
+      const div = document.createElement('div');
+      div.className = 'sys';
+      div.textContent = data.text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    } else if (data.type === 'msg') {
+      const myNick = (nickInput.value || 'АГЕНТ').trim();
+      const div = document.createElement('div');
+      div.className = 'msg' + (data.user === myNick ? ' mine' : '');
+      div.innerHTML = `<div class="meta">${esc(data.user)} · ${esc(data.time)}</div><div>${esc(data.text)}</div>`;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+  };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function tryAuth() {
+    ws.send(JSON.stringify({ type: 'auth', pass: passInput.value.trim() }));
+  }
+
+  function sendMsg() {
+    const text = msgInput.value.trim();
+    if (!text) return;
+    ws.send(JSON.stringify({ type: 'msg', user: nickInput.value.trim() || 'АГЕНТ', text }));
+    msgInput.value = '';
+  }
+
+  enterBtn.onclick = tryAuth;
+  passInput.onkeydown = (e) => { if (e.key === 'Enter') tryAuth(); };
+  sendBtn.onclick = sendMsg;
+  msgInput.onkeydown = (e) => { if (e.key === 'Enter') sendMsg(); };
+
+  // Subtle 4D tilt on gate
+  document.addEventListener('mousemove', (e) => {
+    if (gate.style.display === 'none') return;
+    const x = (e.clientX / window.innerWidth - 0.5) * 14;
+    const y = (e.clientY / window.innerHeight - 0.5) * -14;
+    gate.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+  });
+</script>
+</body>
+</html>
