@@ -12,7 +12,21 @@ const SECRET_PASS = 'ADMIRALERROR';
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-const clients = new Set();
+const clients = new Map(); // ws -> { user: string }
+let history = [];
+
+function broadcast(obj, exceptWs = null) {
+  const str = JSON.stringify(obj);
+  for (const [client] of clients) {
+    if (client !== exceptWs && client.readyState === 1) {
+      client.send(str);
+    }
+  }
+}
+
+function broadcastOnline() {
+  broadcast({ type: 'online', count: clients.size });
+}
 
 wss.on('connection', (ws) => {
   let authed = false;
@@ -28,40 +42,86 @@ wss.on('connection', (ws) => {
     if (!authed) {
       if (data.type === 'auth' && data.pass === SECRET_PASS) {
         authed = true;
-        clients.add(ws);
-        ws.send(JSON.stringify({ type: 'auth_ok', online: clients.size }));
-        broadcast({ type: 'system', text: '>>> ВРЪЗКАТА Е УСТАНОВЕНА [ONLINE: ' + clients.size + ']' });
+        const user = (data.user || 'ADMIRAL').toString().trim().slice(0, 20) || 'ADMIRAL';
+        clients.set(ws, { user });
+        ws.send(JSON.stringify({
+          type: 'auth_ok',
+          online: clients.size,
+          history: history.slice(-60)
+        }));
+        broadcastOnline();
+        broadcast({
+          type: 'system',
+          text: `NODE LINKED // ${user} ONLINE [${clients.size}]`
+        });
       } else {
         ws.send(JSON.stringify({ type: 'auth_fail' }));
       }
       return;
     }
 
+    const meta = clients.get(ws) || { user: 'AGENT' };
+
+    if (data.type === 'nick' && typeof data.user === 'string') {
+      const nextUser = data.user.trim().slice(0, 20) || 'AGENT';
+      const prev = meta.user;
+      meta.user = nextUser;
+      clients.set(ws, meta);
+      if (prev !== nextUser) {
+        broadcast({ type: 'system', text: `CALLSIGN ${prev} -> ${nextUser}` });
+      }
+      return;
+    }
+
+    if (data.type === 'typing') {
+      broadcast({ type: 'typing', user: meta.user, active: Boolean(data.active) }, ws);
+      return;
+    }
+
+    if (data.type === 'clear_all') {
+      history = [];
+      broadcast({ type: 'cleared', by: meta.user });
+      return;
+    }
+
     if (data.type === 'msg' && typeof data.text === 'string' && data.text.trim()) {
+      const text = data.text.trim().slice(0, 1200);
+      if (text === '/clear') {
+        history = [];
+        broadcast({ type: 'cleared', by: meta.user });
+        return;
+      }
       const payload = {
         type: 'msg',
-        user: (data.user || 'АГЕНТ').slice(0, 20),
-        text: data.text.trim().slice(0, 1000),
-        time: new Date().toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        user: meta.user,
+        text,
+        time: new Date().toLocaleTimeString('bg-BG', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        })
       };
+      history.push(payload);
+      if (history.length > 120) history = history.slice(-120);
       broadcast(payload);
     }
   });
 
   ws.on('close', () => {
-    if (clients.delete(ws)) {
-      broadcast({ type: 'system', text: '>>> ЕДИН АГЕНТ ИЗЛЕЗЕ [ONLINE: ' + clients.size + ']' });
+    if (!authed) return;
+    const meta = clients.get(ws);
+    clients.delete(ws);
+    broadcastOnline();
+    if (meta) {
+      broadcast({
+        type: 'system',
+        text: `NODE DROPPED // ${meta.user} OFFLINE [${clients.size}]`
+      });
     }
   });
 });
 
-function broadcast(obj) {
-  const str = JSON.stringify(obj);
-  for (const client of clients) {
-    if (client.readyState === 1) client.send(str);
-  }
-}
-
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`KUR OT OVCA 4D VIP CHAT ready on http://0.0.0.0:${PORT}`);
+  console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
 });

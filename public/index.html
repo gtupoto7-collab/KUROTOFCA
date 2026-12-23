@@ -3,208 +3,291 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>КУР ОТ ОВЦА</title>
+<title>KUR OT OVCA // VIP HUD</title>
 <style>
+  :root {
+    --bg: #040407;
+    --panel: rgba(11, 8, 15, 0.86);
+    --crimson: #ff004c;
+    --crimson-soft: rgba(255, 0, 76, 0.28);
+    --cyan: #00f0ff;
+    --text: #f5f5fa;
+    --muted: #ff8fb0;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: radial-gradient(circle at 50% 20%, #1a000d 0%, #050508 65%, #000 100%);
-    color: #fff;
-    font-family: 'Segoe UI', system-ui, monospace;
+    background:
+      radial-gradient(circle at 50% 10%, rgba(255, 0, 76, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', 'Consolas', 'Segoe UI', monospace;
     height: 100dvh;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    perspective: 1200px;
+    perspective: 1400px;
   }
 
-  /* 4D GRID BACKGROUND */
-  body::before {
-    content: '';
+  /* 4D perspective grid + scanlines */
+  .grid-4d {
     position: fixed;
-    inset: -50%;
+    inset: -55%;
     background-image:
-      linear-gradient(rgba(255, 0, 76, 0.14) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 0, 76, 0.14) 1px, transparent 1px);
-    background-size: 48px 48px;
-    transform: rotateX(62deg) translateY(0);
-    animation: gridMove 8s linear infinite;
-    z-index: 0;
+      linear-gradient(rgba(255, 0, 76, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 0, 76, 0.16) 1px, transparent 1px);
+    background-size: 52px 52px;
+    transform: rotateX(64deg);
+    animation: gridShift 9s linear infinite;
     pointer-events: none;
+    z-index: 0;
   }
-  @keyframes gridMove {
+  @keyframes gridShift {
     from { background-position: 0 0; }
-    to { background-position: 0 48px; }
+    to { background-position: 0 52px; }
+  }
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 1;
   }
 
-  /* GATE MODAL */
-  #gate {
+  .hud-frame {
     position: relative;
     z-index: 2;
-    width: min(92vw, 380px);
-    padding: 32px 24px;
-    background: rgba(10, 10, 16, 0.85);
-    border: 1px solid #ff004c;
+    background: var(--panel);
+    border: 1px solid rgba(255, 0, 76, 0.72);
     border-radius: 18px;
-    box-shadow: 0 0 40px rgba(255, 0, 76, 0.35), inset 0 0 24px rgba(255, 0, 76, 0.12);
-    backdrop-filter: blur(12px);
+    box-shadow:
+      0 0 45px rgba(255, 0, 76, 0.28),
+      inset 0 0 28px rgba(255, 0, 76, 0.1);
+    backdrop-filter: blur(16px);
     transform-style: preserve-3d;
-    transition: transform 0.25s ease;
+    transition: transform 0.18s ease-out;
+  }
+  .hud-frame::before, .hud-frame::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: var(--cyan);
+    pointer-events: none;
+  }
+  .hud-frame::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 8px; }
+  .hud-frame::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 8px; }
+
+  /* GATE */
+  #gate {
+    width: min(92vw, 400px);
+    padding: 34px 26px;
     text-align: center;
+  }
+  .tag {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 8px;
   }
   #gate h1 {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     letter-spacing: 3px;
-    color: #ff1e62;
-    text-shadow: 0 0 14px rgba(255, 0, 76, 0.8);
-    margin-bottom: 18px;
+    color: #ff2a6d;
+    text-shadow: 0 0 18px rgba(255, 0, 76, 0.85);
+    margin-bottom: 20px;
   }
-  #passInput {
+  .hud-input {
     width: 100%;
-    padding: 14px 16px;
-    background: #07070c;
-    border: 1px solid #ff004c66;
+    padding: 13px 15px;
+    background: rgba(5, 5, 10, 0.92);
+    border: 1px solid rgba(255, 0, 76, 0.5);
     border-radius: 10px;
     color: #fff;
-    font-size: 1rem;
+    font-family: inherit;
+    font-size: 0.95rem;
     letter-spacing: 2px;
-    text-align: center;
     outline: none;
   }
-  #passInput:focus {
-    border-color: #ff004c;
-    box-shadow: 0 0 16px rgba(255, 0, 76, 0.5);
+  .hud-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
   }
-  #enterBtn {
-    width: 100%;
-    margin-top: 14px;
-    padding: 13px;
-    border: none;
+  .hud-btn {
+    padding: 12px 18px;
+    border: 1px solid rgba(255, 0, 76, 0.9);
     border-radius: 10px;
-    background: linear-gradient(90deg, #ff004c, #b80036);
+    background: linear-gradient(135deg, #ff004c, #8a002b);
     color: #fff;
+    font-family: inherit;
     font-weight: 700;
     letter-spacing: 2px;
     cursor: pointer;
-    box-shadow: 0 0 20px rgba(255, 0, 76, 0.45);
+    box-shadow: 0 0 22px rgba(255, 0, 76, 0.45);
+    transition: transform 0.12s ease, filter 0.12s ease;
   }
-  #err { color: #ff4d7d; font-size: 0.85rem; margin-top: 10px; min-height: 18px; }
+  .hud-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .hud-btn:active { transform: translateY(1px); }
+  #gate .hud-btn { width: 100%; margin-top: 14px; }
+  #err { color: #ff5c8a; font-size: 0.82rem; margin-top: 12px; min-height: 18px; }
 
-  /* 4D VIP CHAT */
+  /* CHAT */
   #chat {
     display: none;
-    position: relative;
-    z-index: 2;
-    width: min(96vw, 760px);
-    height: 90dvh;
+    width: min(96vw, 860px);
+    height: 91dvh;
     flex-direction: column;
-    background: rgba(8, 8, 14, 0.88);
-    border: 1px solid #ff004c;
-    border-radius: 20px;
-    box-shadow: 0 0 55px rgba(255, 0, 76, 0.3), inset 0 0 30px rgba(255, 0, 76, 0.08);
-    backdrop-filter: blur(16px);
     overflow: hidden;
   }
   #chatHeader {
-    padding: 14px 18px;
+    padding: 13px 18px;
     display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     justify-content: space-between;
     align-items: center;
-    background: linear-gradient(90deg, rgba(255,0,76,0.22), rgba(0,0,0,0.6));
-    border-bottom: 1px solid #ff004c55;
+    background: linear-gradient(90deg, rgba(255,0,76,0.22), rgba(0,240,255,0.06), rgba(0,0,0,0.65));
+    border-bottom: 1px solid rgba(255, 0, 76, 0.45);
   }
-  #chatHeader .title { font-weight: 800; letter-spacing: 2px; color: #ff2a6d; text-shadow: 0 0 10px #ff004c; }
+  .brand-wrap { display: flex; align-items: center; gap: 12px; }
+  .pulse {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #00ff9d;
+    box-shadow: 0 0 12px #00ff9d;
+    animation: pulseAnim 1.8s infinite;
+  }
+  @keyframes pulseAnim {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+  .title { font-weight: 800; letter-spacing: 2px; color: #ff3377; text-shadow: 0 0 12px rgba(255,0,76,0.8); }
+  .badge {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 240, 255, 0.5);
+    color: var(--cyan);
+    background: rgba(0, 240, 255, 0.08);
+  }
+  .controls { display: flex; align-items: center; gap: 8px; }
   #nickInput {
-    background: #0b0b12;
-    border: 1px solid #ff004c66;
-    color: #fff;
+    width: 128px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+  }
+  .mini-btn {
     padding: 6px 10px;
     border-radius: 8px;
-    width: 120px;
-    font-size: 0.85rem;
-    outline: none;
+    border: 1px solid rgba(255, 0, 76, 0.55);
+    background: rgba(15, 10, 20, 0.85);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
   }
+  .mini-btn:hover { color: #fff; border-color: var(--cyan); }
+
   #messages {
     flex: 1;
-    padding: 16px;
+    padding: 18px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
   .msg {
-    max-width: 82%;
-    padding: 10px 14px;
+    max-width: 78%;
+    padding: 11px 15px;
     border-radius: 14px;
-    background: rgba(255, 0, 76, 0.14);
-    border: 1px solid rgba(255, 0, 76, 0.4);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
-    animation: popIn 0.18s ease-out;
-    word-wrap: break-word;
+    background: rgba(255, 0, 76, 0.12);
+    border: 1px solid rgba(255, 0, 76, 0.38);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+    animation: msgIn 0.18s ease-out;
+    word-break: break-word;
+    cursor: pointer;
   }
   .msg.mine {
     align-self: flex-end;
-    background: linear-gradient(135deg, rgba(255,0,76,0.4), rgba(110,0,40,0.6));
+    background: linear-gradient(135deg, rgba(255, 0, 76, 0.36), rgba(90, 0, 34, 0.68));
     border-color: #ff2a6d;
   }
-  .meta { font-size: 0.72rem; color: #ff85a9; margin-bottom: 3px; }
+  .meta {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
   .sys {
     align-self: center;
-    font-size: 0.75rem;
-    color: #00f0ff;
-    text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
-    padding: 4px 10px;
+    font-size: 0.74rem;
+    letter-spacing: 1px;
+    color: var(--cyan);
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+    padding: 4px 12px;
   }
-  @keyframes popIn {
-    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
     to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  #typingBar {
+    min-height: 20px;
+    padding: 0 18px 4px;
+    font-size: 0.74rem;
+    color: var(--cyan);
+    letter-spacing: 1px;
   }
   #composer {
     display: flex;
     gap: 10px;
-    padding: 12px;
-    border-top: 1px solid #ff004c55;
-    background: rgba(5, 5, 10, 0.9);
-  }
-  #msgInput {
-    flex: 1;
     padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #ff004c66;
-    background: #0c0c14;
-    color: #fff;
-    outline: none;
-    font-size: 0.95rem;
+    border-top: 1px solid rgba(255, 0, 76, 0.45);
+    background: rgba(5, 5, 10, 0.92);
   }
-  #sendBtn {
-    padding: 0 20px;
-    border: none;
-    border-radius: 10px;
-    background: #ff004c;
-    color: #fff;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 0 16px rgba(255, 0, 76, 0.5);
-  }
+  #msgInput { letter-spacing: 0.5px; }
 </style>
 </head>
 <body>
-  <div id="gate">
+  <div class="grid-4d"></div>
+  <div class="scanlines"></div>
+
+  <div id="gate" class="hud-frame">
+    <div class="tag">SECURE NODE // VIP</div>
     <h1>КУР ОТ ОВЦА</h1>
-    <input id="passInput" type="password" placeholder="Въведи парола..." autocomplete="off" />
-    <button id="enterBtn">ВЛЕЗ</button>
+    <input id="passInput" class="hud-input" type="password" placeholder="KEY..." autocomplete="off" />
+    <button id="enterBtn" class="hud-btn">AUTH</button>
     <div id="err"></div>
   </div>
 
-  <div id="chat">
+  <div id="chat" class="hud-frame">
     <div id="chatHeader">
-      <div class="title">4D VIP · КУР ОТ ОВЦА</div>
-      <input id="nickInput" value="АГЕНТ" maxlength="20" title="Прякор" />
+      <div class="brand-wrap">
+        <span id="statusDot" class="pulse"></span>
+        <span class="title">4D VIP · КУР ОТ ОВЦА</span>
+        <span id="onlineBadge" class="badge">ONLINE: 1</span>
+      </div>
+      <div class="controls">
+        <input id="nickInput" class="hud-input" value="ADMIRAL" maxlength="20" title="Callsign" />
+        <button id="soundBtn" class="mini-btn" title="Audio ping">SFX: ON</button>
+        <button id="clearBtn" class="mini-btn" title="Clear chat for both">/CLEAR</button>
+      </div>
     </div>
     <div id="messages"></div>
+    <div id="typingBar"></div>
     <div id="composer">
-      <input id="msgInput" placeholder="Пиши тук..." autocomplete="off" />
-      <button id="sendBtn">ПРАТИ</button>
+      <input id="msgInput" class="hud-input" placeholder="Transmit packet... (or /clear)" autocomplete="off" />
+      <button id="sendBtn" class="hud-btn">SEND</button>
     </div>
   </div>
 
@@ -215,50 +298,120 @@
   const enterBtn = document.getElementById('enterBtn');
   const errEl = document.getElementById('err');
   const messages = document.getElementById('messages');
+  const typingBar = document.getElementById('typingBar');
   const msgInput = document.getElementById('msgInput');
   const sendBtn = document.getElementById('sendBtn');
   const nickInput = document.getElementById('nickInput');
+  const onlineBadge = document.getElementById('onlineBadge');
+  const statusDot = document.getElementById('statusDot');
+  const soundBtn = document.getElementById('soundBtn');
+  const clearBtn = document.getElementById('clearBtn');
 
-  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const ws = new WebSocket(`${proto}//${location.host}`);
+  let ws;
+  let authed = false;
+  let sfxOn = true;
+  let typingTimer = null;
+  let reconnectTimer = null;
 
-  ws.onmessage = (e) => {
-    const data = JSON.parse(e.data);
-    if (data.type === 'auth_ok') {
-      gate.style.display = 'none';
-      chat.style.display = 'flex';
-      msgInput.focus();
-    } else if (data.type === 'auth_fail') {
-      errEl.textContent = 'Грешна парола!';
-      passInput.value = '';
-    } else if (data.type === 'system') {
-      const div = document.createElement('div');
-      div.className = 'sys';
-      div.textContent = data.text;
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
-    } else if (data.type === 'msg') {
-      const myNick = (nickInput.value || 'АГЕНТ').trim();
-      const div = document.createElement('div');
-      div.className = 'msg' + (data.user === myNick ? ' mine' : '');
-      div.innerHTML = `<div class="meta">${esc(data.user)} · ${esc(data.time)}</div><div>${esc(data.text)}</div>`;
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
-    }
-  };
+  function beep() {
+    if (!sfxOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = 680;
+      gain.gain.value = 0.03;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.07);
+    } catch {}
+  }
 
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    return String(s).replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
+  }
+
+  function addSystem(text) {
+    const div = document.createElement('div');
+    div.className = 'sys';
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addMsg(data) {
+    const myNick = (nickInput.value || 'ADMIRAL').trim();
+    const div = document.createElement('div');
+    div.className = 'msg' + (data.user === myNick ? ' mine' : '');
+    div.innerHTML = `<div class="meta"><span>${esc(data.user)}</span><span>${esc(data.time)}</span></div><div>${esc(data.text)}</div>`;
+    div.onclick = () => navigator.clipboard?.writeText(data.text).catch(() => {});
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    if (data.user !== myNick) beep();
+  }
+
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(`${proto}//${location.host}`);
+
+    ws.onopen = () => {
+      statusDot.style.background = '#00ff9d';
+      if (authed) {
+        ws.send(JSON.stringify({ type: 'auth', pass: 'ADMIRALERROR', user: nickInput.value.trim() || 'ADMIRAL' }));
+      }
+    };
+
+    ws.onclose = () => {
+      statusDot.style.background = '#ff004c';
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(connect, 2200);
+    };
+
+    ws.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      if (data.type === 'auth_ok') {
+        authed = true;
+        gate.style.display = 'none';
+        chat.style.display = 'flex';
+        onlineBadge.textContent = `ONLINE: ${data.online}`;
+        messages.innerHTML = '';
+        (data.history || []).forEach(addMsg);
+        msgInput.focus();
+      } else if (data.type === 'auth_fail') {
+        errEl.textContent = 'ACCESS DENIED';
+        passInput.value = '';
+      } else if (data.type === 'online') {
+        onlineBadge.textContent = `ONLINE: ${data.count}`;
+      } else if (data.type === 'typing') {
+        typingBar.textContent = data.active ? `${data.user} IS TRANSMITTING...` : '';
+      } else if (data.type === 'cleared') {
+        messages.innerHTML = '';
+        typingBar.textContent = '';
+        addSystem(`BUFFER WIPED BY ${data.by}`);
+      } else if (data.type === 'system') {
+        addSystem(data.text);
+      } else if (data.type === 'msg') {
+        typingBar.textContent = '';
+        addMsg(data);
+      }
+    };
   }
 
   function tryAuth() {
-    ws.send(JSON.stringify({ type: 'auth', pass: passInput.value.trim() }));
+    const pass = passInput.value.trim();
+    if (!ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify({ type: 'auth', pass, user: nickInput.value.trim() || 'ADMIRAL' }));
   }
 
   function sendMsg() {
     const text = msgInput.value.trim();
-    if (!text) return;
-    ws.send(JSON.stringify({ type: 'msg', user: nickInput.value.trim() || 'АГЕНТ', text }));
+    if (!text || !ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify({ type: 'msg', text }));
+    ws.send(JSON.stringify({ type: 'typing', active: false }));
     msgInput.value = '';
   }
 
@@ -267,13 +420,39 @@
   sendBtn.onclick = sendMsg;
   msgInput.onkeydown = (e) => { if (e.key === 'Enter') sendMsg(); };
 
-  // Subtle 4D tilt on gate
+  msgInput.oninput = () => {
+    if (!ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify({ type: 'typing', active: true }));
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'typing', active: false }));
+    }, 1200);
+  };
+
+  nickInput.onchange = () => {
+    if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({ type: 'nick', user: nickInput.value.trim() || 'ADMIRAL' }));
+    }
+  };
+
+  soundBtn.onclick = () => {
+    sfxOn = !sfxOn;
+    soundBtn.textContent = `SFX: ${sfxOn ? 'ON' : 'OFF'}`;
+  };
+
+  clearBtn.onclick = () => {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'clear_all' }));
+  };
+
   document.addEventListener('mousemove', (e) => {
-    if (gate.style.display === 'none') return;
-    const x = (e.clientX / window.innerWidth - 0.5) * 14;
-    const y = (e.clientY / window.innerHeight - 0.5) * -14;
-    gate.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    const target = gate.style.display !== 'none' ? gate : null;
+    if (!target) return;
+    const x = (e.clientX / window.innerWidth - 0.5) * 12;
+    const y = (e.clientY / window.innerHeight - 0.5) * -12;
+    target.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
   });
+
+  connect();
 </script>
 </body>
 </html>
