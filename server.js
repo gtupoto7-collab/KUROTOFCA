@@ -1,149 +1,87 @@
 
-const cryptoRoom = require("crypto");
-
-const ADMIN_KEYS = new Set([
-  "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$$%+=-0)"
-]);
-
-const TIER1_KEYS = [
-  "ADMIRALERROR", "LINUXKILLER", "MEGATRON", "KRAKEN", "WAFFENSS",
-  "GESTAPO", "SECRET", "KUROTOFCA", "KUROTOVCA", "MARAUDER",
-  "AKUSAMORAIDJAK", "QUANTIUM", "MALIHERA", "MAJINO", "ZIGFRIT",
-  "MUSOLINI", "GRENADIRSKI", "PANZER1", "PANZER2", "PANZER 3"
-];
-
-const TIER2_KEYS = [
-  "931HHGR", "3489FGW", "523HDF2", "325HDU", "3I25EF",
-  "252IFE23", "342U324", "2346JUT", "GREWI342", "F09DGW",
-  "G9D9DWG", "DGIGDW", "QWRFE", "9F0DSWE9F"
-];
-
-function hashKey(k) {
-  return cryptoRoom.createHash("sha256").update(String(k).trim()).digest("hex").slice(0, 16);
-}
-
-const ROOM_REGISTRY = new Map();
-function registerKeys(keys, tier, prefix) {
-  keys.forEach((raw, i) => {
-    const id = hashKey(raw);
-    if (!ROOM_REGISTRY.has(id)) {
-      ROOM_REGISTRY.set(id, {
-        id,
-        tier,
-        label: `${prefix}-${String(i + 1).padStart(2, "0")}`,
-        history: [],
-        clients: new Set()
-      });
-    }
-  });
-}
-registerKeys(TIER1_KEYS, "T1", "ROOM");
-registerKeys(TIER2_KEYS, "T2", "VAULT");
-
-const ADMIN_ROOM_ID = "ADMIN_INNER_CIRCLE";
-ROOM_REGISTRY.set(ADMIN_ROOM_ID, {
-  id: ADMIN_ROOM_ID,
-  tier: "ADMIN",
-  label: "ADMIN-DASHBOARD",
-  history: [],
-  clients: new Set()
-});
-
-function resolveAuth(rawPass) {
-  const pass = String(rawPass || "").trim();
-  if (!pass) return null;
-  if (ADMIN_KEYS.has(pass)) {
-    return { room: ROOM_REGISTRY.get(ADMIN_ROOM_ID), isAdmin: true };
-  }
-  const room = ROOM_REGISTRY.get(hashKey(pass));
-  if (!room) return null;
-  return { room, isAdmin: false };
-}
-
-function getAdminStats() {
-  return Array.from(ROOM_REGISTRY.values()).map((r) => ({
-    id: r.id,
-    tier: r.tier,
-    label: r.label,
-    online: r.clients.size,
-    messages: r.history.length
-  }));
-}
-
-
-const cryptoRoom = require("crypto");
-
-const ADMIN_KEYS = new Set([
-  "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$$%+=-0)"
-]);
-
-const TIER1_KEYS = [
-  "ADMIRALERROR", "LINUXKILLER", "MEGATRON", "KRAKEN", "WAFFENSS",
-  "GESTAPO", "SECRET", "KUROTOFCA", "KUROTOVCA", "MARAUDER",
-  "AKUSAMORAIDJAK", "QUANTIUM", "MALIHERA", "MAJINO", "ZIGFRIT",
-  "MUSOLINI", "GRENADIRSKI", "PANZER1", "PANZER2", "PANZER 3"
-];
-
-const TIER2_KEYS = [
-  "931HHGR", "3489FGW", "523HDF2", "325HDU", "3I25EF",
-  "252IFE23", "342U324", "2346JUT", "GREWI342", "F09DGW",
-  "G9D9DWG", "DGIGDW", "QWRFE", "9F0DSWE9F"
-];
-
-function hashKey(k) {
-  return cryptoRoom.createHash("sha256").update(String(k).trim()).digest("hex").slice(0, 16);
-}
-
-const ROOM_REGISTRY = new Map();
-function registerKeys(keys, tier, prefix) {
-  keys.forEach((raw, i) => {
-    const id = hashKey(raw);
-    if (!ROOM_REGISTRY.has(id)) {
-      ROOM_REGISTRY.set(id, {
-        id,
-        tier,
-        label: `${prefix}-${String(i + 1).padStart(2, "0")}`,
-        history: [],
-        clients: new Set()
-      });
-    }
-  });
-}
-registerKeys(TIER1_KEYS, "T1", "ROOM");
-registerKeys(TIER2_KEYS, "T2", "VAULT");
-
-const ADMIN_ROOM_ID = "ADMIN_INNER_CIRCLE";
-ROOM_REGISTRY.set(ADMIN_ROOM_ID, {
-  id: ADMIN_ROOM_ID,
-  tier: "ADMIN",
-  label: "ADMIN-DASHBOARD",
-  history: [],
-  clients: new Set()
-});
-
-function resolveAuth(rawPass) {
-  const pass = String(rawPass || "").trim();
-  if (!pass) return null;
-  if (ADMIN_KEYS.has(pass)) {
-    return { room: ROOM_REGISTRY.get(ADMIN_ROOM_ID), isAdmin: true };
-  }
-  const room = ROOM_REGISTRY.get(hashKey(pass));
-  if (!room) return null;
-  return { room, isAdmin: false };
-}
-
-function getAdminStats() {
-  return Array.from(ROOM_REGISTRY.values()).map((r) => ({
-    id: r.id,
-    tier: r.tier,
-    label: r.label,
-    online: r.clients.size,
-    messages: r.history.length
-  }));
-}
-
 
 const express = require('express');
+
+const cryptoRoom = require("crypto");
+
+const ADMIN_KEYS = new Set([
+  "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$%+=-0)"
+]);
+
+const TIER1_KEYS = [
+  "ADMIRALERROR", "LINUXKILLER", "MEGATRON", "KRAKEN", "WAFFENSS",
+  "GESTAPO", "SECRET", "KUROTOFCA", "KUROTOVCA", "MARAUDER",
+  "AKUSAMORAIDJAK", "QUANTIUM", "MALIHERA", "MAJINO", "ZIGFRIT",
+  "MUSOLINI", "GRENADIRSKI", "PANZER1", "PANZER2", "PANZER 3"
+];
+
+const TIER2_KEYS = [
+  "931HHGR", "3489FGW", "523HDF2", "325HDU", "3I25EF",
+  "252IFE23", "342U324", "2346JUT", "GREWI342", "F09DGW",
+  "G9D9DWG", "DGIGDW", "QWRFE", "9F0DSWE9F"
+];
+
+function hashKey(k) {
+  return cryptoRoom.createHash("sha256").update(String(k).trim()).digest("hex").slice(0, 16);
+}
+
+const ROOM_REGISTRY = new Map();
+function registerKeys(keys, tier, prefix) {
+  keys.forEach((raw, i) => {
+    const id = hashKey(raw);
+    if (!ROOM_REGISTRY.has(id)) {
+      ROOM_REGISTRY.set(id, {
+        id,
+        tier,
+        label: `${prefix}-${String(i + 1).padStart(2, "0")}`,
+        history: [],
+        clients: new Set()
+      });
+    }
+  });
+}
+registerKeys(TIER1_KEYS, "T1", "ROOM");
+registerKeys(TIER2_KEYS, "T2", "VAULT");
+
+const ADMIN_ROOM_ID = "ADMIN_INNER_CIRCLE";
+ROOM_REGISTRY.set(ADMIN_ROOM_ID, {
+  id: ADMIN_ROOM_ID,
+  tier: "ADMIN",
+  label: "ADMIN-DASHBOARD",
+  history: [],
+  clients: new Set()
+});
+
+function resolveAuth(rawPass) {
+  const pass = String(rawPass || "").trim();
+  if (!pass) return null;
+  if (ADMIN_KEYS.has(pass)) {
+    return { room: ROOM_REGISTRY.get(ADMIN_ROOM_ID), isAdmin: true };
+  }
+  const room = ROOM_REGISTRY.get(hashKey(pass));
+  if (!room) return null;
+  return { room, isAdmin: false };
+}
+
+function getAdminStats() {
+  return Array.from(ROOM_REGISTRY.values()).map((r) => ({
+    id: r.id,
+    tier: r.tier,
+    label: r.label,
+    online: r.clients.size,
+    messages: r.history.length
+  }));
+}
+
+function broadcastRoom(roomId, payload) {
+  const room = ROOM_REGISTRY.get(roomId);
+  if (!room) return;
+  const raw = JSON.stringify(payload);
+  for (const c of room.clients) {
+    if (c.readyState === 1) c.send(raw);
+  }
+}
+
 const http = require('http');
 const path = require('path');
 const { WebSocketServer } = require('ws');
@@ -270,12 +208,3 @@ wss.on('connection', (ws) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
 });
-
-function broadcastRoom(roomId, payload) {
-  const room = ROOM_REGISTRY.get(roomId);
-  if (!room) return;
-  const raw = JSON.stringify(payload);
-  for (const c of room.clients) {
-    if (c.readyState === 1) c.send(raw);
-  }
-}
