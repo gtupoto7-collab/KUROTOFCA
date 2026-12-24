@@ -379,7 +379,7 @@ app.post("/api/key/enter", (req, res) => {
     ok: true,
     roomId: hit.roomId,
     tier: hit.tier,
-    redirect: "/chat.html?room=" + encodeURIComponent(hit.roomId)
+    redirect: "/chat.html?room=" + encodeURIComponent(hit.roomId) + "&tier=" + encodeURIComponent(hit.tier)
   });
 });
 

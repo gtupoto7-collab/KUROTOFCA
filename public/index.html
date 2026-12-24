@@ -683,7 +683,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
       sessionStorage.setItem("kurotofca_room", j.roomId || "");
       sessionStorage.setItem("kurotofca_tier", j.tier || "");
-      st.textContent = "Верифицирано! Стартирам " + (j.roomId || "стаята") + "...";
+      st.textContent = "OK -> " + j.roomId + " (" + j.tier + ")";
       const target = j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01"));
       setTimeout(() => { location.assign(target); }, 180);
     } catch (e) {
