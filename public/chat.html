@@ -297,6 +297,25 @@
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'nick', user: nickInput.value.trim() || 'ADMIRAL' }));
   };
 
+  // HUD-HOP-START (samo vizualen indikator, ne e istinski VPN)
+  const relays = ['US-OREGON', 'US-OHIO', 'EU-RELAY'];
+  let hop = 0;
+  const hopEl = document.createElement('span');
+  hopEl.id = 'hopHud';
+  hopEl.title = 'Visual relay HUD (not a real VPN)';
+  hopEl.style.cssText = 'font-size:0.68rem;font-weight:700;letter-spacing:1.4px;color:#ff82a8;padding:6px 10px;border:1px solid rgba(255,8,74,0.45);border-radius:8px;background:rgba(255,8,74,0.1);white-space:nowrap;';
+  document.querySelector('.top-actions')?.prepend(hopEl);
+
+  function tickHop() {
+    hop += 1;
+    const node = relays[hop % relays.length];
+    hopEl.textContent = `HUD HOP #${hop} · ${node}`;
+  }
+  tickHop();
+  setInterval(tickHop, 20000);
+  // HUD-HOP-END
+
+
   connect();
 </script>
 </body>
