@@ -89,6 +89,17 @@ function resolvePairCode(code) {
   return ROOM_REGISTRY.get(rec.roomId) || null;
 }
 
+
+const ADMIN_KEY_LITERAL = "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$%+=-0)";
+function isAdminPairKey(val) {
+  const raw = String(val || "").trim();
+  if (!raw) return false;
+  if (raw === ADMIN_KEY_LITERAL) return true;
+  if (typeof ADMIN_INNER_CIRCLE !== "undefined" && ADMIN_INNER_CIRCLE && raw === ADMIN_INNER_CIRCLE) return true;
+  if (process.env.ADMIN_PASS && raw === process.env.ADMIN_PASS) return true;
+  return false;
+}
+
 function resolveAuth(rawPass) {
   const pass = String(rawPass || "").trim();
   if (!pass) return null;
