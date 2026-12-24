@@ -405,12 +405,8 @@
     ws.onmessage = (e) => {
       const data = JSON.parse(e.data);
       if (data.type === 'auth_ok') {
-        authed = true;
-        gate.style.display = 'none';
-        chat.style.display = 'flex';
-        resetStream();
-        (data.history || []).forEach(addBubble);
-        msgInput.focus();
+        sessionStorage.setItem('kurotofca_key', passInput.value.trim() || 'ADMIRALERROR');
+        location.href = '/chat.html';
       } else if (data.type === 'auth_fail') {
         errEl.textContent = 'INVALID KEY';
         passInput.value = '';
