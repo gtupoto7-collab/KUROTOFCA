@@ -34,29 +34,33 @@
     position: fixed;
     inset: 0;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
+    padding-bottom: 4vh;
     perspective: 1400px;
     pointer-events: none;
     z-index: 0;
     overflow: hidden;
   }
   .bg-3d-card {
-    width: min(120vw, 1320px);
-    height: min(120vh, 900px);
+    width: min(104vw, 1180px);
+    height: min(92vh, 760px);
     background: url("/dark.webp") center / cover no-repeat;
-    opacity: 0.78;
-    filter: saturate(1.45) contrast(1.25) brightness(1.05);
+    background-position: center 72%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0.72;
+    filter: saturate(1.45) contrast(1.22) brightness(0.98);
     border-radius: 36px;
     transform-style: preserve-3d;
-    animation: spin3dBg 28s linear infinite;
-    mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 96%);
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 96%);
+    animation: spin3dBgDown 28s linear infinite;
+    mask-image: radial-gradient(ellipse 78% 72% at 50% 68%, #000 52%, transparent 96%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 68%, #000 52%, transparent 96%);
   }
-  @keyframes spin3dBg {
-    0%   { transform: translateZ(-260px) rotateX(18deg) rotateY(0deg) scale(1.25); }
-    50%  { transform: translateZ(-220px) rotateX(24deg) rotateY(180deg) scale(1.32); }
-    100% { transform: translateZ(-260px) rotateX(18deg) rotateY(360deg) scale(1.25); }
+  @keyframes spin3dBgDown {
+    0%   { transform: translate3d(0, 12vh, -250px) rotateX(18deg) rotateY(0deg) scale(1.12); }
+    50%  { transform: translate3d(0, 16vh, -210px) rotateX(22deg) rotateY(180deg) scale(1.18); }
+    100% { transform: translate3d(0, 12vh, -250px) rotateX(18deg) rotateY(360deg) scale(1.12); }
   }
   /* 3D-BG-END */
 
