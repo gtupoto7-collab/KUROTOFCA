@@ -642,45 +642,57 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-<div id="kuroSingleKeyBox" style="padding:14px;border-radius:12px;border:1px solid rgba(244,63,94,.75);background:rgba(12,7,20,.9);color:#f8fafc;box-shadow:0 0 28px rgba(0,0,0,.7);">
-  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#fda4af;margin-bottom:8px;">
-    ПЕРСОНАЛЕН КЛЮЧ — ВХОД В СТАЯ / ТРЕЗОР / АДМИН
+
+<div id="kuroSingleKeyBox" style="width:min(460px,94vw);margin:0 auto;padding:14px;border-radius:12px;border:1px solid rgba(244,63,94,.78);background:rgba(12,7,20,.92);color:#f8fafc;box-shadow:0 0 28px rgba(0,0,0,.72);box-sizing:border-box;">
+  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#fda4af;margin-bottom:6px;text-align:center;">
+    ВКАРАЙ СВОЯ КУР ОТ ОВЦА ! ЗА СТАРТ !!!
   </div>
-  <input id="kuroOnlyKeyInput" type="text" autocomplete="off" placeholder="Въведи ключ (ROOM-01..20, VAULT-01..14, TOPSEC-01..15 или личен)" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;font-size:13px;" />
+  <div style="font-size:12px;line-height:1.45;color:#e2e8f0;margin-bottom:10px;text-align:center;">
+    След вагинална верификация от овцата, че това е нейният кур, приложението стартира автоматично.
+  </div>
+  <input id="kuroOnlyKeyInput" type="text" autocomplete="off" placeholder="Персонален ключ (ROOM-01..20, VAULT-01..14, TOPSEC-01..15 или личен)" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;font-size:13px;" />
   <button id="kuroOnlyKeyBtn" type="button" style="width:100%;padding:11px 14px;border-radius:8px;border:0;background:#be123c;color:#fff;font-weight:900;cursor:pointer;">
-    ВЛЕЗ
+    ВЕРИФИЦИРАЙ &amp; СТАРТИРАЙ
   </button>
-  <div id="kuroOnlyKeyStatus" style="margin-top:6px;font-size:12px;color:#fda4af;"></div>
+  <div id="kuroOnlyKeyStatus" style="margin-top:6px;font-size:12px;color:#fda4af;text-align:center;min-height:16px;"></div>
 </div>
 <script>
 (function(){
+  if (window.__kuroSingleKeyBound) return;
+  window.__kuroSingleKeyBound = true;
+
   const inp = document.getElementById("kuroOnlyKeyInput");
   const btn = document.getElementById("kuroOnlyKeyBtn");
-  const st = document.getElementById("kuroOnlyKeyStatus");
-  const qs = new URLSearchParams(location.search);
+  const st  = document.getElementById("kuroOnlyKeyStatus");
+  const qs  = new URLSearchParams(location.search);
   if (inp && qs.get("pk")) inp.value = qs.get("pk");
-  if (!btn || btn.dataset.bound) return;
-  btn.dataset.bound = "1";
-  async function go() {
+
+  async function runVerify() {
     const key = inp ? inp.value.trim() : "";
-    if (!key) { st.textContent = "Въведи персонален ключ."; return; }
-    st.textContent = "Проверявам ключа...";
+    if (!key) { st.textContent = "Въведи ключ за верификация."; return; }
+    btn.disabled = true;
+    st.textContent = "Вагинална верификация... проверявам ключа.";
     try {
       const r = await fetch("/api/key/enter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ personalKey: key })
       });
-      const j = await r.json();
-      if (!r.ok || !j.ok) throw new Error(j.error || "DENIED");
-      sessionStorage.setItem("kurotofca_room", j.roomId);
-      location.href = j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId));
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
+      sessionStorage.setItem("kurotofca_room", j.roomId || "");
+      sessionStorage.setItem("kurotofca_tier", j.tier || "");
+      st.textContent = "Верифицирано! Стартирам " + (j.roomId || "стаята") + "...";
+      const target = j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01"));
+      setTimeout(() => { location.assign(target); }, 180);
     } catch (e) {
-      st.textContent = "Невалиден ключ: " + e.message;
+      st.textContent = "Грешка при верификация: " + e.message;
+      btn.disabled = false;
     }
   }
-  btn.addEventListener("click", go);
-  if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+
+  if (btn) btn.addEventListener("click", runVerify);
+  if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runVerify(); } });
 })();
 </script>
 <div id="kuroDemoBox" style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(11,19,36,.88);text-align:center;">
