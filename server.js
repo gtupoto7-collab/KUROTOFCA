@@ -425,3 +425,64 @@ app.post("/api/demo/spawn", (req, res) => {
   });
 });
 
+
+
+const EXACT_TIER1_KEYS = [
+  "ADMIRALERROR", "LINUXKILLER", "MEGATRON", "KRAKEN", "WAFFENSS",
+  "GESTAPO", "SECRET", "KUROTOFCA", "KUROTOVCA", "MARAUDER",
+  "AKUSAMORAIDJAK", "QUANTIUM", "MALIHERA", "MAJINO", "ZIGFRIT",
+  "MUSOLINI", "GRENADIRSKI", "PANZER1", "PANZER2", "PANZER 3"
+];
+
+const EXACT_TIER2_KEYS = [
+  "931HHGR", "3489FGW", "523HDF2", "325HDU", "3I25EF",
+  "252IFE23", "342U324", "2346JUT", "GREWI342", "F09DGW",
+  "G9D9DWG", "DGIGDW", "QWRFE", "9F0DSWE9F"
+];
+
+const EXACT_TIER3_KEYS = [
+  "739204", "482915", "915638", "204871", "658392",
+  "391407", "846259", "173940", "528163", "964028",
+  "307581", "641925", "882314", "159746", "704382"
+];
+
+const EXACT_ADMIN_KEY = process.env.ADMIN_KEY || "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$$%+=-0)";
+
+function syncExactRegistry() {
+  if (typeof ROOM_REGISTRY === "undefined" || !ROOM_REGISTRY || typeof hashKey !== "function") return;
+  const groups = [
+    { keys: EXACT_TIER1_KEYS, tier: "T1", prefix: "ROOM" },
+    { keys: EXACT_TIER2_KEYS, tier: "T2", prefix: "VAULT" },
+    { keys: EXACT_TIER3_KEYS, tier: "T3", prefix: "TOPSEC" }
+  ];
+  for (const g of groups) {
+    g.keys.forEach((raw, idx) => {
+      const id = hashKey(String(raw).trim());
+      const label = `${g.prefix}-${String(idx + 1).padStart(2, "0")}`;
+      const prev = ROOM_REGISTRY.get(id);
+      ROOM_REGISTRY.set(id, {
+        id,
+        tier: g.tier,
+        label,
+        history: prev && Array.isArray(prev.history) ? prev.history : [],
+        clients: prev && prev.clients ? prev.clients : new Set()
+      });
+    });
+  }
+  if (typeof ADMIN_KEYS !== "undefined" && ADMIN_KEYS && typeof ADMIN_KEYS.add === "function") {
+    ADMIN_KEYS.add(EXACT_ADMIN_KEY);
+  }
+  if (typeof ADMIN_ROOM_ID !== "undefined") {
+    const adminId = hashKey(EXACT_ADMIN_KEY);
+    const prevAdmin = ROOM_REGISTRY.get(ADMIN_ROOM_ID) || ROOM_REGISTRY.get(adminId);
+    ROOM_REGISTRY.set(ADMIN_ROOM_ID, {
+      id: ADMIN_ROOM_ID,
+      tier: "ADMIN",
+      label: "ADMIN_INNER_CIRCLE",
+      history: prevAdmin && Array.isArray(prevAdmin.history) ? prevAdmin.history : [],
+      clients: prevAdmin && prevAdmin.clients ? prevAdmin.clients : new Set()
+    });
+  }
+}
+syncExactRegistry();
+
