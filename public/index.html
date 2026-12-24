@@ -909,6 +909,43 @@ document.addEventListener("DOMContentLoaded", () => {
   applyMode(saved);
 })();
 </script>
+
+<style id="KURO_LIVE_PHOTO_STYLE">
+  @keyframes kuroPhotoKenBurns {
+    0%   { transform: translate3d(calc(var(--kuro-px, 0px) * -0.5), calc(var(--kuro-py, 0px) * -0.5), 0) scale(1.06); }
+    50%  { transform: translate3d(calc(var(--kuro-px, 0px) * 0.5 + 1.2%), calc(var(--kuro-py, 0px) * 0.5 - 1%), 0) scale(1.12); }
+    100% { transform: translate3d(calc(var(--kuro-px, 0px) * -0.5), calc(var(--kuro-py, 0px) * -0.5), 0) scale(1.06); }
+  }
+  #kuroLivePhotoLayer {
+    position: fixed;
+    inset: -28px;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #05070f;
+  }
+  #kuroLivePhotoImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: brightness(.78) contrast(1.08) saturate(1.12);
+    animation: kuroPhotoKenBurns 18s ease-in-out infinite;
+    will-change: transform;
+  }
+  #kuroLivePhotoVignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(5,8,20,.15) 0%, rgba(4,6,14,.72) 100%);
+  }
+  body.kuro-anim-balanced #kuroLivePhotoImg { animation-duration: 28s; filter: brightness(.65) contrast(1.04); }
+  body.kuro-anim-off #kuroLivePhotoImg { animation: none; filter: brightness(.55); }
+  @media (prefers-reduced-motion: reduce) { #kuroLivePhotoImg { animation: none !important; } }
+</style>
+<div id="kuroLivePhotoLayer" aria-hidden="true">
+  <img id="kuroLivePhotoImg" src="/bg-kurotofca.jpeg" alt="" onerror="this.style.display='none'" />
+  <div id="kuroLivePhotoVignette"></div>
+</div>
 </body>
 </html>
 
