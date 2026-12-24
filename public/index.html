@@ -790,6 +790,125 @@ document.addEventListener("DOMContentLoaded", () => {
   if (btn) btn.addEventListener("click", enterCert);
 })();
 </script>
+
+<style id="KURO_LIVE_BG_STYLE">
+  @keyframes kuroBgDrift {
+    0%   { transform: translate3d(-1.5%, -1%, 0) scale(1.06); }
+    50%  { transform: translate3d(1.5%, 1.2%, 0) scale(1.11); }
+    100% { transform: translate3d(-1.5%, -1%, 0) scale(1.06); }
+  }
+  body.kuro-anim-ultra::before,
+  body.kuro-anim-balanced::before {
+    content: "";
+    position: fixed;
+    inset: -24px;
+    z-index: 0;
+    pointer-events: none;
+    background: inherit;
+    background-size: cover;
+    background-position: center;
+    animation: kuroBgDrift 18s ease-in-out infinite;
+    will-change: transform;
+  }
+  body.kuro-anim-balanced::before { animation-duration: 28s; opacity: .75; }
+  body.kuro-anim-off::before { animation: none; display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    body::before { animation: none !important; }
+  }
+</style>
+<script id="KURO_LIVE_BG_SCRIPT">
+(function(){
+  if (window.__kuroBgParallax) return;
+  window.__kuroBgParallax = true;
+  if (!document.body.className.match(/kuro-anim-(ultra|balanced|off)/)) {
+    document.body.classList.add("kuro-anim-ultra");
+  }
+  window.addEventListener("pointermove", (e) => {
+    if (document.body.classList.contains("kuro-anim-off")) return;
+    if (window.matchMedia("(max-width: 768px)").matches) return;
+    const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 18;
+    const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 12;
+    document.documentElement.style.setProperty("--kuro-px", nx.toFixed(1) + "px");
+    document.documentElement.style.setProperty("--kuro-py", ny.toFixed(1) + "px");
+  }, { passive: true });
+})();
+</script>
+
+<style id="KURO_MASKS_EYES_STYLE">
+  @keyframes kuroMaskFloatL {
+    0%,100% { transform: translate3d(0,0,0) scale(1); }
+    50%     { transform: translate3d(8px,-7px,0) scale(1.03); }
+  }
+  @keyframes kuroMaskFloatR {
+    0%,100% { transform: translate3d(0,0,0) scale(1); }
+    50%     { transform: translate3d(-8px,-6px,0) scale(1.03); }
+  }
+  @keyframes kuroEyePulse {
+    0%,100% { opacity: .45; transform: scale(.92); filter: drop-shadow(0 0 8px #ff174f); }
+    50%     { opacity: 1;    transform: scale(1.18); filter: drop-shadow(0 0 20px #ff174f); }
+  }
+  #kuroMasksEyesLayer {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+  }
+  .kuro-mask-aura {
+    position: absolute; bottom: 16%; width: 28vw; height: 42vh; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,23,79,.16) 0%, rgba(255,23,79,0) 70%);
+    mix-blend-mode: screen;
+  }
+  .kuro-mask-aura.left  { left: 2%;  animation: kuroMaskFloatL 7s ease-in-out infinite; }
+  .kuro-mask-aura.right { right: 2%; animation: kuroMaskFloatR 7.5s ease-in-out infinite; }
+  .kuro-eye-dot {
+    position: absolute; width: 12px; height: 7px; border-radius: 999px;
+    background: #ff2a55; box-shadow: 0 0 14px #ff174f, 0 0 28px #ff174f;
+    animation: kuroEyePulse 2.4s ease-in-out infinite;
+  }
+  body.kuro-anim-off #kuroMasksEyesLayer { display: none; }
+  @media (max-width: 768px) { .kuro-mask-aura { width: 42vw; height: 28vh; } }
+  @media (prefers-reduced-motion: reduce) { .kuro-mask-aura, .kuro-eye-dot { animation: none !important; } }
+</style>
+<div id="kuroMasksEyesLayer" aria-hidden="true">
+  <div class="kuro-mask-aura left"></div>
+  <div class="kuro-mask-aura right"></div>
+  <span class="kuro-eye-dot" style="left:16.4%;top:43.5%;animation-delay:0s;"></span>
+  <span class="kuro-eye-dot" style="left:19.6%;top:43.5%;animation-delay:.15s;"></span>
+  <span class="kuro-eye-dot" style="right:17.2%;top:46.2%;animation-delay:.6s;"></span>
+  <span class="kuro-eye-dot" style="right:13.8%;top:46.2%;animation-delay:.75s;"></span>
+</div>
+
+<div id="kuroFxSwitch" style="position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:4px;padding:5px;border-radius:10px;background:rgba(5,8,22,.9);border:1px solid rgba(0,200,255,.45);font:700 11px/1 system-ui,sans-serif;">
+  <button type="button" data-fx="ultra"    style="padding:6px 8px;border:0;border-radius:6px;cursor:pointer;background:#be123c;color:#fff;">ULTRA</button>
+  <button type="button" data-fx="balanced" style="padding:6px 8px;border:0;border-radius:6px;cursor:pointer;background:#1e293b;color:#e2e8f0;">BALANCED</button>
+  <button type="button" data-fx="off"      style="padding:6px 8px;border:0;border-radius:6px;cursor:pointer;background:#1e293b;color:#e2e8f0;">OFF</button>
+</div>
+<script id="KURO_FX_SWITCH_SCRIPT">
+(function(){
+  const box = document.getElementById("kuroFxSwitch");
+  if (!box) return;
+  const modes = ["ultra", "balanced", "off"];
+  function applyMode(m) {
+    const mode = modes.includes(m) ? m : "ultra";
+    localStorage.setItem("kuro_fx_mode", mode);
+    document.body.classList.remove("kuro-anim-ultra", "kuro-anim-balanced", "kuro-anim-off");
+    document.body.classList.add("kuro-anim-" + mode);
+    const canvas = document.getElementById("kuroCodeRiseCanvas");
+    if (canvas) {
+      canvas.style.display = mode === "off" ? "none" : "block";
+      canvas.style.opacity = mode === "ultra" ? ".82" : ".38";
+    }
+    box.querySelectorAll("button[data-fx]").forEach((btn) => {
+      const active = btn.dataset.fx === mode;
+      btn.style.background = active ? (mode === "ultra" ? "#be123c" : mode === "balanced" ? "#0284c7" : "#334155") : "#1e293b";
+      btn.style.color = active ? "#fff" : "#cbd5e1";
+    });
+  }
+  box.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-fx]");
+    if (btn) applyMode(btn.dataset.fx);
+  });
+  const saved = localStorage.getItem("kuro_fx_mode") || (window.matchMedia("(max-width: 768px)").matches ? "balanced" : "ultra");
+  applyMode(saved);
+})();
+</script>
 </body>
 </html>
 
