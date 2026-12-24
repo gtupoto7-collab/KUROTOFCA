@@ -422,7 +422,10 @@
 
 
 
-<style id="kuroRestoreIndexStyle">
+
+
+
+<style id="kuroSwingBgStyle">
   html, body {
     margin: 0;
     padding: 0;
@@ -440,36 +443,25 @@
     box-sizing: border-box;
     position: relative;
   }
-  /* Запазваме съществуващи фонови елементи/canvas/img ако са вътре, и ги въртим/движим */
-  body > canvas,
-  body > .bg,
-  body > .bg-wrap,
-  body > .backdrop,
-  #bgCanvas,
-  #particles {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 0 !important;
-    pointer-events: none !important;
-  }
   body::before {
     content: "";
     position: fixed;
-    inset: -12%;
+    inset: -14%;
     z-index: 0;
-    background:
-      radial-gradient(circle at 50% 25%, rgba(220, 38, 38, 0.24), transparent 55%),
-      conic-gradient(from 0deg at 50% 50%, rgba(239, 68, 68, 0.14), rgba(14, 165, 233, 0.12), rgba(168, 85, 247, 0.16), rgba(239, 68, 68, 0.14));
-    animation: kuroSpinBg 26s linear infinite;
+    background-image: url("/bg-kurotofca.jpeg");
+    background-position: center 20%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: contrast(1.12) saturate(1.18) brightness(0.75);
+    transform-origin: center center;
+    animation: kuroSwingLeftRight 10s ease-in-out infinite alternate;
     pointer-events: none;
   }
-  @keyframes kuroSpinBg {
-    from { transform: rotate(0deg) scale(1.08); }
-    to   { transform: rotate(360deg) scale(1.08); }
+  @keyframes kuroSwingLeftRight {
+    0%   { transform: translateX(-3.5%) rotate(-2.2deg) scale(1.08); }
+    50%  { transform: translateX(0%)    rotate(0deg)    scale(1.10); }
+    100% { transform: translateX(3.5%)  rotate(2.2deg)  scale(1.08); }
   }
-  /* Основната конзола + 3-тата опция остават в една колона по средата */
   form, .login-card, .auth-card, .panel, #authBox, #loginBox, #kuroDemoBox {
     position: relative;
     z-index: 2;
@@ -596,9 +588,7 @@
 </script>
 
 
-<button id="kuroDemoBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:#075985;color:#fff;font-weight:900;cursor:pointer;">
-    ГЕНЕРИРАЙ ТЕСТ СТАЯ &amp; ВЛЕЗ
-  </button>
+
   <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
 </div>
 <script>
@@ -630,9 +620,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:8px;">
     3-ТА ОПЦИЯ: ПУБЛИЧЕН ТЕСТ (САМОСТОЯТЕЛЕН ТОКЕН + ПОКАНА ЗА ПРИЯТЕЛ)
   </div>
-  <button id="kuroDemoBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:#075985;color:#fff;font-weight:900;cursor:pointer;">
-    ГЕНЕРИРАЙ ТЕСТ СТАЯ &amp; ВЛЕЗ
-  </button>
+  
   <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
 </div>
 <script>
