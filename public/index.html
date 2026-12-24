@@ -123,47 +123,33 @@
 
   #gate {
     width: min(92vw, 390px);
-    padding: 40px 30px;
+    padding: 36px 28px;
     text-align: center;
+    background: rgba(8, 5, 12, 0.24) !important;
+    backdrop-filter: blur(4px) saturate(1.25);
+    -webkit-backdrop-filter: blur(4px) saturate(1.25);
+    border-color: rgba(255, 8, 74, 0.42);
+    box-shadow:
+      0 18px 55px rgba(0, 0, 0, 0.45),
+      0 0 28px rgba(255, 8, 74, 0.28);
   }
   #gate h1 {
     font-size: 1.45rem;
     font-weight: 700;
     letter-spacing: 5px;
     text-transform: uppercase;
-    margin-bottom: 24px;
-    text-shadow: 0 0 24px rgba(255, 8, 74, 0.75);
+    margin-bottom: 22px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95), 0 0 24px rgba(255, 8, 74, 0.85);
   }
-  .field {
-    width: 100%;
-    padding: 14px 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(3, 3, 6, 0.85);
-    color: var(--text);
-    font-size: 0.96rem;
-    outline: none;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  #gate .field {
+    background: rgba(6, 4, 10, 0.42);
+    border-color: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
   }
-  .field:focus {
-    border-color: var(--crimson);
-    box-shadow: 0 0 0 3px rgba(255, 8, 74, 0.2);
+  #gate .btn-primary {
+    background: linear-gradient(135deg, rgba(255, 27, 91, 0.84), rgba(158, 0, 45, 0.84));
+    box-shadow: 0 8px 26px rgba(255, 8, 74, 0.35);
   }
-  #passInput { text-align: center; letter-spacing: 4px; }
-  .btn-primary {
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #ff1b5b, #9e002d);
-    color: #fff;
-    font-weight: 700;
-    letter-spacing: 2px;
-    cursor: pointer;
-    box-shadow: 0 8px 28px rgba(255, 8, 74, 0.45);
-    transition: transform 0.14s ease, filter 0.14s ease;
-  }
-  .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .btn-primary:active { transform: translateY(1px); }
-  #gate .btn-primary { width: 100%; padding: 14px; margin-top: 14px; }
   #err { color: #ff5c8a; font-size: 0.82rem; margin-top: 12px; min-height: 18px; }
 
   #chat {
