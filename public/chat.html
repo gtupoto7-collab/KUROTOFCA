@@ -171,6 +171,68 @@
 </head>
 <body>
 
+<div id="kuroFriendBar" style="position:fixed;left:10px;right:10px;top:10px;z-index:9998;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(56,189,248,.65);background:rgba(10,14,28,.92);color:#f8fafc;font:12px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.55);box-sizing:border-box;">
+  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+    <span id="kuroRoomBadge" style="font-weight:900;color:#38bdf8;white-space:nowrap;">СТАЯ</span>
+    <span id="kuroFriendLinkText" style="color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <button id="kuroCopyFriendBtn" type="button" style="padding:6px 11px;border-radius:7px;border:0;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap;">
+      КОПИРАЙ ЛИНК ЗА ПРИЯТЕЛ
+    </button>
+    <span id="kuroCopyFriendStatus" style="font-size:11px;color:#86efac;min-width:68px;"></span>
+  </div>
+</div>
+<script id="KURO_FRIEND_LINK_SCRIPT">
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const room = qs.get("room") || sessionStorage.getItem("kurotofca_room") || "ROOM-01";
+  const tier = qs.get("tier") || (qs.get("mode") === "demo" ? "PUBLIC-20" : (sessionStorage.getItem("kurotofca_tier") || "T1"));
+  const invite = qs.get("invite") || "";
+
+  const shareUrl = new URL(location.href);
+  shareUrl.searchParams.set("room", room);
+  if (invite) shareUrl.searchParams.set("invite", invite);
+
+  const badge = document.getElementById("kuroRoomBadge");
+  const txt   = document.getElementById("kuroFriendLinkText");
+  const btn   = document.getElementById("kuroCopyFriendBtn");
+  const st    = document.getElementById("kuroCopyFriendStatus");
+
+  if (badge) badge.textContent = room + " · " + tier;
+  if (txt)   txt.textContent = shareUrl.toString();
+
+  function fallbackCopy(val) {
+    const ta = document.createElement("textarea");
+    ta.value = val;
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  if (btn) {
+    btn.addEventListener("click", async () => {
+      const val = shareUrl.toString();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(val);
+        } else {
+          fallbackCopy(val);
+        }
+        if (st) st.textContent = "Копирано!";
+      } catch (_) {
+        fallbackCopy(val);
+        if (st) st.textContent = "Копирано!";
+      }
+      setTimeout(() => { if (st) st.textContent = ""; }, 2200);
+    });
+  }
+})();
+</script>
+
 <script id="KURO_CHAT_SAFE_GUARD">
 (function(){
   const qs = new URLSearchParams(location.search);
