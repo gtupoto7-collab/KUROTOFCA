@@ -286,6 +286,94 @@ app.post("/api/verify/enter", (req, res) => {
   return res.json({ ok: true, roomId: entry.roomId, tier: entry.tier, redirect: "/chat.html?room=" + encodeURIComponent(entry.roomId) + "&cert=1" });
 });
 
+
+const KURO_KEY_CATALOG = {
+  // Ниво 1 — 20 публични групи
+  "ROOM-01": { roomId: "ROOM-01", tier: "T1", public: true }, "ADMIRALERROR": { roomId: "ROOM-01", tier: "T1", public: true },
+  "ROOM-02": { roomId: "ROOM-02", tier: "T1", public: true }, "LINUXKILLER": { roomId: "ROOM-02", tier: "T1", public: true },
+  "ROOM-03": { roomId: "ROOM-03", tier: "T1", public: true }, "MEGATRON": { roomId: "ROOM-03", tier: "T1", public: true },
+  "ROOM-04": { roomId: "ROOM-04", tier: "T1", public: true }, "KRAKEN": { roomId: "ROOM-04", tier: "T1", public: true },
+  "ROOM-05": { roomId: "ROOM-05", tier: "T1", public: true }, "WAFFENSS": { roomId: "ROOM-05", tier: "T1", public: true },
+  "ROOM-06": { roomId: "ROOM-06", tier: "T1", public: true }, "GESTAPO": { roomId: "ROOM-06", tier: "T1", public: true },
+  "ROOM-07": { roomId: "ROOM-07", tier: "T1", public: true }, "SECRET": { roomId: "ROOM-07", tier: "T1", public: true },
+  "ROOM-08": { roomId: "ROOM-08", tier: "T1", public: true }, "KUROTOFCA": { roomId: "ROOM-08", tier: "T1", public: true },
+  "ROOM-09": { roomId: "ROOM-09", tier: "T1", public: true }, "KUROTOVCA": { roomId: "ROOM-09", tier: "T1", public: true },
+  "ROOM-10": { roomId: "ROOM-10", tier: "T1", public: true }, "MARAUDER": { roomId: "ROOM-10", tier: "T1", public: true },
+  "ROOM-11": { roomId: "ROOM-11", tier: "T1", public: true }, "AKUSAMORAIDJAK": { roomId: "ROOM-11", tier: "T1", public: true },
+  "ROOM-12": { roomId: "ROOM-12", tier: "T1", public: true }, "QUANTIUM": { roomId: "ROOM-12", tier: "T1", public: true },
+  "ROOM-13": { roomId: "ROOM-13", tier: "T1", public: true }, "MALIHERA": { roomId: "ROOM-13", tier: "T1", public: true },
+  "ROOM-14": { roomId: "ROOM-14", tier: "T1", public: true }, "MAJINO": { roomId: "ROOM-14", tier: "T1", public: true },
+  "ROOM-15": { roomId: "ROOM-15", tier: "T1", public: true }, "ZIGFRIT": { roomId: "ROOM-15", tier: "T1", public: true },
+  "ROOM-16": { roomId: "ROOM-16", tier: "T1", public: true }, "MUSOLINI": { roomId: "ROOM-16", tier: "T1", public: true },
+  "ROOM-17": { roomId: "ROOM-17", tier: "T1", public: true }, "GRENADIRSKI": { roomId: "ROOM-17", tier: "T1", public: true },
+  "ROOM-18": { roomId: "ROOM-18", tier: "T1", public: true }, "PANZER1": { roomId: "ROOM-18", tier: "T1", public: true },
+  "ROOM-19": { roomId: "ROOM-19", tier: "T1", public: true }, "PANZER2": { roomId: "ROOM-19", tier: "T1", public: true },
+  "ROOM-20": { roomId: "ROOM-20", tier: "T1", public: true }, "PANZER 3": { roomId: "ROOM-20", tier: "T1", public: true },
+  // Ниво 2 — 14 трезора
+  "VAULT-01": { roomId: "VAULT-01", tier: "T2" }, "931HHGR": { roomId: "VAULT-01", tier: "T2" },
+  "VAULT-02": { roomId: "VAULT-02", tier: "T2" }, "3489FGW": { roomId: "VAULT-02", tier: "T2" },
+  "VAULT-03": { roomId: "VAULT-03", tier: "T2" }, "523HDF2": { roomId: "VAULT-03", tier: "T2" },
+  "VAULT-04": { roomId: "VAULT-04", tier: "T2" }, "325HDU": { roomId: "VAULT-04", tier: "T2" },
+  "VAULT-05": { roomId: "VAULT-05", tier: "T2" }, "3I25EF": { roomId: "VAULT-05", tier: "T2" },
+  "VAULT-06": { roomId: "VAULT-06", tier: "T2" }, "252IFE23": { roomId: "VAULT-06", tier: "T2" },
+  "VAULT-07": { roomId: "VAULT-07", tier: "T2" }, "342U324": { roomId: "VAULT-07", tier: "T2" },
+  "VAULT-08": { roomId: "VAULT-08", tier: "T2" }, "2346JUT": { roomId: "VAULT-08", tier: "T2" },
+  "VAULT-09": { roomId: "VAULT-09", tier: "T2" }, "GREWI342": { roomId: "VAULT-09", tier: "T2" },
+  "VAULT-10": { roomId: "VAULT-10", tier: "T2" }, "F09DGW": { roomId: "VAULT-10", tier: "T2" },
+  "VAULT-11": { roomId: "VAULT-11", tier: "T2" }, "G9D9DWG": { roomId: "VAULT-11", tier: "T2" },
+  "VAULT-12": { roomId: "VAULT-12", tier: "T2" }, "DGIGDW": { roomId: "VAULT-12", tier: "T2" },
+  "VAULT-13": { roomId: "VAULT-13", tier: "T2" }, "QWRFE": { roomId: "VAULT-13", tier: "T2" },
+  "VAULT-14": { roomId: "VAULT-14", tier: "T2" }, "9F0DSWE9F": { roomId: "VAULT-14", tier: "T2" },
+  // Ниво 3 — 15 TOP-SECRET кода
+  "TOPSEC-01": { roomId: "TOPSEC-01", tier: "T3" }, "739204": { roomId: "TOPSEC-01", tier: "T3" },
+  "TOPSEC-02": { roomId: "TOPSEC-02", tier: "T3" }, "482915": { roomId: "TOPSEC-02", tier: "T3" },
+  "TOPSEC-03": { roomId: "TOPSEC-03", tier: "T3" }, "915638": { roomId: "TOPSEC-03", tier: "T3" },
+  "TOPSEC-04": { roomId: "TOPSEC-04", tier: "T3" }, "204871": { roomId: "TOPSEC-04", tier: "T3" },
+  "TOPSEC-05": { roomId: "TOPSEC-05", tier: "T3" }, "658392": { roomId: "TOPSEC-05", tier: "T3" },
+  "TOPSEC-06": { roomId: "TOPSEC-06", tier: "T3" }, "391407": { roomId: "TOPSEC-06", tier: "T3" },
+  "TOPSEC-07": { roomId: "TOPSEC-07", tier: "T3" }, "846259": { roomId: "TOPSEC-07", tier: "T3" },
+  "TOPSEC-08": { roomId: "TOPSEC-08", tier: "T3" }, "173940": { roomId: "TOPSEC-08", tier: "T3" },
+  "TOPSEC-09": { roomId: "TOPSEC-09", tier: "T3" }, "528163": { roomId: "TOPSEC-09", tier: "T3" },
+  "TOPSEC-10": { roomId: "TOPSEC-10", tier: "T3" }, "964028": { roomId: "TOPSEC-10", tier: "T3" },
+  "TOPSEC-11": { roomId: "TOPSEC-11", tier: "T3" }, "307581": { roomId: "TOPSEC-11", tier: "T3" },
+  "TOPSEC-12": { roomId: "TOPSEC-12", tier: "T3" }, "641925": { roomId: "TOPSEC-12", tier: "T3" },
+  "TOPSEC-13": { roomId: "TOPSEC-13", tier: "T3" }, "882314": { roomId: "TOPSEC-13", tier: "T3" },
+  "TOPSEC-14": { roomId: "TOPSEC-14", tier: "T3" }, "159746": { roomId: "TOPSEC-14", tier: "T3" },
+  "TOPSEC-15": { roomId: "TOPSEC-15", tier: "T3" }, "704382": { roomId: "TOPSEC-15", tier: "T3" },
+  // ADMIN
+  "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$$%+=-0)": { roomId: "ADMIN-DASHBOARD", tier: "ADMIN" }
+};
+
+app.post("/api/key/enter", (req, res) => {
+  const raw = String((req.body && (req.body.personalKey || req.body.key)) || "").trim();
+  const norm = raw.toUpperCase();
+  if (!raw) return res.status(400).json({ ok: false, error: "MISSING_KEY" });
+
+  if (typeof CERT_INVITES !== "undefined" && CERT_INVITES.has(norm)) {
+    const cert = CERT_INVITES.get(norm);
+    if (Date.now() <= cert.expiresAt) {
+      return res.json({
+        ok: true,
+        roomId: cert.roomId,
+        tier: cert.tier,
+        redirect: "/chat.html?room=" + encodeURIComponent(cert.roomId) + "&cert=1"
+      });
+    }
+  }
+
+  const hit = KURO_KEY_CATALOG[raw] || KURO_KEY_CATALOG[norm];
+  if (!hit) return res.status(401).json({ ok: false, error: "INVALID_PERSONAL_KEY" });
+  if (hit.tier === "ADMIN") {
+    return res.json({ ok: true, roomId: "ADMIN-DASHBOARD", tier: "ADMIN", redirect: "/admin.html" });
+  }
+  return res.json({
+    ok: true,
+    roomId: hit.roomId,
+    tier: hit.tier,
+    redirect: "/chat.html?room=" + encodeURIComponent(hit.roomId)
+  });
+});
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
 });

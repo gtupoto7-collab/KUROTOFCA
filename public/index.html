@@ -437,85 +437,7 @@
 
 
 
-<style id="kuroFullBgStyle">
-  html, body {
-    margin: 0;
-    padding: 0;
-    min-height: 100dvh;
-    background: #05040b;
-    overflow-x: hidden;
-  }
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 16px;
-    box-sizing: border-box;
-    position: relative;
-  }
-  /* Запълващ разлят слой зад рамката, за да няма грозни празни ръбове */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: -14%;
-    z-index: 0;
-    background-image: url("/bg-kurotofca.jpeg");
-    background-position: center center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    filter: blur(22px) saturate(1.25) brightness(0.45);
-    pointer-events: none;
-  }
-  /* Основната снимка: ЦЯЛАТА без отрязване, с люлеене наляво-надясно */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    background-image: url("/bg-kurotofca.jpeg");
-    background-position: center center;
-    background-size: contain;
-    background-repeat: no-repeat;
-    filter: contrast(1.12) saturate(1.18) brightness(0.82);
-    transform-origin: center center;
-    animation: kuroFullSwing 12s ease-in-out infinite alternate;
-    pointer-events: none;
-  }
-  @keyframes kuroFullSwing {
-    0%   { transform: translateX(-2.5%) rotate(-1.6deg) scale(0.98); }
-    50%  { transform: translateX(0%)    rotate(0deg)    scale(1.00); }
-    100% { transform: translateX(2.5%)  rotate(1.6deg)  scale(0.98); }
-  }
-  form, .login-card, .auth-card, .panel, #authBox, #loginBox, #kuroCertVerifyBox, #kuroDemoBox {
-    position: relative;
-    z-index: 3;
-    width: min(460px, 94vw) !important;
-    max-width: 460px !important;
-    margin: 0 auto !important;
-    box-sizing: border-box !important;
-  }
-  #kuroDemoBox {
-    border: 1.5px solid #38bdf8 !important;
-    box-shadow: 0 0 26px rgba(56, 189, 248, 0.42) !important;
-  }
-  #kuroDemoBox button {
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  @media (max-width: 640px) {
-    body {
-      padding: 10px;
-      gap: 10px;
-    }
-    body::before {
-      background-size: contain;
-      background-position: center 42%;
-      animation-duration: 15s;
-    }
-  }
-</style>
+
 
 
 
@@ -536,6 +458,63 @@
     opacity: 1 !important;
   }
 </style>
+
+<style id="kuroFullBleedSingleKeyStyle">
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    width: 100%;
+    background: #05040b;
+    overflow-x: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    box-sizing: border-box;
+    position: relative;
+  }
+  body::after { display: none !important; }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -10%;
+    z-index: 0;
+    background-position: center center;
+    background-size: cover !important;
+    background-repeat: no-repeat;
+    filter: contrast(1.12) saturate(1.18) brightness(0.76);
+    transform-origin: center center;
+    animation: kuroBleedSwing 12s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes kuroBleedSwing {
+    0%   { transform: translateX(-2.5%) rotate(-1.5deg) scale(1.08); }
+    50%  { transform: translateX(0%)    rotate(0deg)    scale(1.10); }
+    100% { transform: translateX(2.5%)  rotate(1.5deg)  scale(1.08); }
+  }
+  #kuroSingleKeyBox, #kuroDemoBox {
+    position: relative;
+    z-index: 5;
+    width: min(460px, 94vw) !important;
+    max-width: 460px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+  }
+  #kuroDemoBox {
+    border: 1.5px solid #38bdf8 !important;
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.42) !important;
+  }
+  #kuroDemoBox button { width: 100% !important; box-sizing: border-box !important; }
+</style>
+<div id="kuroSingleKeyBox" style="padding:14px;border-radius:12px;border:1px solid rgba(244,63,94,.75);background:rgba(12,7,20,.9);color:#f8fafc;box-shadow:0 0 28px rgba(0,0,0,.7);">
+  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#fda4af;margin-bottom:8px;">
+    ПЕРСОНАЛЕН КЛЮЧ — ВХОД В СТАЯ / ТРЕЗОР / АДМИН
+  </div>
 </head>
 <body>
   
@@ -677,53 +656,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-<div id="kuroCertVerifyBox" style="width:min(460px,94vw);margin:12px auto 0;padding:14px;border-radius:12px;border:1px solid rgba(244,63,94,.65);background:rgba(16,8,24,.88);color:#f8fafc;box-sizing:border-box;">
-  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#fda4af;margin-bottom:6px;">
-    КУРИЕР / ВАГИНАЛНА ВЕРИФИКАЦИЯ — ВХОД С УДОСТОВЕРЕНИЕ
+<div id="kuroSingleKeyBox" style="padding:14px;border-radius:12px;border:1px solid rgba(244,63,94,.75);background:rgba(12,7,20,.9);color:#f8fafc;box-shadow:0 0 28px rgba(0,0,0,.7);">
+  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#fda4af;margin-bottom:8px;">
+    ПЕРСОНАЛЕН КЛЮЧ — ВХОД В СТАЯ / ТРЕЗОР / АДМИН
   </div>
-  <div style="font-size:12px;line-height:1.45;color:#cbd5e1;margin-bottom:10px;">
-    След верификация от овцата и получено удостоверение от стаята качи двата кода по-долу, за да влезеш директно в изолирания чат на другия потребител.
-  </div>
-  <input id="kuroPersonalKey" type="text" autocomplete="off" placeholder="PERSONAL KEY (KUR-...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;" />
-  <input id="kuroVerifyCode" type="text" autocomplete="off" placeholder="VERIFIKATION CODE (VERIFIKATION-...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;" />
-  <button id="kuroVerifyEnterBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:0;background:#be123c;color:#fff;font-weight:900;cursor:pointer;">
-    ВЛЕЗ В СТАЯТА С УДОСТОВЕРЕНИЕ
+  <input id="kuroOnlyKeyInput" type="text" autocomplete="off" placeholder="Въведи ключ (ROOM-01..20, VAULT-01..14, TOPSEC-01..15 или личен)" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;font-size:13px;" />
+  <button id="kuroOnlyKeyBtn" type="button" style="width:100%;padding:11px 14px;border-radius:8px;border:0;background:#be123c;color:#fff;font-weight:900;cursor:pointer;">
+    ВЛЕЗ
   </button>
-  <div id="kuroVerifyStatus" style="margin-top:6px;font-size:11px;color:#fda4af;"></div>
+  <div id="kuroOnlyKeyStatus" style="margin-top:6px;font-size:12px;color:#fda4af;"></div>
 </div>
 <script>
 (function(){
+  const inp = document.getElementById("kuroOnlyKeyInput");
+  const btn = document.getElementById("kuroOnlyKeyBtn");
+  const st = document.getElementById("kuroOnlyKeyStatus");
   const qs = new URLSearchParams(location.search);
-  const pkEl = document.getElementById("kuroPersonalKey");
-  const vcEl = document.getElementById("kuroVerifyCode");
-  const btn = document.getElementById("kuroVerifyEnterBtn");
-  const st = document.getElementById("kuroVerifyStatus");
-  if (pkEl && qs.get("pk")) pkEl.value = qs.get("pk");
-  if (vcEl && qs.get("vc")) vcEl.value = qs.get("vc");
+  if (inp && qs.get("pk")) inp.value = qs.get("pk");
   if (!btn || btn.dataset.bound) return;
   btn.dataset.bound = "1";
-  btn.addEventListener("click", async () => {
-    st.textContent = "Проверявам удостоверението...";
+  async function go() {
+    const key = inp ? inp.value.trim() : "";
+    if (!key) { st.textContent = "Въведи персонален ключ."; return; }
+    st.textContent = "Проверявам ключа...";
     try {
-      const r = await fetch("/api/verify/enter", {
+      const r = await fetch("/api/key/enter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          personalKey: pkEl ? pkEl.value.trim() : "",
-          verificationCode: vcEl ? vcEl.value.trim() : ""
-        })
+        body: JSON.stringify({ personalKey: key })
       });
       const j = await r.json();
       if (!r.ok || !j.ok) throw new Error(j.error || "DENIED");
       sessionStorage.setItem("kurotofca_room", j.roomId);
       location.href = j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId));
     } catch (e) {
-      st.textContent = "Невалидно или изтекло удостоверение: " + e.message;
+      st.textContent = "Невалиден ключ: " + e.message;
     }
-  });
+  }
+  btn.addEventListener("click", go);
+  if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
 })();
 </script>
-
 <div id="kuroDemoBox" style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(11,19,36,.88);text-align:center;">
   <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:8px;">
     3-ТА ОПЦИЯ: ПУБЛИЧЕН ТЕСТ (САМОСТОЯТЕЛЕН ТОКЕН + ПОКАНА ЗА ПРИЯТЕЛ)
