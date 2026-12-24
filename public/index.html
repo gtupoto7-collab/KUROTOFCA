@@ -696,55 +696,61 @@
     </div>
 
 <div id="kuroDualCodes" style="margin-top:10px;display:grid;gap:8px;">
-  <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-    <input id="directPkInput" type="text" placeholder="PERSONAL KEY (KUR-... / PK-...)" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.6);background:#07030d;color:#fff;font-weight:700;" />
-    <button id="directPkBtn" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.22);color:#fff;font-weight:900;cursor:pointer;">ВКАРАЙ KEY</button>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-    <input id="directVerifInput" type="text" placeholder="VERIFIKATION CODE (VERIFIKATION-...)" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(52,211,153,0.6);background:#07030d;color:#fff;font-weight:700;" />
-    <button id="directVerifBtn" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#fff;font-weight:900;cursor:pointer;">ВКАРАЙ VERIF</button>
-  </div>
-  <div id="directPairStatus" style="font-size:0.74rem;color:#cbd5e1;text-align:center;"></div>
+  <input id="directPkInput" type="text" placeholder="PERSONAL KEY (KUR-... / PK-...)" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.6);background:#07030d;color:#fff;font-weight:700;" />
+  <input id="directVerifInput" type="text" placeholder="VERIFIKATION CODE (VERIFIKATION-...)" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(52,211,153,0.6);background:#07030d;color:#fff;font-weight:700;" />
+  <button id="directPairEnterBtn" type="button" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid #ff084a;background:rgba(255,8,74,0.34);color:#fff;font-weight:900;letter-spacing:0.8px;cursor:pointer;">ENTER</button>
+  <div id="directPairStatus" style="font-size:0.75rem;color:#cbd5e1;text-align:center;min-height:18px;"></div>
 </div>
 <script>
 (function() {
   const pkInp = document.getElementById("directPkInput");
   const vkInp = document.getElementById("directVerifInput");
-  const pkBtn = document.getElementById("directPkBtn");
-  const vkBtn = document.getElementById("directVerifBtn");
+  const enterBtn = document.getElementById("directPairEnterBtn");
   const st = document.getElementById("directPairStatus");
 
-  async function enterWithPair() {
+  async function enterPair() {
     const personalKey = (pkInp?.value || "").trim().toUpperCase();
     const verifCode = (vkInp?.value || "").trim().toUpperCase();
-    if (!personalKey && !verifCode) {
-      if (st) st.textContent = "Вкарай Personal Key или Verification код.";
+    if (!personalKey || !verifCode) {
+      if (st) st.textContent = "Вкарай и Personal Key, и Verification код.";
       return;
     }
-    const r = await fetch("/api/pair/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ personalKey, verifCode })
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!j.ok) {
-      if (st) st.textContent = "Кодовете не са вързани към активна стая в RAM.";
+
+    let roomHint = "";
+    try {
+      const r = await fetch("/api/pair/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ personalKey, verifCode })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok) {
+        if (st) st.textContent = "Невалидни или невързани кодове в RAM.";
+        return;
+      }
+      roomHint = j.roomId || "";
+    } catch (_) {
+      if (st) st.textContent = "Няма връзка със сървъра.";
       return;
     }
+
     sessionStorage.setItem("kurotofca_pk", personalKey);
     sessionStorage.setItem("kurotofca_vk", verifCode);
-    const qs = new URLSearchParams();
-    if (personalKey) qs.set("pk", personalKey);
-    if (verifCode) qs.set("vk", verifCode);
+    if (roomHint) sessionStorage.setItem("kurotofca_room", roomHint);
+
+    const qs = new URLSearchParams({ pk: personalKey, vk: verifCode });
+    if (roomHint) qs.set("room", roomHint);
     location.href = "/chat.html?" + qs.toString();
   }
 
-  pkBtn?.addEventListener("click", enterWithPair);
-  vkBtn?.addEventListener("click", enterWithPair);
+  enterBtn?.addEventListener("click", enterPair);
+  pkInp?.addEventListener("keydown", (e) => { if (e.key === "Enter") enterPair(); });
+  vkInp?.addEventListener("keydown", (e) => { if (e.key === "Enter") enterPair(); });
 })();
 </script>
 
-    <div id="kuroOfficialErr" class="kuro-official-err"></div>
+
+<div id="kuroOfficialErr" class="kuro-official-err"></div>
   </div>
 </div>
 
