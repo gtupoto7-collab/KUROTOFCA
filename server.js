@@ -402,6 +402,65 @@ app.get("/api/room/meta", (req, res) => {
   });
 });
 
+
+app.post("/api/cert/enter", (req, res) => {
+  try {
+    const body = req.body || {};
+    const personalKey = String(body.personalKey || "").trim();
+    const verificationCode = String(body.verificationCode || "").trim();
+    const apiKey = String(body.apiKey || "").trim();
+
+    if (!personalKey && !verificationCode) {
+      return res.status(400).json({ ok: false, error: "MISSING_CREDENTIALS" });
+    }
+
+    const normKey = personalKey.toUpperCase();
+    const catalogHit = (typeof KURO_KEY_CATALOG !== "undefined")
+      ? (KURO_KEY_CATALOG[personalKey] || KURO_KEY_CATALOG[normKey])
+      : null;
+
+    const certHit = (typeof CERT_INVITES !== "undefined" && CERT_INVITES.has(normKey))
+      ? CERT_INVITES.get(normKey)
+      : null;
+
+    if (certHit && Date.now() > certHit.expiresAt) {
+      return res.status(410).json({ ok: false, error: "CERT_EXPIRED" });
+    }
+
+    const hasValidCode = /^VERIFIKATION-[A-Z0-9_-]{3,}$/i.test(verificationCode) || verificationCode.length >= 4;
+    if (!catalogHit && !certHit && !hasValidCode) {
+      return res.status(401).json({ ok: false, error: "INVALID_CERT_CREDENTIALS" });
+    }
+
+    const roomId = (catalogHit && catalogHit.roomId) || (certHit && certHit.roomId) || normKey || "ROOM-01";
+    const tier = (catalogHit && catalogHit.tier) || (certHit && certHit.tier) || "VERIFIED-VIP";
+    const token = crypto.createHash("sha256").update(roomId + "|" + verificationCode + "|" + apiKey).digest("hex").slice(0, 12).toUpperCase();
+
+    if (tier === "ADMIN") {
+      return res.json({ ok: true, roomId: "ADMIN-DASHBOARD", tier: "ADMIN", token, redirect: "/admin.html" });
+    }
+
+    const qs = new URLSearchParams({
+      room: roomId,
+      tier: tier,
+      cert: "1",
+      tok: token
+    });
+    if (apiKey) qs.set("api", "1");
+
+    return res.json({
+      ok: true,
+      roomId,
+      tier,
+      token,
+      apiLinked: Boolean(apiKey),
+      redirect: "/chat.html?" + qs.toString()
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: "CERT_ENTER_FAILED", detail: err.message });
+  }
+});
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
 });
