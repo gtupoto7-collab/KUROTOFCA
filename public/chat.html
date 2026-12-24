@@ -167,60 +167,7 @@
     letter-spacing: 2px;
     cursor: pointer;
   }
-
-  /* DEV-FOOTER-TAG-START */
-  body {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: 100dvh !important;
-    margin: 0 !important;
-    padding: 18px 12px 24px !important;
-    box-sizing: border-box !important;
-  }
-  body > *:not(.bg-3d-wrap):not(#devFooterTag) {
-    margin-left: auto !important;
-    margin-right: auto !important;
-    max-width: min(96vw, 1080px) !important;
-    width: 100% !important;
-  }
-  #devFooterTag {
-    position: relative;
-    z-index: 20;
-    width: 100%;
-    max-width: min(96vw, 1080px);
-    margin: 12px auto 0 !important;
-    padding: 8px 14px;
-    text-align: center;
-    font-size: 0.74rem;
-    font-weight: 900;
-    letter-spacing: 2.4px;
-    text-transform: uppercase;
-    color: #e4c8ff;
-    background: rgba(10, 3, 18, 0.78);
-    border: 1px solid rgba(168, 85, 247, 0.45);
-    border-radius: 10px;
-    text-shadow: 0 0 12px rgba(168, 85, 247, 0.9), 0 2px 4px #000;
-    box-shadow: 0 0 20px rgba(126, 34, 206, 0.35);
-    user-select: none;
-    pointer-events: none;
-  }
-  @media (max-width: 760px) {
-    body {
-      justify-content: flex-start !important;
-      padding: 12px 8px 22px !important;
-    }
-    #devFooterTag {
-      font-size: 0.64rem;
-      letter-spacing: 1.4px;
-      padding: 7px 10px;
-    }
-  }
-  /* DEV-FOOTER-TAG-END */
-
-
-  </style>
+</style>
 </head>
 <body>
   <div class="bg-3d-wrap"><div class="bg-3d-card"></div></div>
@@ -235,13 +182,6 @@
       </div>
     </div>
     <div id="adminBar" style="display:none;padding:8px 18px;border-bottom:1px solid rgba(255,8,74,0.45);background:rgba(25,4,14,0.9);font-size:0.75rem;gap:8px;flex-wrap:wrap;align-items:center;"></div>
-    <div id="code6Bar" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid rgba(255,8,74,0.28);background:rgba(12,3,12,0.86);">
-      <span id="code6Status" style="font-size:0.78rem;font-weight:700;letter-spacing:1px;color:#ff9bb8;">КОД 6 СИМВОЛА: въведете еднакъв код и двамата (напр. АБВГДЕ или 111111)</span>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input id="code6Input" maxlength="6" placeholder="АБВГДЕ" autocomplete="off" style="width:120px;padding:6px 10px;border-radius:8px;border:1px solid rgba(188,82,255,0.75);background:rgba(6,2,12,0.95);color:#fff;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;text-align:center;" />
-        <button id="code6Btn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(255,8,74,0.75);background:rgba(255,8,74,0.25);color:#fff;font-weight:800;letter-spacing:1px;cursor:pointer;">JOIN</button>
-      </div>
-    </div>
     <div id="stream">
       <div class="skull-layer" aria-hidden="true">
         <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
@@ -318,32 +258,44 @@
   function renderAdminRooms(rooms) {
     if (!Array.isArray(rooms)) return;
     adminBar.style.display = 'flex';
-    adminBar.style.flexDirection = 'column';
-    adminBar.style.gap = '6px';
-    adminBar.style.maxHeight = '240px';
-    adminBar.style.overflowY = 'auto';
-
-    const rows = rooms.map((r, idx) => {
-      const code = r.key || '';
-      return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 8px;border:1px solid rgba(255,8,74,0.35);border-radius:6px;background:rgba(10,2,8,0.75);">
-        <span style="color:#ff82a8;font-weight:700;">${idx + 1}. ${esc(r.label)} [${esc(r.tier)}]</span>
-        <code style="color:#fff;background:rgba(255,8,74,0.18);padding:2px 6px;border-radius:4px;user-select:all;">${esc(code)}</code>
-        <span style="opacity:0.85;">${r.online} online · ${r.messages} msg</span>
-        <button onclick="copyRoomKey('${esc(code)}')" style="cursor:pointer;padding:2px 7px;">COPY</button>
-        <button onclick="wipeRoom('${esc(r.id)}')" style="cursor:pointer;padding:2px 7px;">WIPE</button>
-      </div>`;
-    }).join('');
-
-    adminBar.innerHTML = '<strong style="color:#ff82a8;letter-spacing:1.5px;">ADMIN ROOMS (1 PO 1):</strong>' + rows;
+    adminBar.innerHTML = '<strong style="color:#ff82a8;letter-spacing:1.5px;">ADMIN ROOMS:</strong> ' +
+      rooms.map(r => `<span style="padding:3px 8px;border:1px solid rgba(255,8,74,0.4);border-radius:6px;">${esc(r.label)} [${r.tier}] · ${r.online} online · ${r.messages} msg <button onclick="wipeRoom('${esc(r.id)}')" style="margin-left:4px;cursor:pointer;">WIPE</button></span>`).join('');
   }
-  window.copyRoomKey = (code) => {
-    if (!code) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).catch(() => {});
-    }
+  window.wipeRoom = (targetRoomId) => {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'admin_wipe', targetRoomId }));
   };
-
   
+
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(`${proto}//${location.host}`);
+
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: 'auth', pass: passKey, user: nickInput.value.trim() || 'ADMIRAL' }));
+    };
+    ws.onclose = () => {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(connect, 2000);
+    };
+    ws.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      if (data.type === 'auth_ok') {
+        if (data.isAdmin && data.rooms) renderAdminRooms(data.rooms);
+        resetStream();
+        (data.history || []).forEach(addBubble);
+        msgInput.focus();
+      } else if (data.type === 'auth_fail') {
+        sessionStorage.removeItem('kurotofca_key');
+        location.replace('/');
+      } else if (data.type === 'cleared') {
+        resetStream();
+        addNote('CLEARED');
+      } else if (data.type === 'admin_stats') {
+        renderAdminRooms(data.rooms);
+      } else if (data.type === 'msg') {
+        addBubble(data);
+      }
+    };
   }
 
   function sendMsg() {
@@ -382,124 +334,5 @@
 
   connect();
 </script>
-      <div id="devFooterTag">MADE BY ADMIRALERROR &middot; DARKWEBARMY-REDSOFTWARETEAM-LTD</div>
-
-
-<script>
-(function() {
-  const statusEl = document.getElementById('code6Status');
-  const code6Input = document.getElementById('code6Input');
-  const code6Btn = document.getElementById('code6Btn');
-  const streamEl = document.getElementById('stream');
-
-  function norm6(v) {
-    return String(v || '').trim().toUpperCase().slice(0, 6);
-  }
-
-  function addRow(text, color) {
-    if (!streamEl) return;
-    const d = document.createElement('div');
-    d.style.cssText = 'padding:6px 10px;margin:4px 0;border-radius:8px;font-size:0.84rem;border:1px solid rgba(255,8,74,0.35);background:rgba(16,4,14,0.85);color:' + (color || '#f8e7ff');
-    d.textContent = text;
-    streamEl.appendChild(d);
-    streamEl.scrollTop = streamEl.scrollHeight;
-  }
-
-  function getWs() {
-    if (window.ws && (window.ws.readyState === 0 || window.ws.readyState === 1)) return window.ws;
-    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const sock = new WebSocket(proto + '//' + location.host);
-    window.ws = sock;
-
-    sock.addEventListener('open', () => {
-      try {
-        const pass = sessionStorage.getItem('kurotofca_pass') || '';
-        if (pass) sock.send(JSON.stringify({ type: 'auth', pass, user: 'ADMIRAL' }));
-      } catch (_) {}
-      const v = code6Input ? norm6(code6Input.value) : '';
-      if (v.length === 6) {
-        sock.send(JSON.stringify({ type: 'set_code6', code6: v }));
-        if (statusEl) statusEl.textContent = 'КОД ' + v + ' · изпратен, чака сървър...';
-      } else if (statusEl) {
-        statusEl.textContent = 'WS OPEN · въведи 6 символа и натисни JOIN';
-      }
-    });
-
-    sock.addEventListener('message', (ev) => {
-      let data;
-      try { data = JSON.parse(ev.data); } catch (_) { return; }
-      if (data.type === 'code6_status' && statusEl) {
-        if (!data.code6 || data.code6.length < 6) {
-          statusEl.textContent = 'КОД 6 СИМВОЛА: въведете 6 символа и JOIN';
-          statusEl.style.color = '#ff9bb8';
-        } else if (!data.matched) {
-          statusEl.textContent = 'КОД ' + data.code6 + ' · ' + data.count + '/2 (ЧАКА ВТОРИЯ)';
-          statusEl.style.color = '#ffd166';
-        } else {
-          statusEl.textContent = 'КОД ' + data.code6 + ' · 2/2 СЪВПАДЕНИЕ (АКТИВНО)';
-          statusEl.style.color = '#6ef7b8';
-        }
-      } else if (data.type === 'msg') {
-        addRow('[' + (data.user || 'USER') + '] ' + data.text, '#ffffff');
-      } else if (data.type === 'err') {
-        addRow('⚠ ' + (data.text || 'Грешка от сървъра'), '#ff6b8b');
-      } else if (data.type === 'cleared' && streamEl) {
-        streamEl.innerHTML = '';
-      }
-    });
-
-    sock.addEventListener('close', () => {
-      if (statusEl) {
-        statusEl.textContent = 'WS ЗАТВОРЕН · реконект...';
-        statusEl.style.color = '#ff6b8b';
-      }
-      setTimeout(getWs, 1500);
-    });
-
-    return sock;
-  }
-
-  function joinCode() {
-    if (!code6Input) return;
-    const v = norm6(code6Input.value);
-    code6Input.value = v;
-    const sock = getWs();
-    if (sock.readyState === 1 && v.length === 6) {
-      try {
-        const pass = sessionStorage.getItem('kurotofca_pass') || '';
-        if (pass) sock.send(JSON.stringify({ type: 'auth', pass, user: 'ADMIRAL' }));
-      } catch (_) {}
-      sock.send(JSON.stringify({ type: 'set_code6', code6: v }));
-      if (statusEl) statusEl.textContent = 'КОД ' + v + ' · изпратен към сървъра...';
-    }
-  }
-
-  if (code6Btn) code6Btn.onclick = joinCode;
-  if (code6Input) code6Input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); joinCode(); } };
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const label = (btn.textContent || '').trim().toUpperCase();
-    const sock = getWs();
-    if (label === 'SEND' && sock.readyState === 1) {
-      const inp = document.querySelector('#msgInput, #chatInput, input[placeholder*="Write"], textarea');
-      const text = inp ? inp.value.trim() : '';
-      if (text) {
-        sock.send(JSON.stringify({ type: 'msg', text }));
-        inp.value = '';
-      }
-    } else if (label === 'CLEAR' && sock.readyState === 1) {
-      sock.send(JSON.stringify({ type: 'clear_all' }));
-    } else if (label === 'EXIT') {
-      try { sessionStorage.removeItem('kurotofca_pass'); } catch (_) {}
-      location.href = '/';
-    }
-  }, true);
-
-  getWs();
-})();
-</script>
-
 </body>
 </html>
