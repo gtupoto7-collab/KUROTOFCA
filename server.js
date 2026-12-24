@@ -5,7 +5,6 @@ const express = require('express');
 const cryptoRoom = require("crypto");
 
 const ADMIN_KEYS = new Set([
-  "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$%+=-0)",
   "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$%+=-0)"
 ]);
 
@@ -124,7 +123,7 @@ wss.on('connection', (ws) => {
     }
 
     if (!authed) {
-      if (data.type === 'auth' && typeof resolveSession === 'function' && resolveSession(data.pass)) {
+      if (data.type === 'auth' && data.pass === SECRET_PASS) {
         authed = true;
         const user = (data.user || 'ADMIRAL').toString().trim().slice(0, 20) || 'ADMIRAL';
         clients.set(ws, { user });
