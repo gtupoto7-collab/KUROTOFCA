@@ -1,11 +1,14 @@
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const WebSocket = require("ws");
 
-
-const express = require('express');
-
-const cryptoRoom = require("crypto");
+const PORT = Number(process.env.PORT || 3088);
+const PUBLIC_DIR = path.join(__dirname, "public");
 
 const ADMIN_KEYS = new Set([
-  "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$%+=-0)"
+  "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$$%+=-0)"
 ]);
 
 const TIER1_KEYS = [
@@ -22,10 +25,15 @@ const TIER2_KEYS = [
 ];
 
 function hashKey(k) {
-  return cryptoRoom.createHash("sha256").update(String(k).trim()).digest("hex").slice(0, 16);
+  return crypto
+    .createHash("sha256")
+    .update(String(k).trim())
+    .digest("hex")
+    .slice(0, 16);
 }
 
 const ROOM_REGISTRY = new Map();
+
 function registerKeys(keys, tier, prefix) {
   keys.forEach((raw, i) => {
     const id = hashKey(raw);
@@ -40,6 +48,7 @@ function registerKeys(keys, tier, prefix) {
     }
   });
 }
+
 registerKeys(TIER1_KEYS, "T1", "ROOM");
 registerKeys(TIER2_KEYS, "T2", "VAULT");
 
@@ -77,134 +86,148 @@ function broadcastRoom(roomId, payload) {
   const room = ROOM_REGISTRY.get(roomId);
   if (!room) return;
   const raw = JSON.stringify(payload);
-  for (const c of room.clients) {
-    if (c.readyState === 1) c.send(raw);
-  }
-}
-
-const http = require('http');
-const path = require('path');
-const { WebSocketServer } = require('ws');
-
-const app = express();
-const server = http.createServer(app);
-const wss = new WebSocketServer({ server });
-
-const PORT = process.env.PORT || 3088;
-const SECRET_PASS = 'ADMIRALERROR';
-
-app.use(express.static(path.join(__dirname, 'public')));
-
-const clients = new Map(); // ws -> { user: string }
-let history = [];
-
-function broadcast(obj, exceptWs = null) {
-  const str = JSON.stringify(obj);
-  for (const [client] of clients) {
-    if (client !== exceptWs && client.readyState === 1) {
-      client.send(str);
+  for (const client of room.clients) {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(raw);
     }
   }
 }
 
-function broadcastOnline() {
-  broadcast({ type: 'online', count: clients.size });
-}
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".json": "application/json; charset=utf-8"
+};
 
-wss.on('connection', (ws) => {
-  let authed = false;
+const server = http.createServer((req, res) => {
+  const urlPath = (req.url || "/").split("?")[0];
+  let filePath = path.join(PUBLIC_DIR, urlPath === "/" ? "index.html" : urlPath);
 
-  ws.on('message', (raw) => {
+  if (!filePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403);
+    res.end("Forbidden");
+    return;
+  }
+
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+    filePath = path.join(filePath, "index.html");
+  }
+
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Not found");
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+    res.end(data);
+  });
+});
+
+const wss = new WebSocket.Server({ server });
+
+wss.on("connection", (ws) => {
+  ws.authed = false;
+  ws.roomId = null;
+  ws.isAdmin = false;
+  ws.user = "ANON";
+
+  ws.on("message", (raw) => {
     let data;
     try {
-      data = JSON.parse(raw.toString());
+      data = JSON.parse(String(raw));
     } catch {
       return;
     }
 
-    if (!authed) {
-      if (data.type === 'auth' && data.pass === SECRET_PASS) {
-        authed = true;
-        const user = (data.user || 'ADMIRAL').toString().trim().slice(0, 20) || 'ADMIRAL';
-        clients.set(ws, { user });
-        ws.send(JSON.stringify({
-          type: 'auth_ok',
-          online: clients.size,
-          history: history.slice(-60)
-        }));
-        broadcastOnline();
-        broadcast({
-          type: 'system',
-          text: `NODE LINKED // ${user} ONLINE [${clients.size}]`
-        });
-      } else {
-        ws.send(JSON.stringify({ type: 'auth_fail' }));
-      }
-      return;
-    }
-
-    const meta = clients.get(ws) || { user: 'AGENT' };
-
-    if (data.type === 'nick' && typeof data.user === 'string') {
-      const nextUser = data.user.trim().slice(0, 20) || 'AGENT';
-      const prev = meta.user;
-      meta.user = nextUser;
-      clients.set(ws, meta);
-      if (prev !== nextUser) {
-        broadcast({ type: 'system', text: `CALLSIGN ${prev} -> ${nextUser}` });
-      }
-      return;
-    }
-
-    if (data.type === 'typing') {
-      broadcast({ type: 'typing', user: meta.user, active: Boolean(data.active) }, ws);
-      return;
-    }
-
-    if (data.type === 'clear_all') {
-      history = [];
-      broadcast({ type: 'cleared', by: meta.user });
-      return;
-    }
-
-    if (data.type === 'msg' && typeof data.text === 'string' && data.text.trim()) {
-      const text = data.text.trim().slice(0, 1200);
-      if (text === '/clear') {
-        history = [];
-        broadcast({ type: 'cleared', by: meta.user });
+    if (data.type === "auth") {
+      const resolved = resolveAuth(data.pass);
+      if (!resolved) {
+        ws.send(JSON.stringify({ type: "auth_fail" }));
         return;
       }
-      const payload = {
-        type: 'msg',
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        user: meta.user,
-        text,
-        time: new Date().toLocaleTimeString('bg-BG', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
+
+      if (ws.roomId && ROOM_REGISTRY.has(ws.roomId)) {
+        ROOM_REGISTRY.get(ws.roomId).clients.delete(ws);
+      }
+
+      ws.authed = true;
+      ws.roomId = resolved.room.id;
+      ws.isAdmin = resolved.isAdmin;
+      ws.user = String(data.user || (resolved.isAdmin ? "ADMIN" : "ANON")).slice(0, 24);
+      resolved.room.clients.add(ws);
+
+      ws.send(
+        JSON.stringify({
+          type: "auth_ok",
+          tier: resolved.room.tier,
+          label: resolved.room.label,
+          isAdmin: resolved.isAdmin,
+          history: resolved.room.history,
+          rooms: resolved.isAdmin ? getAdminStats() : undefined
         })
+      );
+      return;
+    }
+
+    if (!ws.authed || !ws.roomId) {
+      ws.send(JSON.stringify({ type: "auth_fail" }));
+      return;
+    }
+
+    const room = ROOM_REGISTRY.get(ws.roomId);
+    if (!room) return;
+
+    if (data.type === "msg") {
+      const text = String(data.text || "").trim().slice(0, 2000);
+      if (!text) return;
+      const entry = {
+        user: ws.user,
+        text,
+        ts: Date.now()
       };
-      history.push(payload);
-      if (history.length > 120) history = history.slice(-120);
-      broadcast(payload);
+      room.history.push(entry);
+      if (room.history.length > 200) room.history.shift();
+      broadcastRoom(room.id, { type: "msg", ...entry });
+      return;
+    }
+
+    if (data.type === "clear_all") {
+      room.history = [];
+      broadcastRoom(room.id, { type: "cleared" });
+      return;
+    }
+
+    if (data.type === "admin_wipe" && ws.isAdmin && data.targetRoomId) {
+      const target = ROOM_REGISTRY.get(String(data.targetRoomId));
+      if (target) {
+        target.history = [];
+        broadcastRoom(target.id, { type: "cleared" });
+        ws.send(JSON.stringify({ type: "admin_stats", rooms: getAdminStats() }));
+      }
+      return;
+    }
+
+    if (data.type === "admin_stats" && ws.isAdmin) {
+      ws.send(JSON.stringify({ type: "admin_stats", rooms: getAdminStats() }));
     }
   });
 
-  ws.on('close', () => {
-    if (!authed) return;
-    const meta = clients.get(ws);
-    clients.delete(ws);
-    broadcastOnline();
-    if (meta) {
-      broadcast({
-        type: 'system',
-        text: `NODE DROPPED // ${meta.user} OFFLINE [${clients.size}]`
-      });
+  ws.on("close", () => {
+    if (ws.roomId && ROOM_REGISTRY.has(ws.roomId)) {
+      ROOM_REGISTRY.get(ws.roomId).clients.delete(ws);
     }
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
+server.listen(PORT, () => {
+  console.log(`KUROTOFCA server listening on :${PORT}`);
 });
