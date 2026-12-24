@@ -732,5 +732,75 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+
+<script id="KURO_TWO_FLOWS_HOOK">
+(function(){
+  if (window.__kuroTwoFlowsBound) return;
+  window.__kuroTwoFlowsBound = true;
+
+  const keyInp = document.getElementById("kuroOnlyKeyInput");
+  const keyBtn = document.getElementById("kuroOnlyKeyBtn");
+  const keySt  = document.getElementById("kuroOnlyKeyStatus");
+
+  async function enterByKey() {
+    const personalKey = keyInp ? keyInp.value.trim() : "";
+    if (!personalKey) {
+      if (keySt) keySt.textContent = "Въведи ключ за верификация.";
+      return;
+    }
+    if (keyBtn) keyBtn.disabled = true;
+    if (keySt) keySt.textContent = "Верификация...";
+    try {
+      const r = await fetch("/api/key/enter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ personalKey })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
+      sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
+      sessionStorage.setItem("kurotofca_tier", j.tier || "T1");
+      const target = j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01"));
+      location.assign(target);
+    } catch (e) {
+      if (keySt) keySt.textContent = "Грешка: " + e.message;
+      if (keyBtn) keyBtn.disabled = false;
+    }
+  }
+
+  if (keyBtn) {
+    keyBtn.onclick = (e) => { e.preventDefault(); enterByKey(); };
+  }
+  if (keyInp) {
+    keyInp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); enterByKey(); } };
+  }
+
+  const demoBtn = document.getElementById("kuroDemoBtn");
+  const demoSt  = document.getElementById("kuroDemoStatus");
+  if (demoBtn) {
+    demoBtn.onclick = async (e) => {
+      e.preventDefault();
+      demoBtn.disabled = true;
+      if (demoSt) demoSt.textContent = "Заделям една от 20-те публични стаи...";
+      try {
+        const r = await fetch("/api/demo/spawn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}"
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
+        sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
+        sessionStorage.setItem("kurotofca_tier", "PUBLIC-DEMO");
+        const target = j.redirect || ("/chat.html?mode=demo&room=" + encodeURIComponent(j.roomId || "ROOM-01"));
+        location.assign(target);
+      } catch (err) {
+        if (demoSt) demoSt.textContent = "Грешка при тест стая: " + err.message;
+        demoBtn.disabled = false;
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>

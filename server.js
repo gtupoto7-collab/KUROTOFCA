@@ -527,34 +527,21 @@ app.post("/api/admin/sell", requireAdminExpress, (req, res) => {
 
 const DEMO_LEASES = new Map(); // token -> { roomId, inviteCode, expiresAt }
 
+
+let __kuroPublicCursor = 0;
+const KURO_PUBLIC_ROOMS = Array.from({ length: 20 }, (_, i) => "ROOM-" + String(i + 1).padStart(2, "0"));
+
 app.post("/api/demo/spawn", (req, res) => {
-  const now = Date.now();
-  for (const [k, v] of DEMO_LEASES.entries()) {
-    if (now > v.expiresAt) DEMO_LEASES.delete(k);
+  try {
+    const idx = (__kuroPublicCursor++) % KURO_PUBLIC_ROOMS.length;
+    const roomId = KURO_PUBLIC_ROOMS[idx];
+    const invite = "DEMO-" + crypto.randomBytes(3).toString("hex").toUpperCase();
+    const redirect = "/chat.html?mode=demo&room=" + encodeURIComponent(roomId) + "&invite=" + encodeURIComponent(invite);
+    return res.json({ ok: true, roomId, slot: idx + 1, totalPublicRooms: 20, invite, redirect });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: "DEMO_SPAWN_FAILED", detail: err.message });
   }
-  const slotNum = String((nodeCrypto.randomBytes(1)[0] % 17) + 1).padStart(2, "0"); // отделен пул до 17
-  const roomId = "DEMO-PUB-" + slotNum;
-  const inviteCode = "DEMO-" + nodeCrypto.randomBytes(4).toString("hex").toUpperCase();
-  const demoToken = "DEM-" + nodeCrypto.randomBytes(12).toString("hex");
-  const expiresAt = now + 2 * 3600 * 1000;
-
-  DEMO_LEASES.set(demoToken, { roomId, inviteCode, expiresAt });
-  if (typeof PAIR_CODES !== "undefined" && PAIR_CODES && typeof PAIR_CODES.set === "function") {
-    PAIR_CODES.set(inviteCode, { roomId, kind: "DEMO_INVITE", createdAt: now });
-  }
-
-  return res.json({
-    ok: true,
-    mode: "DEMO_PUBLIC",
-    roomId,
-    inviteCode,
-    demoToken,
-    expiresAt,
-    notice: "Публичен тест режим. За пълна изолация използвай код от Ниво 2 (VAULT-01..14) или Ниво 3 (TOPSEC-01..15)."
-  });
 });
-
-
 
 const EXACT_TIER1_KEYS = [
   "ADMIRALERROR", "LINUXKILLER", "MEGATRON", "KRAKEN", "WAFFENSS",
