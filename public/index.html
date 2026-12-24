@@ -419,49 +419,68 @@
 
 </style>
 
-<style id="kuroCleanIndexStyle">
+
+
+
+<style id="kuroRestoreIndexStyle">
   html, body {
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    background-color: #07050d;
+    background: #06040c;
     overflow-x: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    box-sizing: border-box;
+    position: relative;
+  }
+  /* Запазваме съществуващи фонови елементи/canvas/img ако са вътре, и ги въртим/движим */
+  body > canvas,
+  body > .bg,
+  body > .bg-wrap,
+  body > .backdrop,
+  #bgCanvas,
+  #particles {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
   }
   body::before {
     content: "";
     position: fixed;
-    inset: 0;
+    inset: -12%;
     z-index: 0;
-    background-position: center 12%;
-    background-size: cover;
-    background-repeat: no-repeat;
-    filter: contrast(1.12) saturate(1.15) brightness(0.68);
-    animation: kuroBgDrift 18s ease-in-out infinite alternate;
+    background:
+      radial-gradient(circle at 50% 25%, rgba(220, 38, 38, 0.24), transparent 55%),
+      conic-gradient(from 0deg at 50% 50%, rgba(239, 68, 68, 0.14), rgba(14, 165, 233, 0.12), rgba(168, 85, 247, 0.16), rgba(239, 68, 68, 0.14));
+    animation: kuroSpinBg 26s linear infinite;
     pointer-events: none;
   }
-  @keyframes kuroBgDrift {
-    0%   { transform: scale(1.03) translateY(-14px); }
-    100% { transform: scale(1.08) translateY(-34px); }
+  @keyframes kuroSpinBg {
+    from { transform: rotate(0deg) scale(1.08); }
+    to   { transform: rotate(360deg) scale(1.08); }
   }
-  /* Скриваме случайни фонови слоеве с текстове зад модалната кутия */
-  body > *:not(script):not(style):not(#kuroCleanIndexStyle):not(main):not(.card):not(.box):not(.auth-box):not(.login-box) {
-    max-width: 100vw;
-  }
-  .bg-layer, .backdrop-text, .matrix-bg, .rain-text, .promo-banner, .alert-banner {
-    display: none !important;
-  }
-  /* Махаме излишните лилави/червени информационни кутии вътре в конзолата */
-  .notice, .info-box, .warning-box, .vpn-note, .verify-note {
-    display: none !important;
-  }
-  /* Конзолката остава чиста, центрирана и прозрачна колкото да се чете фонът */
-  form, .login-card, .auth-card, .panel, #authBox, #loginBox {
+  /* Основната конзола + 3-тата опция остават в една колона по средата */
+  form, .login-card, .auth-card, .panel, #authBox, #loginBox, #kuroDemoBox {
     position: relative;
     z-index: 2;
-    background: rgba(14, 7, 22, 0.78) !important;
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(239, 68, 68, 0.55) !important;
-    box-shadow: 0 0 36px rgba(0, 0, 0, 0.75) !important;
+    width: min(460px, 94vw) !important;
+    max-width: 460px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+  }
+  #kuroDemoBox button {
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 </style>
 
@@ -604,6 +623,40 @@ document.addEventListener("DOMContentLoaded", () => {
   const b = document.getElementById("kuroDemoBtn");
   if (b) b.addEventListener("click", kuroDemoSpawn);
 });
+</script>
+
+
+<div id="kuroDemoBox" style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(11,19,36,.88);text-align:center;">
+  <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:8px;">
+    3-ТА ОПЦИЯ: ПУБЛИЧЕН ТЕСТ (САМОСТОЯТЕЛЕН ТОКЕН + ПОКАНА ЗА ПРИЯТЕЛ)
+  </div>
+  <button id="kuroDemoBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:#075985;color:#fff;font-weight:900;cursor:pointer;">
+    ГЕНЕРИРАЙ ТЕСТ СТАЯ &amp; ВЛЕЗ
+  </button>
+  <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
+</div>
+<script>
+(function(){
+  const b = document.getElementById("kuroDemoBtn");
+  if (!b || b.dataset.bound) return;
+  b.dataset.bound = "1";
+  b.addEventListener("click", async () => {
+    const st = document.getElementById("kuroDemoStatus");
+    b.disabled = true;
+    if (st) st.textContent = "Генерирам самостоятелен тест токен...";
+    try {
+      const r = await fetch("/api/demo/spawn", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "DEMO_FAIL");
+      sessionStorage.setItem("kurotofca_demo_token", j.demoToken);
+      sessionStorage.setItem("kurotofca_demo_invite", j.inviteCode);
+      location.href = "/chat.html?mode=demo&room=" + encodeURIComponent(j.roomId) + "&invite=" + encodeURIComponent(j.inviteCode);
+    } catch (e) {
+      if (st) st.textContent = "Грешка при тест стаята: " + e.message;
+      b.disabled = false;
+    }
+  });
+})();
 </script>
 
 </body>
