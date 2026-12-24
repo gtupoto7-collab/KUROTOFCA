@@ -258,11 +258,29 @@
   function renderAdminRooms(rooms) {
     if (!Array.isArray(rooms)) return;
     adminBar.style.display = 'flex';
-    adminBar.innerHTML = '<strong style="color:#ff82a8;letter-spacing:1.5px;">ADMIN ROOMS:</strong> ' +
-      rooms.map(r => `<span style="padding:3px 8px;border:1px solid rgba(255,8,74,0.4);border-radius:6px;">${esc(r.label)} [${r.tier}] · ${r.online} online · ${r.messages} msg <button onclick="wipeRoom('${esc(r.id)}')" style="margin-left:4px;cursor:pointer;">WIPE</button></span>`).join('');
+    adminBar.style.flexDirection = 'column';
+    adminBar.style.gap = '6px';
+    adminBar.style.maxHeight = '240px';
+    adminBar.style.overflowY = 'auto';
+
+    const rows = rooms.map((r, idx) => {
+      const code = r.key || '';
+      return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 8px;border:1px solid rgba(255,8,74,0.35);border-radius:6px;background:rgba(10,2,8,0.75);">
+        <span style="color:#ff82a8;font-weight:700;">${idx + 1}. ${esc(r.label)} [${esc(r.tier)}]</span>
+        <code style="color:#fff;background:rgba(255,8,74,0.18);padding:2px 6px;border-radius:4px;user-select:all;">${esc(code)}</code>
+        <span style="opacity:0.85;">${r.online} online · ${r.messages} msg</span>
+        <button onclick="copyRoomKey('${esc(code)}')" style="cursor:pointer;padding:2px 7px;">COPY</button>
+        <button onclick="wipeRoom('${esc(r.id)}')" style="cursor:pointer;padding:2px 7px;">WIPE</button>
+      </div>`;
+    }).join('');
+
+    adminBar.innerHTML = '<strong style="color:#ff82a8;letter-spacing:1.5px;">ADMIN ROOMS (1 PO 1):</strong>' + rows;
   }
-  window.wipeRoom = (targetRoomId) => {
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'admin_wipe', targetRoomId }));
+  window.copyRoomKey = (code) => {
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
   };
   
 
