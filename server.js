@@ -43,6 +43,16 @@ function registerKeys(keys, tier, prefix) {
 registerKeys(TIER1_KEYS, "T1", "ROOM");
 registerKeys(TIER2_KEYS, "T2", "VAULT");
 
+const TOPSECRET_KEYS = [
+  "739204", "482915", "915638", "204871", "658392",
+  "391407", "846259", "173940", "528163", "964028",
+  "307581", "641925", "882314", "159746", "704382"
+];
+if (typeof registerKeys === "function") {
+  registerKeys(TOPSECRET_KEYS, "TOP-SECRET", "TOPSEC");
+}
+
+
 const ADMIN_ROOM_ID = "ADMIN_INNER_CIRCLE";
 ROOM_REGISTRY.set(ADMIN_ROOM_ID, {
   id: ADMIN_ROOM_ID,

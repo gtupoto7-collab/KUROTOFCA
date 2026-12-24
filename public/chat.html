@@ -182,7 +182,39 @@
       </div>
     </div>
     <div id="adminBar" style="display:none;padding:8px 18px;border-bottom:1px solid rgba(255,8,74,0.45);background:rgba(25,4,14,0.9);font-size:0.75rem;gap:8px;flex-wrap:wrap;align-items:center;"></div>
-    <div id="stream">
+    <div id="tsKeyBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid rgba(52,211,153,0.35);background:rgba(6,16,14,0.92);">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span style="font-size:0.7rem;font-weight:900;letter-spacing:1px;color:#6ef7b8;">🔒 PERSONAL KEY:</span>
+    <code id="tsKeyVal" style="padding:3px 8px;border-radius:6px;background:#090d11;border:1px solid rgba(52,211,153,0.4);color:#fff;font-size:0.78rem;letter-spacing:1px;">GENERATING...</code>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button id="tsCopyBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #34d399;background:rgba(16,185,129,0.2);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">COPY</button>
+    <button id="tsSaveBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #60a5fa;background:rgba(59,130,246,0.2);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">DOWNLOAD</button>
+  </div>
+</div>
+  <div id="verifBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid rgba(188,82,255,0.4);background:rgba(16,6,26,0.92);">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span style="font-size:0.72rem;font-weight:900;letter-spacing:1px;color:#e879f9;">VERIFIKATION:</span>
+    <code id="verifCodeVal" style="padding:3px 8px;border-radius:6px;background:#090412;border:1px solid rgba(188,82,255,0.55);color:#fff;font-size:0.8rem;letter-spacing:1.5px;">LOADING...</code>
+    <span style="font-size:0.72rem;color:#cbd5e1;">(samo ti go znaesh — prati go na koito iskash)</span>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button id="verifCopyBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #c084fc;background:rgba(168,85,247,0.22);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">COPY</button>
+    <button id="verifSaveBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #38bdf8;background:rgba(56,189,248,0.2);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">DOWNLOAD</button>
+    <button id="verifRotateBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #fb7185;background:rgba(244,63,94,0.2);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">NEW CODE</button>
+  </div>
+</div>
+<div id="pin6Bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid rgba(255,8,74,0.45);background:rgba(14,4,18,0.94);">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span style="font-size:0.72rem;font-weight:900;letter-spacing:1px;color:#ff6b8b;">6-DIGIT PIN:</span>
+    <span id="pin6Status" style="font-size:0.78rem;font-weight:800;color:#ffd166;">Vkarai edna i sushta 6-cifrena parola i dvamata</span>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <input id="pin6Input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="off" style="width:96px;padding:6px 8px;border-radius:8px;border:1px solid #ff084a;background:#090311;color:#fff;font-weight:900;letter-spacing:3px;text-align:center;" />
+    <button id="pin6LinkBtn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid #ff084a;background:rgba(255,8,74,0.28);color:#fff;font-weight:900;cursor:pointer;">LINK 6</button>
+  </div>
+</div>
+  <div id="stream">
       <div class="skull-layer" aria-hidden="true">
         <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -334,5 +366,216 @@
 
   connect();
 </script>
+
+<script>
+(function() {
+  const KEY_STORE = 'kurotofca_personal_secret_v1';
+  const valEl = document.getElementById('tsKeyVal');
+  const copyBtn = document.getElementById('tsCopyBtn');
+  const saveBtn = document.getElementById('tsSaveBtn');
+
+  function makeSecret() {
+    const arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    const hex = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    return 'KUR-' + hex.slice(0, 8) + '-' + hex.slice(8, 16) + '-' + hex.slice(16, 24);
+  }
+
+  let myKey = '';
+  try {
+    myKey = localStorage.getItem(KEY_STORE) || '';
+    if (!myKey) {
+      myKey = makeSecret();
+      localStorage.setItem(KEY_STORE, myKey);
+    }
+  } catch (_) {
+    myKey = makeSecret();
+  }
+
+  if (valEl) valEl.textContent = myKey;
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(myKey);
+        copyBtn.textContent = 'COPIED!';
+        setTimeout(() => copyBtn.textContent = 'COPY', 1400);
+      } catch (_) {}
+    });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      const text = [
+        'KUROTOFCA — TOP-SECRET PERSONAL KEY',
+        '===================================',
+        'KEY: ' + myKey,
+        'SAVED: ' + new Date().toISOString(),
+        '',
+        'Този ключ е генериран ЛОКАЛНО на твоето устройство.',
+        'Не се пази на сървъра и не може да бъде видян от администратор.'
+      ].join('\n');
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'KUROTOFCA-PERSONAL-KEY.txt';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  const STORAGE_KEY = 'kurotofca_room_verif_v1';
+  const valEl = document.getElementById('verifCodeVal');
+  const copyBtn = document.getElementById('verifCopyBtn');
+  const saveBtn = document.getElementById('verifSaveBtn');
+  const rotateBtn = document.getElementById('verifRotateBtn');
+  const code6Input = document.getElementById('code6Input');
+
+  function genVerifCode() {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const arr = new Uint8Array(6);
+    crypto.getRandomValues(arr);
+    let body = '';
+    for (let i = 0; i < 6; i++) body += alphabet[arr[i] % alphabet.length];
+    return 'VERIFIKATION-' + body;
+  }
+
+  function applyVerif(code, syncInput) {
+    if (valEl) valEl.textContent = code;
+    const short6 = code.replace('VERIFIKATION-', '').slice(0, 6);
+    if (syncInput && code6Input && !code6Input.value.trim()) {
+      code6Input.value = short6;
+    }
+    const sock = window.ws;
+    if (sock && sock.readyState === 1) {
+      sock.send(JSON.stringify({ type: 'set_code6', code6: short6, verifCode: code }));
+    }
+  }
+
+  let verifCode = '';
+  try {
+    verifCode = localStorage.getItem(STORAGE_KEY) || '';
+    if (!verifCode) {
+      verifCode = genVerifCode();
+      localStorage.setItem(STORAGE_KEY, verifCode);
+    }
+  } catch (_) {
+    verifCode = genVerifCode();
+  }
+
+  applyVerif(verifCode, true);
+
+  if (rotateBtn) {
+    rotateBtn.addEventListener('click', () => {
+      verifCode = genVerifCode();
+      try { localStorage.setItem(STORAGE_KEY, verifCode); } catch (_) {}
+      if (code6Input) code6Input.value = verifCode.replace('VERIFIKATION-', '').slice(0, 6);
+      applyVerif(verifCode, false);
+      rotateBtn.textContent = 'UPDATED!';
+      setTimeout(() => rotateBtn.textContent = 'NEW CODE', 1200);
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(verifCode);
+        copyBtn.textContent = 'COPIED!';
+        setTimeout(() => copyBtn.textContent = 'COPY', 1400);
+      } catch (_) {}
+    });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      const content = [
+        'KUROTOFCA — ROOM VERIFIKATION CODE',
+        '==================================',
+        'CODE: ' + verifCode,
+        'SAVED: ' + new Date().toISOString(),
+        'Prati go samo na choveka, s kogoto iskash da se svurzesh v obiknovenata staq.'
+      ].join('\n');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'KUROTOFCA-VERIFIKATION.txt';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  const inp = document.getElementById('pin6Input');
+  const btn = document.getElementById('pin6LinkBtn');
+  const st = document.getElementById('pin6Status');
+  let pinMatched = false;
+
+  function cleanPin() {
+    if (!inp) return '';
+    const v = inp.value.replace(/\D/g, '').slice(0, 6);
+    inp.value = v;
+    return v;
+  }
+
+  function sendPin() {
+    const v = cleanPin();
+    if (v.length !== 6) {
+      pinMatched = false;
+      if (st) { st.textContent = 'TRQBVA TOCHNO 6 CIFRI (0-9)'; st.style.color = '#ff6b8b'; }
+      return;
+    }
+    const sock = window.ws;
+    if (!sock || sock.readyState !== 1) {
+      if (st) { st.textContent = 'CHAKA WS VRUZKA...'; st.style.color = '#ffd166'; }
+      return;
+    }
+    sock.send(JSON.stringify({ type: 'set_pin6', pin6: v }));
+    if (st) { st.textContent = 'PIN ' + v + ' · izpraten, chaka 2/2...'; st.style.color = '#ffd166'; }
+  }
+
+  if (inp) inp.addEventListener('input', cleanPin);
+  if (btn) btn.addEventListener('click', sendPin);
+
+  const origWs = window.ws;
+  if (origWs) {
+    origWs.addEventListener('message', (ev) => {
+      let d; try { d = JSON.parse(ev.data); } catch (_) { return; }
+      if (d.type === 'pin6_status' && st) {
+        pinMatched = !!d.matched;
+        if (d.matched) {
+          st.textContent = 'PIN ' + d.pin6 + ' · 2/2 VERIFIKIRANO (CHAT AKTIVEN)';
+          st.style.color = '#6ef7b8';
+        } else {
+          st.textContent = 'PIN ' + (d.pin6 || '------') + ' · ' + (d.count || 0) + '/2 (CHAKA VTORIQ)';
+          st.style.color = '#ffd166';
+        }
+      }
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || (b.textContent || '').trim().toUpperCase() !== 'SEND') return;
+    if (!pinMatched) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (st) {
+        st.textContent = 'BLOKIRANO: vkarai 6 cifri i natisni LINK 6 ot 2-te ustroistva.';
+        st.style.color = '#ff6b8b';
+      }
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
