@@ -76,7 +76,7 @@ function renderRooms(rooms) {
         <strong>${r.id}</strong>
         <span class="badge">${r.status === "GREEN" ? "ACTIVE" : "FREE"}</span>
       </div>
-      <div style="font-size:12px;margin:6px 0;color:#cbd5e1">Tier ${r.tier} · Clients: ${r.activeClients} · Lock: ${r.locked ? "YES" : "NO"}</div>
+      <div style="font-size:12px;margin:6px 0;color:#cbd5e1">Tier ${r.tier} · Clients: ${Number(r.online ?? r.clientsCount ?? (Array.isArray(r.clients) ? r.clients.length : r.clients) ?? 0)} · Lock: ${r.locked ? 'YES' : 'NO'}</div>
       <button onclick="revokeRoom('${r.id}')">REVOKE</button>
     </div>
   `).join("");
@@ -197,6 +197,17 @@ if (token) refreshRooms().then(() => { if (sessionStorage.getItem("adm_token")) 
 
   let challenge = "";
   const cmdInp = document.getElementById("kuro2Cmd");
+  const showBtn = document.createElement("button");
+  showBtn.id = "kuroShowCmdBtn";
+  showBtn.type = "button";
+  showBtn.textContent = "ПОКАЖИ КОМАНДАТА";
+  showBtn.style.cssText = "width:100%;padding:7px 10px;margin-bottom:8px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:700;cursor:pointer;";
+  showBtn.addEventListener("click", () => {
+    const isPwd = cmdInp.type === "password";
+    cmdInp.type = isPwd ? "text" : "password";
+    showBtn.textContent = isPwd ? "СКРИЙ КОМАНДАТА" : "ПОКАЖИ КОМАНДАТА";
+  });
+  cmdInp.insertAdjacentElement("afterend", showBtn);
   const passInp = document.getElementById("kuro2Pass");
   const btn = document.getElementById("kuro2Btn");
   const err = document.getElementById("kuro2Err");
