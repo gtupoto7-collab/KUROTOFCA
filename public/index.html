@@ -428,7 +428,10 @@
 
 
 
-<style id="kuroSwingBgStyle">
+
+
+
+<style id="kuroSiteFinalStyle">
   html, body {
     margin: 0;
     padding: 0;
@@ -449,21 +452,21 @@
   body::before {
     content: "";
     position: fixed;
-    inset: -14%;
+    inset: -12%;
     z-index: 0;
     background-image: url("/bg-kurotofca.jpeg");
-    background-position: center 20%;
+    background-position: center center;
     background-size: cover;
     background-repeat: no-repeat;
-    filter: contrast(1.12) saturate(1.18) brightness(0.75);
+    filter: contrast(1.1) saturate(1.15) brightness(0.72);
     transform-origin: center center;
-    animation: kuroSwingLeftRight 10s ease-in-out infinite alternate;
+    animation: kuroSwingLR 12s ease-in-out infinite alternate;
     pointer-events: none;
   }
-  @keyframes kuroSwingLeftRight {
-    0%   { transform: translateX(-3.5%) rotate(-2.2deg) scale(1.08); }
-    50%  { transform: translateX(0%)    rotate(0deg)    scale(1.10); }
-    100% { transform: translateX(3.5%)  rotate(2.2deg)  scale(1.08); }
+  @keyframes kuroSwingLR {
+    0%   { transform: translateX(-3%) rotate(-2deg) scale(1.06); }
+    50%  { transform: translateX(0%)  rotate(0deg)    scale(1.08); }
+    100% { transform: translateX(3%)  rotate(2deg)  scale(1.06); }
   }
   form, .login-card, .auth-card, .panel, #authBox, #loginBox, #kuroDemoBox {
     position: relative;
@@ -472,6 +475,10 @@
     max-width: 460px !important;
     margin: 0 auto !important;
     box-sizing: border-box !important;
+  }
+  #kuroDemoBox {
+    border: 1.5px solid #38bdf8 !important;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.35) !important;
   }
   #kuroDemoBox button {
     width: 100% !important;
@@ -623,6 +630,11 @@ document.addEventListener("DOMContentLoaded", () => {
   <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:8px;">
     3-ТА ОПЦИЯ: ПУБЛИЧЕН ТЕСТ (САМОСТОЯТЕЛЕН ТОКЕН + ПОКАНА ЗА ПРИЯТЕЛ)
   </div>
+  <button id="kuroDemoBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:#075985;color:#fff;font-weight:900;cursor:pointer;">
+    ГЕНЕРИРАЙ ТЕСТ СТАЯ &amp; ВЛЕЗ
+  </button>
+  <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
+</div>
   
   <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
 </div>
