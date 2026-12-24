@@ -418,295 +418,58 @@
 
 
 </style>
-</head>
-<body>
-  <div class="bg-3d-wrap">
-    <div class="bg-3d-card"></div>
-  </div>
-  <div class="floor"></div>
-  <div class="core"></div>
 
-  <div id="gate" class="shell">
-    <div class="gate-3d-mini" aria-hidden="true"></div>
-    <h1>ВКАРАЙ СВОЯ КУР ОТ ОВЦА ! ЗА СТАРТ !!!</h1>
-    <input id="passInput" class="field" type="password" placeholder="PASSWORD" autocomplete="off" />
-    <button id="enterBtn" class="btn-primary">ENTER</button>
-    <div id="err"></div>
-    <div class="gate-note">СЛЕД ВАГИНАЛНА ВЕРИФИКАЦИЯ ОТ ОВЦАТА, ЧЕ ТОВА Е НЕЙНИЯТ КУР, ПРИЛОЖЕНИЕТО ЩЕ СТАРТИРА УСПЕШНО !</div>
-    <div id="orbotNote">Приложението има <span style="color:#ff3b77;text-shadow:0 0 14px #ff084a,0 0 28px #ff084a;">VPN</span> за скриване на реалните IP адреси — за пълна мощ на Android е задължително с <span style="color:#ff4d88;text-shadow:0 0 14px #ff084a;">Orbot</span> (100% в <span style="color:#ff2a6c;text-shadow:0 0 16px #ff084a;">Tor</span>).</div>
-  </div>
-
-  <div id="chat" class="shell">
-    <div id="topBar">
-      <div class="brand">КУР ОТ ОВЦА</div>
-      <div class="top-actions">
-        <input id="nickInput" class="field" value="ADMIRAL" maxlength="20" />
-        <button id="clearBtn">CLEAR</button>
-      </div>
-    </div>
-    <div id="stream">
-      <div class="skull-layer" aria-hidden="true">
-        <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <pattern id="neonSkulls" width="160" height="160" patternUnits="userSpaceOnUse">
-              <g transform="translate(80,80)" fill="none" stroke-width="2.2">
-                <path d="M-26,-8 C-26,-32 26,-32 26,-8 C26,6 18,14 14,18 L14,32 L-14,32 L-14,18 C-18,14 -26,6 -26,-8 Z"
-                      stroke="#ff1b5b" style="filter:drop-shadow(0 0 6px #ff084a)"/>
-                <circle cx="-10" cy="-6" r="6" stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
-                <circle cx="10" cy="-6" r="6" stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
-                <path d="M0,1 L-4,11 L4,11 Z" stroke="#ff1b5b"/>
-                <path d="M-8,23 L-8,32 M0,23 L0,32 M8,23 L8,32" stroke="#ffffff"/>
-              </g>
-              <g transform="translate(24,26) scale(0.55)" fill="none" stroke-width="2.4">
-                <path d="M-26,-8 C-26,-32 26,-32 26,-8 C26,6 18,14 14,18 L14,32 L-14,32 L-14,18 C-18,14 -26,6 -26,-8 Z"
-                      stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
-                <circle cx="-10" cy="-6" r="6" stroke="#ff1b5b"/>
-                <circle cx="10" cy="-6" r="6" stroke="#ff1b5b"/>
-                <path d="M-8,24 L8,24" stroke="#ff1b5b"/>
-              </g>
-            </pattern>
-          </defs>
-          <rect width="800" height="500" fill="url(#neonSkulls)"/>
-        </svg>
-      </div>
-    </div>
-    <div id="dock">
-      <input id="msgInput" class="field" placeholder="Write message..." autocomplete="off" />
-      <button id="sendBtn" class="btn-primary">SEND</button>
-    </div>
-  </div>
-
-<script>
-
-function kuroTryAdminFast(val) {
-  const raw = String(val || "").trim();
-  if (!raw) return false;
-  if (raw === "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$%+=-0)" || raw.startsWith("ADMIRALERROR!^%@#$*&")) {
-    sessionStorage.setItem("kurotofca_pass", raw);
-    sessionStorage.setItem("adm_key_pending", raw);
-    location.replace("/admin.html");
-    return true;
-  }
-  return false;
-}
-
-  const gate = document.getElementById('gate');
-  const chat = document.getElementById('chat');
-  const passInput = document.getElementById('passInput');
-  const enterBtn = document.getElementById('enterBtn');
-  const errEl = document.getElementById('err');
-  const stream = document.getElementById('stream');
-  const skullLayer = stream.querySelector('.skull-layer');
-  const msgInput = document.getElementById('msgInput');
-  const sendBtn = document.getElementById('sendBtn');
-  const nickInput = document.getElementById('nickInput');
-  const clearBtn = document.getElementById('clearBtn');
-
-  let ws;
-  let authed = false;
-  let reconnectTimer = null;
-
-  const esc = (s) => String(s).replace(/[&<>"']/g, m => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[m]));
-
-  function resetStream() {
-    [...stream.children].forEach(el => {
-      if (el !== skullLayer) el.remove();
-    });
-  }
-
-  function addNote(text) {
-    const d = document.createElement('div');
-    d.className = 'note';
-    d.textContent = text;
-    stream.appendChild(d);
-    stream.scrollTop = stream.scrollHeight;
-  }
-
-  function addBubble(data) {
-    const mine = data.user === (nickInput.value.trim() || 'ADMIRAL');
-    const d = document.createElement('div');
-    d.className = 'bubble' + (mine ? ' mine' : '');
-    d.innerHTML = `<div class="who">${esc(data.user)} · ${esc(data.time)}</div><div class="txt">${esc(data.text)}</div>`;
-    stream.appendChild(d);
-    stream.scrollTop = stream.scrollHeight;
-  }
-
-  function connect() {
-    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(`${proto}//${location.host}`);
-
-    ws.onopen = () => {
-      if (authed) {
-        ws.send(JSON.stringify({ type: 'auth', pass: 'ADMIRALERROR', user: nickInput.value.trim() || 'ADMIRAL' }));
-      }
-    };
-
-    ws.onclose = () => {
-      clearTimeout(reconnectTimer);
-      reconnectTimer = setTimeout(connect, 2000);
-    };
-
-    ws.onmessage = (e) => {
-      const data = JSON.parse(e.data);
-      if (data.type === 'auth_ok') {
-        sessionStorage.setItem('kurotofca_key', passInput.value.trim() || 'ADMIRALERROR');
-        location.href = '/chat.html';
-      } else if (data.type === 'auth_fail') {
-        errEl.textContent = 'INVALID KEY';
-        passInput.value = '';
-      } else if (data.type === 'cleared') {
-        resetStream();
-        addNote('CLEARED');
-      } else if (data.type === 'msg') {
-        addBubble(data);
-      }
-    };
-  }
-
-  function tryAuth() {
-    if (!ws || ws.readyState !== 1) return;
-    ws.send(JSON.stringify({ type: 'auth', pass: passInput.value.trim(), user: nickInput.value.trim() || 'ADMIRAL' }));
-  }
-
-  function sendMsg() {
-    const text = msgInput.value.trim();
-    if (!text || !ws || ws.readyState !== 1) return;
-    ws.send(JSON.stringify({ type: 'msg', text }));
-    msgInput.value = '';
-  }
-
-  enterBtn.onclick = tryAuth;
-  passInput.onkeydown = (e) => { if (e.key === 'Enter') tryAuth(); };
-  sendBtn.onclick = sendMsg;
-  msgInput.onkeydown = (e) => { if (e.key === 'Enter') sendMsg(); };
-  clearBtn.onclick = () => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'clear_all' })); };
-  nickInput.onchange = () => {
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'nick', user: nickInput.value.trim() || 'ADMIRAL' }));
-  };
-
-  document.addEventListener('mousemove', (e) => {
-    const active = gate.style.display !== 'none' ? gate : null;
-    if (!active) return;
-    const rx = (e.clientX / window.innerWidth - 0.5) * 10;
-    const ry = (e.clientY / window.innerHeight - 0.5) * -10;
-    active.style.transform = `rotateY(${rx}deg) rotateX(${ry}deg)`;
-  });
-
-  connect();
-</script>
-
-
-
-<style id="kuroOfficialCentered">
+<style id="kuroCleanIndexStyle">
   html, body {
-    min-height: 100%;
     margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: #07050d;
+    overflow-x: hidden;
   }
-  .kuro-official-shell {
+  body::before {
+    content: "";
     position: fixed;
     inset: 0;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(5, 2, 12, 0.45);
-    backdrop-filter: blur(3px);
-    box-sizing: border-box;
+    z-index: 0;
+    background-position: center 12%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: contrast(1.12) saturate(1.15) brightness(0.68);
+    animation: kuroBgDrift 18s ease-in-out infinite alternate;
+    pointer-events: none;
   }
-  .kuro-official-card {
-    width: 100%;
-    max-width: 470px;
-    padding: 20px 22px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 8, 74, 0.72);
-    background: rgba(11, 5, 20, 0.94);
-    box-shadow: 0 0 34px rgba(255, 8, 74, 0.28), inset 0 0 16px rgba(188, 82, 255, 0.14);
-    color: #fff;
-    font-family: system-ui, -apple-system, sans-serif;
-    box-sizing: border-box;
+  @keyframes kuroBgDrift {
+    0%   { transform: scale(1.03) translateY(-14px); }
+    100% { transform: scale(1.08) translateY(-34px); }
   }
-  .kuro-official-title {
-    text-align: center;
-    font-size: 0.92rem;
-    font-weight: 900;
-    letter-spacing: 1px;
-    color: #ff6b8b;
-    margin-bottom: 12px;
-    text-transform: uppercase;
+  /* Скриваме случайни фонови слоеве с текстове зад модалната кутия */
+  body > *:not(script):not(style):not(#kuroCleanIndexStyle):not(main):not(.card):not(.box):not(.auth-box):not(.login-box) {
+    max-width: 100vw;
   }
-  .kuro-official-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-    margin-bottom: 12px;
+  .bg-layer, .backdrop-text, .matrix-bg, .rain-text, .promo-banner, .alert-banner {
+    display: none !important;
   }
-  .kuro-official-card input {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 8, 74, 0.72);
-    background: #07030d;
-    color: #fff;
-    font-weight: 700;
-    outline: none;
-    box-sizing: border-box;
+  /* Махаме излишните лилави/червени информационни кутии вътре в конзолата */
+  .notice, .info-box, .warning-box, .vpn-note, .verify-note {
+    display: none !important;
   }
-  .kuro-official-card button {
-    padding: 10px 16px;
-    border-radius: 10px;
-    border: 1px solid #ff084a;
-    background: rgba(255, 8, 74, 0.32);
-    color: #fff;
-    font-weight: 900;
-    cursor: pointer;
-    letter-spacing: 0.8px;
-  }
-  .kuro-official-box {
-    font-size: 0.8rem;
-    line-height: 1.48;
-    color: #f1f5f9;
-    padding: 11px 13px;
-    border-radius: 10px;
-    border: 1px solid rgba(188, 82, 255, 0.42);
-    background: rgba(20, 8, 36, 0.78);
-    margin-bottom: 10px;
-    text-align: center;
-  }
-  .kuro-official-vpn {
-    font-size: 0.76rem;
-    line-height: 1.42;
-    color: #cbd5e1;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 8, 74, 0.35);
-    background: rgba(12, 5, 22, 0.78);
-    text-align: center;
-  }
-  .kuro-official-err {
-    margin-top: 8px;
-    font-size: 0.75rem;
-    color: #ff6b8b;
-    text-align: center;
-    min-height: 16px;
+  /* Конзолката остава чиста, центрирана и прозрачна колкото да се чете фонът */
+  form, .login-card, .auth-card, .panel, #authBox, #loginBox {
+    position: relative;
+    z-index: 2;
+    background: rgba(14, 7, 22, 0.78) !important;
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(239, 68, 68, 0.55) !important;
+    box-shadow: 0 0 36px rgba(0, 0, 0, 0.75) !important;
   }
 </style>
 
-<div class="kuro-official-shell" id="kuroOfficialShell">
-  <div class="kuro-official-card">
-    <div class="kuro-official-title">ВКАРАЙ СВОЯ КУР ОТ ОВЦА ! ЗА СТАРТ !!!</div>
-    <div class="kuro-official-row">
-      <input id="kuroOfficialInput" type="password" autocomplete="off" placeholder="••••••••••••" />
-      <button id="kuroOfficialEnter" type="button">ENTER</button>
-    </div>
-    <div class="kuro-official-box">
-      СЛЕД ВАГИНАЛНА ВЕРИФИКАЦИЯ ОТ ОВЦАТА, ЧЕ ТОВА Е НЕЙНИЯТ КУР, ПРИЛОЖЕНИЕТО ЩЕ СТАРТИРА УСПЕШНО !
-    </div>
-    <div class="kuro-official-vpn">
-      Приложението има VPN за скриване на реалните IP адреси — за пълна мощ на Android е задължително с Orbot (100% в Tor).
-    </div>
+</head>
+<body>
+  
+    
+    
 
 <div id="kuroDualCodes" style="margin-top:10px;display:grid;gap:8px;">
   <input id="directPkInput" type="text" placeholder="PERSONAL KEY (KUR-... / PK-...)" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.6);background:#07030d;color:#fff;font-weight:700;" />
@@ -814,11 +577,7 @@ function kuroTryAdminFast(val) {
 </script>
 
 
-<div id="kuroDemoBox" style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(11,19,36,.85);text-align:center;">
-  <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:8px;">
-    3-ТА ОПЦИЯ: ПУБЛИЧЕН ТЕСТ (САМОСТОЯТЕЛЕН ТОКЕН + ПОКАНА ЗА ПРИЯТЕЛ)
-  </div>
-  <button id="kuroDemoBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:#075985;color:#fff;font-weight:900;cursor:pointer;">
+<button id="kuroDemoBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:#075985;color:#fff;font-weight:900;cursor:pointer;">
     ГЕНЕРИРАЙ ТЕСТ СТАЯ &amp; ВЛЕЗ
   </button>
   <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
