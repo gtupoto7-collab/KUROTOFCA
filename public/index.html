@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #030305;
-    --panel: rgba(9, 6, 12, 0.86);
+    --panel: rgba(9, 6, 12, 0.72);
     --crimson: #ff084a;
     --crimson-glow: rgba(255, 8, 74, 0.42);
     --line: rgba(255, 8, 74, 0.58);
@@ -32,35 +32,34 @@
   /* 3D-BG-START */
   .bg-3d-wrap {
     position: fixed;
-    inset: 0;
+    inset: -12%;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
-    padding-bottom: 4vh;
-    perspective: 1400px;
+    perspective: 1100px;
     pointer-events: none;
     z-index: 0;
-    overflow: hidden;
+    overflow: visible;
   }
   .bg-3d-card {
-    width: min(104vw, 1180px);
-    height: min(92vh, 760px);
-    background: url("/dark.webp") center / cover no-repeat;
-    background-position: center 72%;
-    background-size: cover;
-    background-repeat: no-repeat;
-    opacity: 0.72;
-    filter: saturate(1.45) contrast(1.22) brightness(0.98);
-    border-radius: 36px;
+    width: min(132vw, 1520px);
+    height: min(118vh, 960px);
+    background: url("/dark.webp") center / cover no-repeat center / contain no-repeat;
+    background-color: #050308;
+    opacity: 0.92;
+    filter: saturate(1.75) contrast(1.38) brightness(1.18) drop-shadow(0 0 38px rgba(255, 8, 74, 0.45));
+    border-radius: 28px;
     transform-style: preserve-3d;
-    animation: spin3dBgDown 28s linear infinite;
-    mask-image: radial-gradient(ellipse 78% 72% at 50% 68%, #000 52%, transparent 96%);
-    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 68%, #000 52%, transparent 96%);
+    animation: spin3dBrutal 18s ease-in-out infinite;
+    mask-image: none;
+    -webkit-mask-image: none;
   }
-  @keyframes spin3dBgDown {
-    0%   { transform: translate3d(0, 12vh, -250px) rotateX(18deg) rotateY(0deg) scale(1.12); }
-    50%  { transform: translate3d(0, 16vh, -210px) rotateX(22deg) rotateY(180deg) scale(1.18); }
-    100% { transform: translate3d(0, 12vh, -250px) rotateX(18deg) rotateY(360deg) scale(1.12); }
+  @keyframes spin3dBrutal {
+    0%   { transform: translate3d(0, 2vh, -140px) rotateX(12deg) rotateY(-28deg) scale(1.06); }
+    25%  { transform: translate3d(0, 6vh, -90px)  rotateX(18deg) rotateY(16deg)  scale(1.14); }
+    50%  { transform: translate3d(0, 10vh, -120px) rotateX(10deg) rotateY(32deg)  scale(1.10); }
+    75%  { transform: translate3d(0, 5vh, -95px)  rotateX(20deg) rotateY(-14deg) scale(1.15); }
+    100% { transform: translate3d(0, 2vh, -140px) rotateX(12deg) rotateY(-28deg) scale(1.06); }
   }
   /* 3D-BG-END */
 
