@@ -1404,6 +1404,22 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+
+<!-- KUR_MATRIX_ZFIX -->
+<style>
+  canvas[id*="matrix" i], canvas[class*="matrix" i], .matrix-rain, .code-rain {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    opacity: 0.28 !important;
+  }
+  .kur-stage, .kur-bg-img, main, .hero, .banner {
+    position: relative;
+    z-index: 5;
+  }
+</style>
+
 </body>
 </html>
 
