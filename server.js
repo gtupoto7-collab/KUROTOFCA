@@ -256,3 +256,46 @@ wss.on('connection', (ws) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
 });
+
+
+app.post("/api/pair/bind", (req, res) => {
+  const json = req.body || {};
+  const auth = typeof resolveAuth === "function" ? resolveAuth(json.pass || "") : null;
+  const roomId = auth?.room?.id || (typeof resolvePersonalKey === "function" ? resolvePersonalKey(json.personalKey) : null);
+  if (!roomId || (typeof ROOM_REGISTRY !== "undefined" && ROOM_REGISTRY && !ROOM_REGISTRY.has(roomId))) {
+    return res.status(200).json({ ok: false, error: "NO_ROOM" });
+  }
+  const pk = typeof bindPairCode === "function"
+    ? bindPairCode(json.personalKey || ("PK-" + crypto.randomBytes(6).toString("hex").toUpperCase()), roomId, "PK")
+    : String(json.personalKey || "").trim().toUpperCase();
+  const vk = typeof bindPairCode === "function"
+    ? bindPairCode(json.verifCode || ("VERIFIKATION-" + crypto.randomBytes(3).toString("hex").toUpperCase()), roomId, "VERIF")
+    : String(json.verifCode || "").trim().toUpperCase();
+  return res.json({ ok: true, roomId, personalKey: pk, verifCode: vk });
+});
+
+app.post("/api/pair/verify", (req, res) => {
+  const json = req.body || {};
+  const rawPk = String(json.personalKey || "").trim();
+  const rawVk = String(json.verifCode || "").trim();
+  if (typeof isAdminPairKey === "function" && (isAdminPairKey(rawPk) || isAdminPairKey(rawVk))) {
+    const auth = typeof resolveAuth === "function" ? resolveAuth(rawPk || rawVk) : null;
+    const roomId = auth?.room?.id || "ADMIN";
+    return res.json({ ok: true, roomId, label: auth?.room?.label || roomId, isAdmin: true, redirect: "/admin.html" });
+  }
+  const pk = rawPk.toUpperCase();
+  const vk = rawVk.toUpperCase();
+  const pkRec = typeof PAIR_CODES !== "undefined" ? PAIR_CODES.get(pk) : null;
+  const vkRec = typeof PAIR_CODES !== "undefined" ? PAIR_CODES.get(vk) : null;
+  const pkRoom = pkRec && typeof ROOM_REGISTRY !== "undefined" ? ROOM_REGISTRY.get(pkRec.roomId) : null;
+  const vkRoom = vkRec && typeof ROOM_REGISTRY !== "undefined" ? ROOM_REGISTRY.get(vkRec.roomId) : null;
+  if (pk && vk && (!pkRoom || !vkRoom || pkRoom.id !== vkRoom.id)) {
+    return res.json({ ok: false, error: "PAIR_MISMATCH" });
+  }
+  const room = pkRoom || vkRoom || (typeof resolvePersonalKey === "function" && pk && typeof ROOM_REGISTRY !== "undefined" ? ROOM_REGISTRY.get(resolvePersonalKey(pk)) : null);
+  if (!room) {
+    return res.json({ ok: false, error: "INVALID_PAIR_CODES" });
+  }
+  return res.json({ ok: true, roomId: room.id, label: room.label || room.id });
+});
+
