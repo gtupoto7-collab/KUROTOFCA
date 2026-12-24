@@ -394,3 +394,34 @@ app.post("/api/admin/sell", requireAdminExpress, (req, res) => {
   return res.json({ ok: true, roomId, saleCode: code, ttlHours, rooms: admSnapshot() });
 });
 
+
+
+const DEMO_LEASES = new Map(); // token -> { roomId, inviteCode, expiresAt }
+
+app.post("/api/demo/spawn", (req, res) => {
+  const now = Date.now();
+  for (const [k, v] of DEMO_LEASES.entries()) {
+    if (now > v.expiresAt) DEMO_LEASES.delete(k);
+  }
+  const slotNum = String((nodeCrypto.randomBytes(1)[0] % 17) + 1).padStart(2, "0"); // отделен пул до 17
+  const roomId = "DEMO-PUB-" + slotNum;
+  const inviteCode = "DEMO-" + nodeCrypto.randomBytes(4).toString("hex").toUpperCase();
+  const demoToken = "DEM-" + nodeCrypto.randomBytes(12).toString("hex");
+  const expiresAt = now + 2 * 3600 * 1000;
+
+  DEMO_LEASES.set(demoToken, { roomId, inviteCode, expiresAt });
+  if (typeof PAIR_CODES !== "undefined" && PAIR_CODES && typeof PAIR_CODES.set === "function") {
+    PAIR_CODES.set(inviteCode, { roomId, kind: "DEMO_INVITE", createdAt: now });
+  }
+
+  return res.json({
+    ok: true,
+    mode: "DEMO_PUBLIC",
+    roomId,
+    inviteCode,
+    demoToken,
+    expiresAt,
+    notice: "Публичен тест режим. За пълна изолация използвай код от Ниво 2 (VAULT-01..14) или Ниво 3 (TOPSEC-01..15)."
+  });
+});
+

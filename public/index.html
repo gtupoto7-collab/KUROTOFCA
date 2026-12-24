@@ -813,5 +813,39 @@ function kuroTryAdminFast(val) {
 })();
 </script>
 
+
+<div id="kuroDemoBox" style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(11,19,36,.85);text-align:center;">
+  <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:8px;">
+    3-ТА ОПЦИЯ: ПУБЛИЧЕН ТЕСТ (САМОСТОЯТЕЛЕН ТОКЕН + ПОКАНА ЗА ПРИЯТЕЛ)
+  </div>
+  <button id="kuroDemoBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:#075985;color:#fff;font-weight:900;cursor:pointer;">
+    ГЕНЕРИРАЙ ТЕСТ СТАЯ &amp; ВЛЕЗ
+  </button>
+  <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
+</div>
+<script>
+async function kuroDemoSpawn() {
+  const st = document.getElementById("kuroDemoStatus");
+  const btn = document.getElementById("kuroDemoBtn");
+  if (btn) btn.disabled = true;
+  if (st) st.textContent = "Генерирам самостоятелен тест токен...";
+  try {
+    const r = await fetch("/api/demo/spawn", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "DEMO_FAIL");
+    sessionStorage.setItem("kurotofca_demo_token", j.demoToken);
+    sessionStorage.setItem("kurotofca_demo_invite", j.inviteCode);
+    location.href = "/chat.html?mode=demo&room=" + encodeURIComponent(j.roomId) + "&invite=" + encodeURIComponent(j.inviteCode);
+  } catch (e) {
+    if (st) st.textContent = "Грешка при тест стаята: " + e.message;
+    if (btn) btn.disabled = false;
+  }
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const b = document.getElementById("kuroDemoBtn");
+  if (b) b.addEventListener("click", kuroDemoSpawn);
+});
+</script>
+
 </body>
 </html>

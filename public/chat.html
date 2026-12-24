@@ -716,5 +716,19 @@
 })();
 </script>
 
+
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("mode") !== "demo") return;
+  const inv = qs.get("invite") || sessionStorage.getItem("kurotofca_demo_invite") || "";
+  const bar = document.createElement("div");
+  bar.id = "kuroDemoBanner";
+  bar.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:8px;border:1px solid #f59e0b;background:#2a1905;color:#fde68a;font-size:12px;font-weight:700;";
+  bar.textContent = "ПУБЛИЧЕН ТЕСТ (не е пълна изолация). Код за приятел: " + inv + " — за реална защита ползвай код от Ниво 2 (VAULT-01..14) или Ниво 3 (TOPSEC-01..15).";
+  document.body.prepend(bar);
+})();
+</script>
+
 </body>
 </html>
