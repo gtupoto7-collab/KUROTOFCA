@@ -490,7 +490,7 @@ app.post("/api/admin/login", (req, res) => {
   const raw = String((req.body && req.body.key) || "").trim();
   const inSet = typeof ADMIN_KEYS !== "undefined" && ADMIN_KEYS && typeof ADMIN_KEYS.has === "function" && ADMIN_KEYS.has(raw);
   if (!admTimingEq(raw, ADMIN_EXPRESS_KEY) && !inSet) {
-    return return res.status(401).json({ ok: false, error: "DENIED" });
+    return res.status(401).json({ ok: false, error: "DENIED" });
   }
   const token = "ADM-" + nodeCrypto.randomBytes(24).toString("hex");
   ADMIN_EXPRESS_SESSIONS.set(token, { expiresAt: Date.now() + 12 * 3600 * 1000 });
