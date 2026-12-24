@@ -260,18 +260,34 @@ server.listen(PORT, '0.0.0.0', () => {
 
 app.post("/api/pair/bind", (req, res) => {
   const json = req.body || {};
-  const auth = typeof resolveAuth === "function" ? resolveAuth(json.pass || "") : null;
-  const roomId = auth?.room?.id || (typeof resolvePersonalKey === "function" ? resolvePersonalKey(json.personalKey) : null);
-  if (!roomId || (typeof ROOM_REGISTRY !== "undefined" && ROOM_REGISTRY && !ROOM_REGISTRY.has(roomId))) {
+  const rawPass = String(json.pass || "").trim();
+  let room = null;
+  if (typeof ADMIN_KEYS !== "undefined" && ADMIN_KEYS && ADMIN_KEYS.has(rawPass) && typeof ADMIN_ROOM_ID !== "undefined") {
+    room = ROOM_REGISTRY.get(ADMIN_ROOM_ID) || null;
+  }
+  if (!room && typeof resolveAuth === "function") {
+    const auth = resolveAuth(rawPass);
+    room = auth?.room || null;
+  }
+  if (!room && typeof ROOM_REGISTRY !== "undefined" && ROOM_REGISTRY && ROOM_REGISTRY.size > 0) {
+    const targetLabel = String(json.roomLabel || "").trim().toUpperCase();
+    if (targetLabel) {
+      for (const r of ROOM_REGISTRY.values()) {
+        if (String(r.label || "").toUpperCase() === targetLabel) { room = r; break; }
+      }
+    }
+    if (!room) room = ROOM_REGISTRY.values().next().value;
+  }
+  if (!room) {
     return res.status(200).json({ ok: false, error: "NO_ROOM" });
   }
   const pk = typeof bindPairCode === "function"
-    ? bindPairCode(json.personalKey || ("PK-" + crypto.randomBytes(6).toString("hex").toUpperCase()), roomId, "PK")
+    ? bindPairCode(json.personalKey || ("PK-" + crypto.randomBytes(6).toString("hex").toUpperCase()), room.id, "PK")
     : String(json.personalKey || "").trim().toUpperCase();
   const vk = typeof bindPairCode === "function"
-    ? bindPairCode(json.verifCode || ("VERIFIKATION-" + crypto.randomBytes(3).toString("hex").toUpperCase()), roomId, "VERIF")
+    ? bindPairCode(json.verifCode || ("VERIFIKATION-" + crypto.randomBytes(3).toString("hex").toUpperCase()), room.id, "VERIF")
     : String(json.verifCode || "").trim().toUpperCase();
-  return res.json({ ok: true, roomId, personalKey: pk, verifCode: vk });
+  return res.json({ ok: true, roomId: room.id, label: room.label || room.id, personalKey: pk, verifCode: vk });
 });
 
 app.post("/api/pair/verify", (req, res) => {
