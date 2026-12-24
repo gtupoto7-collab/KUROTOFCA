@@ -383,6 +383,25 @@ app.post("/api/key/enter", (req, res) => {
   });
 });
 
+
+app.get("/api/room/meta", (req, res) => {
+  const room = String(req.query.room || "ROOM-01").trim().toUpperCase();
+  const mode = String(req.query.mode || "").trim().toLowerCase();
+  const isVip = /^(VAULT-|TOPSEC-|ADMIN-)/.test(room);
+  const isDemo = !isVip && (mode === "demo" || /^DEMO-|^ROOM-/.test(room));
+  return res.json({
+    ok: true,
+    room,
+    tier: isVip ? (room.startsWith("ADMIN-") ? "ADMIN-RAM" : "VIP-RAM") : "PUBLIC-DEMO",
+    ephemeral: isVip,
+    ramOnly: isVip,
+    lockedAccess: isVip,
+    notice: isVip
+      ? "LOCKED VIP / RAM-ONLY: изолирана стая, само в паметта, без запис на диск."
+      : "DEMO / SHARED: безплатна споделена стая — не е на 100% анонимна или заключена."
+  });
+});
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
 });
