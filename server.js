@@ -487,3 +487,44 @@ function syncExactRegistry() {
 }
 syncExactRegistry();
 
+
+
+const REDVPN_URL = (process.env.REDVPN_URL || "http://127.0.0.1:4090").replace(/\/+$/, "");
+
+function proxyRedVpn(req, res, targetPath) {
+  const u = new URL(REDVPN_URL + targetPath);
+  const body = req.method === "GET" || req.method === "HEAD" ? null : JSON.stringify(req.body || {});
+  const opts = {
+    hostname: u.hostname,
+    port: u.port || 80,
+    path: u.pathname + u.search,
+    method: req.method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(body ? { "Content-Length": Buffer.byteLength(body) } : {})
+    },
+    timeout: 6000
+  };
+  const pr = http.request(opts, (r) => {
+    let raw = "";
+    r.on("data", (d) => (raw += d));
+    r.on("end", () => {
+      res.status(r.statusCode || 502);
+      res.type("application/json").send(raw || JSON.stringify({ ok: false, error: "EMPTY_REDVPN_RESPONSE" }));
+    });
+  });
+  pr.on("error", (err) => {
+    res.status(502).json({ ok: false, error: "REDVPN_UNREACHABLE", detail: err.message, target: REDVPN_URL });
+  });
+  pr.on("timeout", () => {
+    pr.destroy();
+    res.status(504).json({ ok: false, error: "REDVPN_TIMEOUT" });
+  });
+  if (body) pr.write(body);
+  pr.end();
+}
+
+app.get("/api/vpn/status", (req, res) => proxyRedVpn(req, res, "/status"));
+app.post("/api/vpn/connect", (req, res) => proxyRedVpn(req, res, "/connect"));
+app.post("/api/vpn/disconnect", (req, res) => proxyRedVpn(req, res, "/disconnect"));
+
