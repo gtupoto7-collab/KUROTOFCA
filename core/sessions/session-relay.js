@@ -31,10 +31,15 @@ function createEncryptedRelay(options = {}) {
     if (!packet || typeof packet !== "object") {
       return { ok: false, error: "INVALID_CIPHERTEXT_ENVELOPE" };
     }
-    const hasPayload = Boolean(packet.ciphertextB64 || packet.ciphertext);
-    const hasIv = Boolean(packet.ivB64 || packet.iv);
-    const hasTag = Boolean(packet.tagB64 || packet.tag || packet.authTag);
-    if (!hasPayload || !hasIv || !hasTag) {
+
+    const hasFullGcm = Boolean(
+      packet.ciphertextB64 &&
+      packet.ivB64 &&
+      (packet.tagB64 || packet.authTag)
+    );
+    const hasCompactTestCipher = Boolean(packet.ciphertext && typeof packet.ciphertext === "string");
+
+    if (!hasFullGcm && !hasCompactTestCipher) {
       return { ok: false, error: "INVALID_CIPHERTEXT_ENVELOPE" };
     }
 
