@@ -7,17 +7,17 @@
 <style>
   :root {
     --bg: #030305;
-    --panel: rgba(9, 6, 12, 0.88);
+    --panel: rgba(9, 6, 12, 0.86);
     --crimson: #ff084a;
     --crimson-glow: rgba(255, 8, 74, 0.42);
-    --line: rgba(255, 8, 74, 0.55);
+    --line: rgba(255, 8, 74, 0.58);
     --text: #f7f7fb;
     --dim: #a48a95;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background:
-      radial-gradient(ellipse at 50% 0%, rgba(255, 8, 74, 0.22), transparent 55%),
+      radial-gradient(ellipse at 50% 0%, rgba(255, 8, 74, 0.2), transparent 55%),
       linear-gradient(180deg, #060308 0%, var(--bg) 100%);
     color: var(--text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -42,15 +42,16 @@
     overflow: hidden;
   }
   .bg-3d-card {
-    width: min(115vw, 1280px);
-    height: min(115vh, 860px);
-    background: url("/dark.jpg") center / cover no-repeat;
+    width: min(120vw, 1320px);
+    height: min(120vh, 900px);
+    background: url("//dark.webp") center / cover no-repeat;
     opacity: 0.62;
     filter: saturate(1.35) contrast(1.2) brightness(0.92);
     border-radius: 36px;
     transform-style: preserve-3d;
     animation: spin3dBg 28s linear infinite;
     mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 96%);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 96%);
   }
   @keyframes spin3dBg {
     0%   { transform: translateZ(-260px) rotateX(18deg) rotateY(0deg) scale(1.25); }
@@ -70,6 +71,7 @@
     animation: floorScroll 10s linear infinite;
     pointer-events: none;
     mask-image: radial-gradient(circle at 50% 55%, #000 18%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 50% 55%, #000 18%, transparent 72%);
     z-index: 1;
   }
   @keyframes floorScroll {
@@ -99,7 +101,7 @@
       0 28px 90px rgba(0, 0, 0, 0.85),
       0 0 48px var(--crimson-glow),
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(22px);
+    backdrop-filter: blur(20px);
     transform-style: preserve-3d;
     transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -209,7 +211,6 @@
     border-color: var(--crimson);
   }
 
-  /* Neon skulls layer inside the chat stream only */
   .skull-layer {
     position: fixed;
     inset: 0;
