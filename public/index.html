@@ -629,6 +629,54 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
+
+<div id="kuroCertVerifyBox" style="width:min(460px,94vw);margin:12px auto 0;padding:14px;border-radius:12px;border:1px solid rgba(244,63,94,.65);background:rgba(16,8,24,.88);color:#f8fafc;box-sizing:border-box;">
+  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#fda4af;margin-bottom:6px;">
+    КУРИЕР / ВАГИНАЛНА ВЕРИФИКАЦИЯ — ВХОД С УДОСТОВЕРЕНИЕ
+  </div>
+  <div style="font-size:12px;line-height:1.45;color:#cbd5e1;margin-bottom:10px;">
+    След верификация от овцата и получено удостоверение от стаята качи двата кода по-долу, за да влезеш директно в изолирания чат на другия потребител.
+  </div>
+  <input id="kuroPersonalKey" type="text" autocomplete="off" placeholder="PERSONAL KEY (KUR-...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;" />
+  <input id="kuroVerifyCode" type="text" autocomplete="off" placeholder="VERIFIKATION CODE (VERIFIKATION-...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;" />
+  <button id="kuroVerifyEnterBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:0;background:#be123c;color:#fff;font-weight:900;cursor:pointer;">
+    ВЛЕЗ В СТАЯТА С УДОСТОВЕРЕНИЕ
+  </button>
+  <div id="kuroVerifyStatus" style="margin-top:6px;font-size:11px;color:#fda4af;"></div>
+</div>
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const pkEl = document.getElementById("kuroPersonalKey");
+  const vcEl = document.getElementById("kuroVerifyCode");
+  const btn = document.getElementById("kuroVerifyEnterBtn");
+  const st = document.getElementById("kuroVerifyStatus");
+  if (pkEl && qs.get("pk")) pkEl.value = qs.get("pk");
+  if (vcEl && qs.get("vc")) vcEl.value = qs.get("vc");
+  if (!btn || btn.dataset.bound) return;
+  btn.dataset.bound = "1";
+  btn.addEventListener("click", async () => {
+    st.textContent = "Проверявам удостоверението...";
+    try {
+      const r = await fetch("/api/verify/enter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          personalKey: pkEl ? pkEl.value.trim() : "",
+          verificationCode: vcEl ? vcEl.value.trim() : ""
+        })
+      });
+      const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.error || "DENIED");
+      sessionStorage.setItem("kurotofca_room", j.roomId);
+      location.href = j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId));
+    } catch (e) {
+      st.textContent = "Невалидно или изтекло удостоверение: " + e.message;
+    }
+  });
+})();
+</script>
+
 <div id="kuroDemoBox" style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(11,19,36,.88);text-align:center;">
   <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:8px;">
     3-ТА ОПЦИЯ: ПУБЛИЧЕН ТЕСТ (САМОСТОЯТЕЛЕН ТОКЕН + ПОКАНА ЗА ПРИЯТЕЛ)
