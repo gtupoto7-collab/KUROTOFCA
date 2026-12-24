@@ -583,5 +583,65 @@
 
   connect();
 </script>
+
+<div id="kurInviteBox" style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid rgba(255,8,74,0.45);background:rgba(12,4,18,0.92);">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <button id="btnGenInvite" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#fff;font-weight:800;cursor:pointer;">GEN INVITE CODE</button>
+    <code id="kurInviteCode" style="padding:6px 10px;border-radius:8px;background:#08030e;border:1px solid rgba(188,82,255,0.5);color:#6ef7b8;font-weight:900;letter-spacing:1.5px;">---</code>
+    <button id="btnCopyInvite" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.2);color:#fff;font-weight:800;cursor:pointer;">COPY</button>
+  </div>
+  <div id="kurInviteMsg" style="margin-top:6px;font-size:0.78rem;color:#cbd5e1;">Влез с код от стая/трезор/TOPSEC и натисни GEN INVITE CODE, или сложи чужд KUR-XXXX код в полето за вход.</div>
+</div>
+<script>
+(function() {
+  const genBtn = document.getElementById("btnGenInvite");
+  const copyBtn = document.getElementById("btnCopyInvite");
+  const codeEl = document.getElementById("kurInviteCode");
+  const msgEl = document.getElementById("kurInviteMsg");
+  const passInp = document.querySelector('input[type="password"], input[name*="pass"], input[id*="pass"], input[placeholder*="CODE"], input[placeholder*="KEY"]') || document.querySelector("input");
+  const userInp = document.querySelector('input[name*="user"], input[id*="user"], input[placeholder*="NAME"]');
+
+  function currentPass() { return passInp ? passInp.value.trim() : ""; }
+  function currentUser() { return (userInp && userInp.value.trim()) || "ADMIRAL"; }
+
+  if (genBtn) {
+    genBtn.addEventListener("click", async () => {
+      const val = currentPass();
+      if (!val) {
+        if (msgEl) msgEl.textContent = "Първо въведи ключ/код за стаята.";
+        return;
+      }
+      const endpoint = /^KUR-[A-Z0-9]{8}$/i.test(val) ? "/api/invite/verify" : "/api/invite/issue";
+      const payload = endpoint === "/api/invite/verify" ? { code: val.toUpperCase() } : { pass: val, user: currentUser() };
+      const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok) {
+        if (msgEl) msgEl.textContent = "Невалиден или изтекъл код (" + (j.error || "ERR") + ").";
+        return;
+      }
+      if (j.code && codeEl) {
+        codeEl.textContent = j.code;
+        sessionStorage.setItem("kurotofca_invite", j.code);
+        if (msgEl) msgEl.textContent = "Готово: прати " + j.code + " на другия да влезе директно в " + (j.label || j.roomId) + ".";
+      } else {
+        sessionStorage.setItem("kurotofca_invite", val.toUpperCase());
+        sessionStorage.setItem("kurotofca_user", currentUser());
+        location.href = "/chat.html?invite=" + encodeURIComponent(val.toUpperCase());
+      }
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const t = codeEl ? codeEl.textContent.trim() : "";
+      if (!t || t === "---") return;
+      try { await navigator.clipboard.writeText(t); } catch (_) {}
+      copyBtn.textContent = "COPIED";
+      setTimeout(() => { copyBtn.textContent = "COPY"; }, 1200);
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
