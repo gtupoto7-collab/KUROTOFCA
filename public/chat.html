@@ -640,5 +640,81 @@
 })();
 </script>
 
+
+<script>
+(function() {
+  const genPin = () => {
+    const d = "0123456789";
+    const l = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    const s = "WES";
+    const pick = (pool, n) => Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]).join("");
+    return pick(d, 2) + pick(l, 2) + pick(d, 2) + pick(l, 2) + pick(s, 2);
+  };
+
+  function upgradePinInputs() {
+    const inputs = Array.from(document.querySelectorAll("input")).filter((el) => {
+      const ph = (el.placeholder || "").toLowerCase();
+      const id = (el.id || "").toLowerCase();
+      const cls = (el.className || "").toLowerCase();
+      const near = (el.parentElement && el.parentElement.textContent || "").toLowerCase();
+      return el.type === "number" || /pin|link|code6|47ab92cdwe/.test(ph + " " + id + " " + cls) || near.includes("10-char pin") || near.includes("6-digit pin");
+    });
+
+    inputs.forEach((el) => {
+      el.type = "text";
+      el.inputMode = "text";
+      el.autocomplete = "off";
+      el.spellcheck = false;
+      el.removeAttribute("pattern");
+      el.removeAttribute("min");
+      el.removeAttribute("max");
+      el.maxLength = 12;
+      el.style.textTransform = "uppercase";
+      el.style.letterSpacing = "1px";
+      el.style.fontWeight = "800";
+
+      // Премахваме стари listeners чрез клонинг само веднъж
+      if (!el.dataset.kuroPinReady) {
+        el.dataset.kuroPinReady = "1";
+        const clone = el.cloneNode(true);
+        el.replaceWith(clone);
+
+        if (!clone.value || /^\d+$/.test(clone.value.trim()) || clone.value.trim().length < 6) {
+          clone.value = genPin();
+        }
+
+        clone.addEventListener("input", () => {
+          const clean = clone.value.toUpperCase().replace(/[^0-9A-Z_-]/g, "").slice(0, 12);
+          if (clone.value !== clean) clone.value = clean;
+        });
+
+        // Добавяме GEN PIN бутон до полето, ако няма
+        const nextBtn = clone.nextElementSibling;
+        if (!nextBtn || !nextBtn.dataset.kuroGenBtn) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "GEN PIN";
+          btn.dataset.kuroGenBtn = "1";
+          btn.style.cssText = "margin-left:6px;padding:6px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0b1324;color:#e0f2fe;font-weight:800;cursor:pointer;";
+          btn.addEventListener("click", () => {
+            clone.value = genPin();
+            clone.dispatchEvent(new Event("input", { bubbles: true }));
+            clone.dispatchEvent(new Event("change", { bubbles: true }));
+          });
+          clone.insertAdjacentElement("afterend", btn);
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", upgradePinInputs);
+  } else {
+    upgradePinInputs();
+  }
+  setTimeout(upgradePinInputs, 400);
+})();
+</script>
+
 </body>
 </html>
