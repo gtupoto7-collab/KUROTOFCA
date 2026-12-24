@@ -383,5 +383,113 @@
   connect();
 </script>
       <div id="devFooterTag">MADE BY ADMIRALERROR &middot; DARKWEBARMY-REDSOFTWARETEAM-LTD</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'kurotofca_code6_v1';
+  const code6Input = document.getElementById('code6Input');
+  const code6Btn = document.getElementById('code6Btn');
+  const code6Status = document.getElementById('code6Status');
+
+  function norm6(v) {
+    return String(v || '').trim().toUpperCase().slice(0, 6);
+  }
+
+  function getSocket() {
+    if (window.ws && window.ws.readyState === 1) return window.ws;
+    if (typeof ws !== 'undefined' && ws && ws.readyState === 1) return ws;
+    return null;
+  }
+
+  function sendCode6Now() {
+    if (!code6Input) return;
+    const val = norm6(code6Input.value);
+    code6Input.value = val;
+    try { sessionStorage.setItem(STORAGE_KEY, val); } catch (_) {}
+    const sock = getSocket();
+    if (sock) {
+      sock.send(JSON.stringify({ type: 'set_code6', code6: val }));
+    }
+    if (code6Status) {
+      if (val.length < 6) {
+        code6Status.textContent = 'КОД 6 СИМВОЛА: въведете 6 символа (напр. АБВГДЕ или 111111)';
+        code6Status.style.color = '#ff9bb8';
+      } else if (!sock) {
+        code6Status.textContent = 'КОД ' + val + ' · чака връзка със сървъра...';
+        code6Status.style.color = '#ffd166';
+      }
+    }
+  }
+
+  if (code6Input) {
+    try {
+      const saved = norm6(sessionStorage.getItem(STORAGE_KEY));
+      if (saved && !code6Input.value) code6Input.value = saved;
+    } catch (_) {}
+
+    code6Input.addEventListener('input', () => {
+      code6Input.value = norm6(code6Input.value);
+      try { sessionStorage.setItem(STORAGE_KEY, code6Input.value); } catch (_) {}
+    });
+    code6Input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendCode6Now();
+      }
+    });
+  }
+
+  if (code6Btn) {
+    code6Btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      sendCode6Now();
+    });
+  }
+
+  // Резервен hook за CLEAR / EXIT / SEND ако главният скрипт е блокирал
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim().toUpperCase();
+    const sock = getSocket();
+
+    if (label === 'EXIT') {
+      try {
+        sessionStorage.removeItem('kurotofca_pass');
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      window.location.href = '/';
+    } else if (label === 'CLEAR' && sock) {
+      sock.send(JSON.stringify({ type: 'clear_all' }));
+    } else if (label === 'SEND' && sock) {
+      const input = document.querySelector('#msgInput, #chatInput, input[placeholder*="Write"], textarea');
+      const text = input ? input.value.trim() : '';
+      if (text) {
+        sock.send(JSON.stringify({ type: 'msg', text }));
+        input.value = '';
+      }
+    }
+  }, true);
+
+  // При отваряне на сокета прати запазения 6-символен код
+  const origSend = WebSocket.prototype.send;
+  if (!WebSocket.prototype._kuroWrapped) {
+    WebSocket.prototype._kuroWrapped = true;
+    WebSocket.prototype.send = function(payload) {
+      window.ws = this;
+      return origSend.apply(this, arguments);
+    };
+  }
+  setInterval(() => {
+    const sock = getSocket();
+    const val = code6Input ? norm6(code6Input.value) : '';
+    if (sock && val.length === 6 && sock._lastCode6 !== val) {
+      sock._lastCode6 = val;
+      sock.send(JSON.stringify({ type: 'set_code6', code6: val }));
+    }
+  }, 1500);
+})();
+</script>
+
 </body>
 </html>
