@@ -946,6 +946,65 @@ document.addEventListener("DOMContentLoaded", () => {
   <img id="kuroLivePhotoImg" src="/bg-kurotofca.jpeg" alt="" onerror="this.style.display='none'" />
   <div id="kuroLivePhotoVignette"></div>
 </div>
+
+<style id="KURO_GLASS_3_PANELS">
+  /* 3-te panela: poluprozrachno stuklo + neonov kontur */
+  #kuroSingleKeyBox,
+  #kuroDemoBox,
+  #kuroCertThirdBox,
+  :is(.option, .option-card, .login-card, .auth-card, .panel, .card) {
+    background: rgba(6, 11, 24, 0.34) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
+    backdrop-filter: blur(6px) saturate(135%) !important;
+    border-width: 1.5px !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.05) !important;
+    position: relative;
+    z-index: 12 !important;
+  }
+
+  /* Poleta za vuvejdane: leko prozrachni, s qsen border */
+  #kuroCertThirdBox input,
+  #kuroSingleKeyBox input,
+  #kuroDemoBox input,
+  :is(.option, .option-card, .login-card, .auth-card, .panel, .card) :is(input, textarea, select) {
+    background: rgba(5, 12, 22, 0.42) !important;
+    color: #f8fafc !important;
+    border-color: rgba(148, 163, 184, 0.45) !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  /* 1. Cherven buton (Verificirai & Startirai) */
+  #kuroOnlyKeyBtn {
+    background: linear-gradient(135deg, rgba(190, 18, 60, 0.56), rgba(136, 19, 55, 0.42)) !important;
+    border: 1.5px solid rgba(251, 113, 133, 0.85) !important;
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.38), inset 0 0 10px rgba(255, 255, 255, 0.14) !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+  }
+
+  /* 2. Sin buton (Generirai test staq & Vlez) */
+  #kuroDemoBtn {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.56), rgba(7, 89, 133, 0.42)) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.88) !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.38), inset 0 0 10px rgba(255, 255, 255, 0.14) !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+  }
+
+  /* 3. Zelen buton (Vlez s udostoverenie & API) */
+  #kuroCertEnterBtn {
+    background: linear-gradient(135deg, rgba(5, 150, 105, 0.58), rgba(6, 95, 70, 0.44)) !important;
+    border: 1.5px solid rgba(52, 211, 153, 0.88) !important;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.38), inset 0 0 10px rgba(255, 255, 255, 0.14) !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Hover: leko se zapalvat bez da zakrivat fona */
+  #kuroOnlyKeyBtn:hover,
+  #kuroDemoBtn:hover,
+  #kuroCertEnterBtn:hover {
+    filter: brightness(1.22);
+    transform: translateY(-1px);
+  }
+</style>
 </body>
 </html>
 
