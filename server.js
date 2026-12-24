@@ -316,3 +316,81 @@ app.post("/api/pair/verify", (req, res) => {
   return res.json({ ok: true, roomId: room.id, label: room.label || room.id });
 });
 
+
+
+const ADMIN_EXPRESS_KEY = process.env.ADMIN_KEY || "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$$%+=-0)";
+const ADMIN_EXPRESS_SESSIONS = new Map();
+const ADMIN_EXPRESS_LEASES = new Map();
+
+function admTimingEq(a, b) {
+  const ba = Buffer.from(String(a || ""), "utf8");
+  const bb = Buffer.from(String(b || ""), "utf8");
+  if (!ba.length || ba.length !== bb.length) return false;
+  return nodeCrypto.timingSafeEqual(ba, bb);
+}
+
+function admSnapshot() {
+  if (typeof ROOM_REGISTRY === "undefined" || !ROOM_REGISTRY) return [];
+  return Array.from(ROOM_REGISTRY.values()).map((r) => {
+    const online = r && r.clients && typeof r.clients.size === "number" ? r.clients.size : 0;
+    const lease = ADMIN_EXPRESS_LEASES.get(r.id) || null;
+    return {
+      id: r.id,
+      label: r.label || r.id,
+      tier: r.tier || "T1",
+      online,
+      messages: Array.isArray(r.history) ? r.history.length : 0,
+      status: online > 0 || lease ? "GREEN" : "RED",
+      locked: Boolean(lease)
+    };
+  });
+}
+
+function requireAdminExpress(req, res, next) {
+  const auth = String(req.headers["authorization"] || req.headers["x-admin-token"] || "");
+  const tok = auth.replace(/^Bearer\s+/i, "").trim();
+  const rec = tok ? ADMIN_EXPRESS_SESSIONS.get(tok) : null;
+  if (!rec || Date.now() > rec.expiresAt) {
+    if (tok) ADMIN_EXPRESS_SESSIONS.delete(tok);
+    return res.status(401).json({ ok: false, error: "UNAUTHORIZED" });
+  }
+  next();
+}
+
+app.post("/api/admin/login", (req, res) => {
+  const raw = String((req.body && req.body.key) || "").trim();
+  const inSet = typeof ADMIN_KEYS !== "undefined" && ADMIN_KEYS && typeof ADMIN_KEYS.has === "function" && ADMIN_KEYS.has(raw);
+  if (!admTimingEq(raw, ADMIN_EXPRESS_KEY) && !inSet) {
+    return res.status(401).json({ ok: false, error: "ADMIN_DENIED" });
+  }
+  const token = "ADM-" + nodeCrypto.randomBytes(24).toString("hex");
+  ADMIN_EXPRESS_SESSIONS.set(token, { expiresAt: Date.now() + 12 * 3600 * 1000 });
+  return res.json({ ok: true, token, rooms: admSnapshot() });
+});
+
+app.get("/api/admin/rooms", requireAdminExpress, (req, res) => {
+  return res.json({ ok: true, rooms: admSnapshot() });
+});
+
+app.post("/api/admin/revoke", requireAdminExpress, (req, res) => {
+  const roomId = String((req.body && req.body.roomId) || "").trim();
+  ADMIN_EXPRESS_LEASES.delete(roomId);
+  const room = typeof ROOM_REGISTRY !== "undefined" ? ROOM_REGISTRY.get(roomId) : null;
+  if (room && room.clients) {
+    for (const c of room.clients) {
+      try { c.close(4003, "REVOKED_BY_ADMIN"); } catch (_) {}
+    }
+  }
+  return res.json({ ok: true, roomId, rooms: admSnapshot() });
+});
+
+app.post("/api/admin/sell", requireAdminExpress, (req, res) => {
+  const roomId = String((req.body && req.body.roomId) || "").trim();
+  const ttlHours = Math.max(1, Math.min(720, Number((req.body && req.body.ttlHours) || 72)));
+  const room = typeof ROOM_REGISTRY !== "undefined" ? ROOM_REGISTRY.get(roomId) : null;
+  if (!room) return res.json({ ok: false, error: "ROOM_NOT_FOUND" });
+  const code = (room.tier === "T3" ? "TOP-" : "VLT-") + nodeCrypto.randomBytes(6).toString("hex").toUpperCase();
+  ADMIN_EXPRESS_LEASES.set(roomId, { code, expiresAt: Date.now() + ttlHours * 3600 * 1000 });
+  return res.json({ ok: true, roomId, saleCode: code, ttlHours, rooms: admSnapshot() });
+});
+
