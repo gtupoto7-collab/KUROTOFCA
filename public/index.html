@@ -645,17 +645,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-<div id="kuroSingleKeyBox" style="width:min(460px,94vw);margin:0 auto;padding:14px;border-radius:12px;border:1px solid rgba(244,63,94,.78);background:rgba(12,7,20,.92);color:#f8fafc;box-shadow:0 0 28px rgba(0,0,0,.72);box-sizing:border-box;">
-  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#fda4af;margin-bottom:6px;text-align:center;">
-    ВКАРАЙ СВОЯ КУР ОТ ОВЦА ! ЗА СТАРТ !!!
-  </div>
-  <div style="font-size:12px;line-height:1.45;color:#e2e8f0;margin-bottom:10px;text-align:center;">
+<div style="font-size:12px;line-height:1.45;color:#e2e8f0;margin-bottom:10px;text-align:center;">
     След вагинална верификация от овцата, че това е нейният кур, приложението стартира автоматично.
   </div>
   <input id="kuroOnlyKeyInput" type="text" autocomplete="off" placeholder="Персонален ключ (ROOM-01..20, VAULT-01..14, TOPSEC-01..15 или личен)" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;font-size:13px;" />
-  <button id="kuroOnlyKeyBtn" type="button" style="width:100%;padding:11px 14px;border-radius:8px;border:0;background:#be123c;color:#fff;font-weight:900;cursor:pointer;">
-    ВЕРИФИЦИРАЙ &amp; СТАРТИРАЙ
-  </button>
   <div id="kuroOnlyKeyStatus" style="margin-top:6px;font-size:12px;color:#fda4af;text-align:center;min-height:16px;"></div>
 </div>
 <script>
@@ -697,14 +690,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runVerify(); } });
 })();
 </script>
-<div id="kuroDemoBox" style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid #38bdf8;background:rgba(11,19,36,.88);text-align:center;">
-  <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:8px;">
-    3-ТА ОПЦИЯ: ПУБЛИЧЕН ТЕСТ (САМОСТОЯТЕЛЕН ТОКЕН + ПОКАНА ЗА ПРИЯТЕЛ)
-  </div>
-  <button id="kuroDemoBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:#075985;color:#fff;font-weight:900;cursor:pointer;">
-    ГЕНЕРИРАЙ ТЕСТ СТАЯ &amp; ВЛЕЗ
-  </button>
-  <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
+<div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
 </div>
   
   <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
@@ -735,61 +721,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-
-<div id="kuroCertThirdBox" style="position:relative;z-index:5;width:min(460px,94vw);margin:0 auto;padding:14px;border-radius:12px;border:1.5px solid rgba(16,185,129,.8);background:rgba(8,20,18,.92);color:#ecfdf5;box-shadow:0 0 26px rgba(16,185,129,.28);box-sizing:border-box;">
-  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#6ee7b7;margin-bottom:6px;text-align:center;">
-    3-ТИ ВХОД: УДОСТОВЕРЕНИЕ + КОД + API КЛЮЧ (FREE &amp; VIP)
-  </div>
-  <input id="kuroCertKeyInp" type="text" autocomplete="off" placeholder="PERSONAL KEY (KUR-... / ROOM-01..20 / VAULT-01..14)" style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:6px;border-radius:8px;border:1px solid #334155;background:#061012;color:#fff;font-size:12px;" />
-  <input id="kuroCertCodeInp" type="text" autocomplete="off" placeholder="VERIFIKATION CODE (VERIFIKATION-... / специален код)" style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:6px;border-radius:8px;border:1px solid #334155;background:#061012;color:#fff;font-size:12px;" />
-  <input id="kuroCertApiInp" type="password" autocomplete="off" placeholder="API KEY (опционално за връзка към външен ключ)" style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:8px;border-radius:8px;border:1px solid #334155;background:#061012;color:#fff;font-size:12px;" />
-  <button id="kuroCertEnterBtn" type="button" style="width:100%;padding:10px 14px;border-radius:8px;border:0;background:#059669;color:#fff;font-weight:900;cursor:pointer;">
-    ВЛЕЗ С УДОСТОВЕРЕНИЕ &amp; API
-  </button>
-  <div id="kuroCertStatus" style="margin-top:6px;font-size:12px;color:#a7f3d0;text-align:center;min-height:16px;"></div>
-</div>
-<script id="KURO_CERT_THIRD_SCRIPT">
-(function(){
-  if (window.__kuroCertThirdBound) return;
-  window.__kuroCertThirdBound = true;
-
-  const kInp = document.getElementById("kuroCertKeyInp");
-  const cInp = document.getElementById("kuroCertCodeInp");
-  const aInp = document.getElementById("kuroCertApiInp");
-  const btn  = document.getElementById("kuroCertEnterBtn");
-  const st   = document.getElementById("kuroCertStatus");
-
-  async function enterCert() {
-    const personalKey = kInp ? kInp.value.trim() : "";
-    const verificationCode = cInp ? cInp.value.trim() : "";
-    const apiKey = aInp ? aInp.value.trim() : "";
-    if (!personalKey && !verificationCode) {
-      if (st) st.textContent = "Въведи ключ или код за верификация.";
-      return;
-    }
-    if (btn) btn.disabled = true;
-    if (st) st.textContent = "Проверявам удостоверение и API...";
-    try {
-      const r = await fetch("/api/cert/enter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ personalKey, verificationCode, apiKey })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
-      sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
-      sessionStorage.setItem("kurotofca_tier", j.tier || "VERIFIED-VIP");
-      if (apiKey) sessionStorage.setItem("kurotofca_api_linked", "1");
-      location.assign(j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01") + "&cert=1"));
-    } catch (e) {
-      if (st) st.textContent = "Грешка: " + e.message;
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  if (btn) btn.addEventListener("click", enterCert);
-})();
-</script>
 
 <style id="KURO_LIVE_BG_STYLE">
   @keyframes kuroBgDrift {
@@ -1004,6 +935,11 @@ document.addEventListener("DOMContentLoaded", () => {
     filter: brightness(1.22);
     transform: translateY(-1px);
   }
+</style>
+
+<style id="KURO_HIDE_3_BTNS">
+  #kuroOnlyKeyBtn, #kuroDemoBtn, #kuroCertEnterBtn,
+  #kuroSingleKeyBox, #kuroDemoBox, #kuroCertThirdBox { display: none !important; }
 </style>
 </body>
 </html>
