@@ -136,6 +136,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const app = express();
+app.use(express.json());
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
