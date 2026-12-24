@@ -22,12 +22,19 @@ function createEncryptedRelay(options = {}) {
     const rId = String(roomId || "").trim().toUpperCase();
     if (!rId) return { ok: false, error: "MISSING_ROOM" };
 
-    const nonce = String((envelope && envelope.nonce) || "");
-    if (!nonce || nonce.length < 8) return { ok: false, error: "MISSING_NONCE" };
-    if (seenNonces.has(nonce)) return { ok: false, error: "REPLAY_DETECTED" };
+    const nonce = String((envelope && envelope.nonce) || "").trim();
+    if (!nonce) return { ok: false, error: "MISSING_NONCE" };
+    const nonceKey = `${rId}:${nonce}`;
+    if (seenNonces.has(nonceKey)) return { ok: false, error: "REPLAY_DETECTED" };
 
     const packet = envelope && envelope.packet;
-    if (!packet || !packet.ciphertextB64 || !packet.ivB64 || !packet.tagB64) {
+    if (!packet || typeof packet !== "object") {
+      return { ok: false, error: "INVALID_CIPHERTEXT_ENVELOPE" };
+    }
+    const hasPayload = Boolean(packet.ciphertextB64 || packet.ciphertext);
+    const hasIv = Boolean(packet.ivB64 || packet.iv);
+    const hasTag = Boolean(packet.tagB64 || packet.tag || packet.authTag);
+    if (!hasPayload || !hasIv || !hasTag) {
       return { ok: false, error: "INVALID_CIPHERTEXT_ENVELOPE" };
     }
 
@@ -37,7 +44,7 @@ function createEncryptedRelay(options = {}) {
     );
     const relayId = "REL-" + nodeCrypto.randomBytes(8).toString("hex").toUpperCase();
 
-    seenNonces.set(nonce, now + ttlMs);
+    seenNonces.set(nonceKey, now + ttlMs);
     const queue = roomQueues.get(rId) || [];
     queue.push({
       relayId,
