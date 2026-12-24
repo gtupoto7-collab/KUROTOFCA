@@ -1,3 +1,4 @@
+const nodeCrypto = require("crypto");
 
 
 const express = require('express');
@@ -282,10 +283,10 @@ app.post("/api/pair/bind", (req, res) => {
     return res.status(200).json({ ok: false, error: "NO_ROOM" });
   }
   const pk = typeof bindPairCode === "function"
-    ? bindPairCode(json.personalKey || ("PK-" + crypto.randomBytes(6).toString("hex").toUpperCase()), room.id, "PK")
+    ? bindPairCode(json.personalKey || ("PK-" + nodeCrypto.randomBytes(6).toString("hex").toUpperCase()), room.id, "PK")
     : String(json.personalKey || "").trim().toUpperCase();
   const vk = typeof bindPairCode === "function"
-    ? bindPairCode(json.verifCode || ("VERIFIKATION-" + crypto.randomBytes(3).toString("hex").toUpperCase()), room.id, "VERIF")
+    ? bindPairCode(json.verifCode || ("VERIFIKATION-" + nodeCrypto.randomBytes(3).toString("hex").toUpperCase()), room.id, "VERIF")
     : String(json.verifCode || "").trim().toUpperCase();
   return res.json({ ok: true, roomId: room.id, label: room.label || room.id, personalKey: pk, verifCode: vk });
 });
