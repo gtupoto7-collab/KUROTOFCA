@@ -434,12 +434,15 @@
 
 
 
-<style id="kuroSiteFinalStyle">
+
+
+
+<style id="kuroFullBgStyle">
   html, body {
     margin: 0;
     padding: 0;
-    min-height: 100vh;
-    background: #06040c;
+    min-height: 100dvh;
+    background: #05040b;
     overflow-x: hidden;
   }
   body {
@@ -447,33 +450,47 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    padding: 20px;
+    gap: 12px;
+    padding: 16px;
     box-sizing: border-box;
     position: relative;
   }
-  body::before {
+  /* Запълващ разлят слой зад рамката, за да няма грозни празни ръбове */
+  body::after {
     content: "";
     position: fixed;
-    inset: -12%;
+    inset: -14%;
     z-index: 0;
     background-image: url("/bg-kurotofca.jpeg");
     background-position: center center;
     background-size: cover;
     background-repeat: no-repeat;
-    filter: contrast(1.1) saturate(1.15) brightness(0.72);
-    transform-origin: center center;
-    animation: kuroSwingLR 12s ease-in-out infinite alternate;
+    filter: blur(22px) saturate(1.25) brightness(0.45);
     pointer-events: none;
   }
-  @keyframes kuroSwingLR {
-    0%   { transform: translateX(-3%) rotate(-2deg) scale(1.06); }
-    50%  { transform: translateX(0%)  rotate(0deg)    scale(1.08); }
-    100% { transform: translateX(3%)  rotate(2deg)  scale(1.06); }
+  /* Основната снимка: ЦЯЛАТА без отрязване, с люлеене наляво-надясно */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background-image: url("/bg-kurotofca.jpeg");
+    background-position: center center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    filter: contrast(1.12) saturate(1.18) brightness(0.82);
+    transform-origin: center center;
+    animation: kuroFullSwing 12s ease-in-out infinite alternate;
+    pointer-events: none;
   }
-  form, .login-card, .auth-card, .panel, #authBox, #loginBox, #kuroDemoBox {
+  @keyframes kuroFullSwing {
+    0%   { transform: translateX(-2.5%) rotate(-1.6deg) scale(0.98); }
+    50%  { transform: translateX(0%)    rotate(0deg)    scale(1.00); }
+    100% { transform: translateX(2.5%)  rotate(1.6deg)  scale(0.98); }
+  }
+  form, .login-card, .auth-card, .panel, #authBox, #loginBox, #kuroCertVerifyBox, #kuroDemoBox {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     width: min(460px, 94vw) !important;
     max-width: 460px !important;
     margin: 0 auto !important;
@@ -481,11 +498,22 @@
   }
   #kuroDemoBox {
     border: 1.5px solid #38bdf8 !important;
-    box-shadow: 0 0 24px rgba(56, 189, 248, 0.35) !important;
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.42) !important;
   }
   #kuroDemoBox button {
     width: 100% !important;
     box-sizing: border-box !important;
+  }
+  @media (max-width: 640px) {
+    body {
+      padding: 10px;
+      gap: 10px;
+    }
+    body::before {
+      background-size: contain;
+      background-position: center 42%;
+      animation-duration: 15s;
+    }
   }
 </style>
 
