@@ -182,6 +182,7 @@
       </div>
     </div>
     <div id="adminBar" style="display:none;padding:8px 18px;border-bottom:1px solid rgba(255,8,74,0.45);background:rgba(25,4,14,0.9);font-size:0.75rem;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+    <div id="code6Status" style="padding:5px 16px;font-size:0.75rem;letter-spacing:1.2px;border-bottom:1px solid rgba(255,8,74,0.22);background:rgba(10,2,8,0.72);color:#ff9bb8;">КОД 6 СИМВОЛА: въведете еднакъв код и двамата (напр. АБВГДЕ или 111111)</div>
     <div id="stream">
       <div class="skull-layer" aria-hidden="true">
         <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
@@ -282,6 +283,26 @@
       navigator.clipboard.writeText(code).catch(() => {});
     }
   };
+
+  const code6Input = document.getElementById('code6Input');
+  const code6Status = document.getElementById('code6Status');
+  let code6Matched = false;
+
+  function sendCode6() {
+    if (!code6Input) return;
+    const val = code6Input.value.trim().toUpperCase().slice(0, 6);
+    code6Input.value = val;
+    if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({ type: 'set_code6', code6: val }));
+    }
+  }
+
+  if (code6Input) {
+    code6Input.addEventListener('input', sendCode6);
+    code6Input.addEventListener('change', sendCode6);
+  }
+
+
   
 
   function connect() {
@@ -302,7 +323,8 @@
         resetStream();
         (data.history || []).forEach(addBubble);
         msgInput.focus();
-      } else if (data.type === 'auth_fail') {
+      }
+      if (code6Input && code6Input.value.trim()) sendCode6(); else if (data.type === 'auth_fail') {
         sessionStorage.removeItem('kurotofca_key');
         location.replace('/');
       } else if (data.type === 'cleared') {
@@ -310,6 +332,20 @@
         addNote('CLEARED');
       } else if (data.type === 'admin_stats') {
         renderAdminRooms(data.rooms);
+      } else if (data.type === 'code6_status') {
+        code6Matched = Boolean(data.matched);
+        if (code6Status) {
+          if (!data.code6 || data.code6.length < 6) {
+            code6Status.textContent = 'КОД 6 СИМВОЛА: въведете 6 символа (напр. АБВГДЕ или 111111)';
+            code6Status.style.color = '#ff9bb8';
+          } else if (!data.matched) {
+            code6Status.textContent = 'КОД ' + data.code6 + ' · ' + data.count + '/2 (ЧАКА ВТОРИЯ СЪС СЪЩИЯ КОД)';
+            code6Status.style.color = '#ffd166';
+          } else {
+            code6Status.textContent = 'КОД ' + data.code6 + ' · 2/2 СЪВПАДЕНИЕ (ЧАТЪТ Е АКТИВЕН)';
+            code6Status.style.color = '#6ef7b8';
+          }
+        }
       } else if (data.type === 'msg') {
         addBubble(data);
       }
@@ -352,5 +388,6 @@
 
   connect();
 </script>
+      <input id="code6Input" maxlength="6" placeholder="6 СИМВ." title="Въведете еднакъв 6-символен код (напр. АБВГДЕ)" style="width:94px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,8,74,0.55);background:rgba(12,3,10,0.85);color:#fff;font-weight:800;letter-spacing:2px;text-transform:uppercase;text-align:center;" />
 </body>
 </html>

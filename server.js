@@ -93,6 +93,55 @@ function broadcastRoom(roomId, payload) {
   }
 }
 
+
+const SUBROOMS = new Map();
+
+function normalizeCode6(raw) {
+  return String(raw || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^\p{L}\p{N}_-]/gu, "")
+    .slice(0, 6);
+}
+
+function getSubRoom(parentRoomId, code6) {
+  const key = `${parentRoomId}::${code6}`;
+  if (!SUBROOMS.has(key)) {
+    SUBROOMS.set(key, {
+      key,
+      parentRoomId,
+      code6,
+      history: [],
+      clients: new Set()
+    });
+  }
+  return SUBROOMS.get(key);
+}
+
+function broadcastSubRoom(subRoom, payload) {
+  const raw = JSON.stringify(payload);
+  for (const c of subRoom.clients) {
+    if (c.readyState === WebSocket.OPEN) {
+      c.send(raw);
+    }
+  }
+}
+
+function syncCode6Status(parentRoomId, code6) {
+  if (!code6) return;
+  const sub = getSubRoom(parentRoomId, code6);
+  const count = sub.clients.size;
+  const matched = count >= 2;
+  broadcastSubRoom(sub, {
+    type: "code6_status",
+    code6,
+    count,
+    matched,
+    history: matched ? sub.history : []
+  });
+}
+
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -157,6 +206,11 @@ wss.on("connection", (ws) => {
 
       if (ws.roomId && ROOM_REGISTRY.has(ws.roomId)) {
         ROOM_REGISTRY.get(ws.roomId).clients.delete(ws);
+      if (ws.subCode6) {
+        const prevSub = getSubRoom(ws.roomId, ws.subCode6);
+        prevSub.clients.delete(ws);
+        syncCode6Status(ws.roomId, ws.subCode6);
+      }
       }
 
       ws.authed = true;
@@ -164,6 +218,7 @@ wss.on("connection", (ws) => {
       ws.isAdmin = resolved.isAdmin;
       ws.user = String(data.user || (resolved.isAdmin ? "ADMIN" : "ANON")).slice(0, 24);
       resolved.room.clients.add(ws);
+      ws.subCode6 = "";
 
       ws.send(
         JSON.stringify({
@@ -186,7 +241,45 @@ wss.on("connection", (ws) => {
     const room = ROOM_REGISTRY.get(ws.roomId);
     if (!room) return;
 
+    if (data.type === "set_code6") {
+      const code6 = normalizeCode6(data.code6);
+      const prevCode = ws.subCode6;
+      if (prevCode && prevCode !== code6) {
+        const prevSub = getSubRoom(room.id, prevCode);
+        prevSub.clients.delete(ws);
+        syncCode6Status(room.id, prevCode);
+      }
+      ws.subCode6 = code6;
+      if (!code6) {
+        ws.send(JSON.stringify({ type: "code6_status", code6: "", count: 0, matched: false, history: [] }));
+        return;
+      }
+      const sub = getSubRoom(room.id, code6);
+      sub.clients.add(ws);
+      syncCode6Status(room.id, code6);
+      return;
+    }
+
     if (data.type === "msg") {
+      if (!ws.isAdmin) {
+        const code6 = normalizeCode6(ws.subCode6);
+        if (code6.length !== 6) {
+          ws.send(JSON.stringify({ type: "code6_status", code6, count: 0, matched: false, error: "NEED_6_CHARS" }));
+          return;
+        }
+        const sub = getSubRoom(room.id, code6);
+        if (sub.clients.size < 2) {
+          ws.send(JSON.stringify({ type: "code6_status", code6, count: sub.clients.size, matched: false, error: "WAITING_MATCH" }));
+          return;
+        }
+        const text = String(data.text || "").trim().slice(0, 2000);
+        if (!text) return;
+        const entry = { user: ws.user, text, ts: Date.now() };
+        sub.history.push(entry);
+        if (sub.history.length > 200) sub.history.shift();
+        broadcastSubRoom(sub, { type: "msg", ...entry });
+        return;
+      }
       const text = String(data.text || "").trim().slice(0, 2000);
       if (!text) return;
       const entry = {
