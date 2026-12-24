@@ -363,6 +363,60 @@
   }
   /* MOBILE-3D-TOP-END */
 
+  /* ANDROID-CENTER-FIX-START */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  @media (max-width: 760px) {
+    body {
+      display: block !important;
+      min-height: 100dvh;
+      height: auto !important;
+      overflow-y: auto !important;
+      padding: 16px 12px 32px !important;
+      perspective: none !important;
+    }
+    .bg-3d-wrap {
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      opacity: 0.22 !important;
+      perspective: none !important;
+      overflow: hidden !important;
+    }
+    .bg-3d-card {
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      animation: none !important;
+      transform: none !important;
+      filter: saturate(1.4) contrast(1.2) brightness(0.85) !important;
+    }
+    #gate {
+      position: relative !important;
+      z-index: 5 !important;
+      width: 100% !important;
+      max-width: 430px !important;
+      margin: 0 auto !important;
+      padding: 16px 14px !important;
+      left: auto !important;
+      right: auto !important;
+      transform: none !important;
+    }
+    .gate-3d-mini {
+      width: 100% !important;
+      height: 148px !important;
+      margin-bottom: 14px !important;
+    }
+    #gate .field,
+    #gate .btn-primary {
+      width: 100% !important;
+    }
+  }
+  /* ANDROID-CENTER-FIX-END */
+
+
 </style>
 </head>
 <body>
