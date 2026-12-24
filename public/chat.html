@@ -921,5 +921,29 @@
 })();
 </script>
 
+
+<!-- KUR_MAX_ULTRA_LOCK -->
+<script>
+(() => {
+  const MAX_ULTRA = Object.freeze({
+    quality: "MAX_ULTRA",
+    tier: "MAX_ULTRA",
+    dpr: Math.min(window.devicePixelRatio || 1, 3),
+    shadows: true,
+    bloom: true,
+    particles: "max",
+    fpsCap: 0
+  });
+  window.KUR_QUALITY = MAX_ULTRA;
+  window.setQuality = () => MAX_ULTRA;
+  window.setPerfMode = () => MAX_ULTRA;
+  try {
+    localStorage.setItem("kuro_quality", "MAX_ULTRA");
+    localStorage.setItem("perf_mode", "MAX_ULTRA");
+  } catch {}
+  document.documentElement.dataset.quality = "MAX_ULTRA";
+})();
+</script>
+
 </body>
 </html>
