@@ -585,12 +585,13 @@
 </script>
 
 
-<style id="kuroCenterDiscipline">
+
+<style id="kuroOfficialCentered">
   html, body {
     min-height: 100%;
     margin: 0;
   }
-  .kuro-auth-shell {
+  .kuro-official-shell {
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -598,133 +599,122 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(5, 2, 12, 0.52);
-    backdrop-filter: blur(4px);
+    background: rgba(5, 2, 12, 0.45);
+    backdrop-filter: blur(3px);
     box-sizing: border-box;
   }
-  .kuro-auth-card {
+  .kuro-official-card {
     width: 100%;
-    max-width: 480px;
+    max-width: 470px;
     padding: 20px 22px;
     border-radius: 16px;
-    border: 1px solid rgba(255, 8, 74, 0.65);
+    border: 1px solid rgba(255, 8, 74, 0.72);
     background: rgba(11, 5, 20, 0.94);
-    box-shadow: 0 0 36px rgba(255, 8, 74, 0.28), inset 0 0 18px rgba(188, 82, 255, 0.14);
+    box-shadow: 0 0 34px rgba(255, 8, 74, 0.28), inset 0 0 16px rgba(188, 82, 255, 0.14);
     color: #fff;
     font-family: system-ui, -apple-system, sans-serif;
     box-sizing: border-box;
   }
-  .kuro-auth-head {
+  .kuro-official-title {
     text-align: center;
     font-size: 0.92rem;
     font-weight: 900;
-    letter-spacing: 1.2px;
+    letter-spacing: 1px;
     color: #ff6b8b;
     margin-bottom: 12px;
+    text-transform: uppercase;
   }
-  .kuro-auth-row {
+  .kuro-official-row {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
-  .kuro-auth-card input {
+  .kuro-official-card input {
     width: 100%;
     padding: 10px 12px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 8, 74, 0.7);
+    border: 1px solid rgba(255, 8, 74, 0.72);
     background: #07030d;
     color: #fff;
     font-weight: 700;
     outline: none;
     box-sizing: border-box;
   }
-  .kuro-auth-card button {
-    padding: 10px 14px;
+  .kuro-official-card button {
+    padding: 10px 16px;
     border-radius: 10px;
     border: 1px solid #ff084a;
-    background: rgba(255, 8, 74, 0.28);
+    background: rgba(255, 8, 74, 0.32);
     color: #fff;
     font-weight: 900;
     cursor: pointer;
-    white-space: nowrap;
+    letter-spacing: 0.8px;
   }
-  .kuro-auth-note {
-    font-size: 0.78rem;
-    line-height: 1.45;
-    color: #e2e8f0;
+  .kuro-official-box {
+    font-size: 0.8rem;
+    line-height: 1.48;
+    color: #f1f5f9;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(188, 82, 255, 0.42);
+    background: rgba(20, 8, 36, 0.78);
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .kuro-official-vpn {
+    font-size: 0.76rem;
+    line-height: 1.42;
+    color: #cbd5e1;
     padding: 10px 12px;
     border-radius: 10px;
-    border: 1px solid rgba(188, 82, 255, 0.35);
-    background: rgba(20, 8, 36, 0.72);
-    margin-bottom: 10px;
-  }
-  .kuro-invite-grid {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 8px;
-    align-items: center;
-  }
-  .kuro-invite-code {
+    border: 1px solid rgba(255, 8, 74, 0.35);
+    background: rgba(12, 5, 22, 0.78);
     text-align: center;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: #07030d;
-    border: 1px solid rgba(52, 211, 153, 0.55);
-    color: #6ef7b8;
-    font-weight: 900;
-    letter-spacing: 1.5px;
   }
-  .kuro-auth-msg {
+  .kuro-official-err {
     margin-top: 8px;
     font-size: 0.75rem;
-    color: #cbd5e1;
-    min-height: 18px;
+    color: #ff6b8b;
+    text-align: center;
+    min-height: 16px;
   }
 </style>
 
-<div class="kuro-auth-shell" id="kuroAuthShell">
-  <div class="kuro-auth-card">
-    <div class="kuro-auth-head">VKARAI SVOYA KUR OT OVTCA // ZA START</div>
-    <div class="kuro-auth-row">
-      <input id="kuroEntryInput" type="password" autocomplete="off" placeholder="ROOM / VAULT / TOPSEC / ADMIN ili KUR-XXXX" />
-      <button id="kuroEnterBtn" type="button">ENTER</button>
+<div class="kuro-official-shell" id="kuroOfficialShell">
+  <div class="kuro-official-card">
+    <div class="kuro-official-title">ВКАРАЙ СВОЯ КУР ОТ ОВЦА ! ЗА СТАРТ !!!</div>
+    <div class="kuro-official-row">
+      <input id="kuroOfficialInput" type="password" autocomplete="off" placeholder="••••••••••••" />
+      <button id="kuroOfficialEnter" type="button">ENTER</button>
     </div>
-    <div class="kuro-auth-note">
-      Sled verifikaciya prilozhenieto startira v chata. Za pulna mosht na Android e preporychitelno s Orbot (SOCKS5 9050 / HTTP 8118).
+    <div class="kuro-official-box">
+      СЛЕД ВАГИНАЛНА ВЕРИФИКАЦИЯ ОТ ОВЦАТА, ЧЕ ТОВА Е НЕЙНИЯТ КУР, ПРИЛОЖЕНИЕТО ЩЕ СТАРТИРА УСПЕШНО !
     </div>
-    <div class="kuro-invite-grid">
-      <button id="btnGenInvite" type="button" style="border-color:#34d399;background:rgba(16,185,129,0.22);">GEN INVITE</button>
-      <code id="kurInviteCode" class="kuro-invite-code">---</code>
-      <button id="btnCopyInvite" type="button" style="border-color:#38bdf8;background:rgba(56,189,248,0.2);">COPY</button>
+    <div class="kuro-official-vpn">
+      Приложението има VPN за скриване на реалните IP адреси — за пълна мощ на Android е задължително с Orbot (100% в Tor).
     </div>
-    <div id="kurInviteMsg" class="kuro-auth-msg">Generirai RAM kod ot staya ili paste-ni chujd KUR-XXXX za direkten vhod.</div>
+    <div id="kuroOfficialErr" class="kuro-official-err"></div>
   </div>
 </div>
 
 <script>
 (function() {
-  const inp = document.getElementById("kuroEntryInput");
-  const enterBtn = document.getElementById("kuroEnterBtn");
-  const genBtn = document.getElementById("btnGenInvite");
-  const copyBtn = document.getElementById("btnCopyInvite");
-  const codeEl = document.getElementById("kurInviteCode");
-  const msgEl = document.getElementById("kurInviteMsg");
+  const inp = document.getElementById("kuroOfficialInput");
+  const btn = document.getElementById("kuroOfficialEnter");
+  const err = document.getElementById("kuroOfficialErr");
 
-  function syncLegacyInputs(val) {
+  async function submitOfficial() {
+    const val = (inp && inp.value || "").trim();
+    if (!val) {
+      if (err) err.textContent = "Вкарай кода за старт.";
+      return;
+    }
     document.querySelectorAll("input").forEach((el) => {
       if (el !== inp && el.type !== "hidden") el.value = val;
     });
     sessionStorage.setItem("kurotofca_pass", val);
-  }
 
-  async function doEnter() {
-    const val = (inp && inp.value || "").trim();
-    if (!val) {
-      if (msgEl) msgEl.textContent = "Vkarai kod ili KUR-XXXX pokana.";
-      return;
-    }
-    syncLegacyInputs(val);
     if (/^KUR-[A-Z0-9]{8}$/i.test(val)) {
       const r = await fetch("/api/invite/verify", {
         method: "POST",
@@ -733,54 +723,23 @@
       });
       const j = await r.json().catch(() => ({}));
       if (!j.ok) {
-        if (msgEl) msgEl.textContent = "Nevalliden ili iztekul invite kod.";
+        if (err) err.textContent = "Невалиден или изтекъл код.";
         return;
       }
       sessionStorage.setItem("kurotofca_invite", val.toUpperCase());
       location.href = "/chat.html?invite=" + encodeURIComponent(val.toUpperCase());
       return;
     }
+
     const legacyBtn = Array.from(document.querySelectorAll("button")).find(
-      (b) => b !== enterBtn && b !== genBtn && b !== copyBtn && /enter|start|login|vhod/i.test(b.textContent || "")
+      (b) => b !== btn && /enter|start|login|вход/i.test(b.textContent || "")
     );
-    if (legacyBtn) {
-      legacyBtn.click();
-    } else {
-      location.href = "/chat.html";
-    }
+    if (legacyBtn) legacyBtn.click();
+    else location.href = "/chat.html";
   }
 
-  enterBtn?.addEventListener("click", doEnter);
-  inp?.addEventListener("keydown", (e) => { if (e.key === "Enter") doEnter(); });
-
-  genBtn?.addEventListener("click", async () => {
-    const val = (inp && inp.value || "").trim();
-    if (!val) {
-      if (msgEl) msgEl.textContent = "Purvo vkarai kod za staya/trezor/TOPSEC.";
-      return;
-    }
-    const r = await fetch("/api/invite/issue", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pass: val, user: "ADMIRAL" })
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!j.ok) {
-      if (msgEl) msgEl.textContent = "Greshka pri generirane (" + (j.error || "BAD_AUTH") + ").";
-      return;
-    }
-    if (codeEl) codeEl.textContent = j.code;
-    sessionStorage.setItem("kurotofca_invite", j.code);
-    if (msgEl) msgEl.textContent = "Gotovo: prati " + j.code + " za " + (j.label || j.roomId) + ".";
-  });
-
-  copyBtn?.addEventListener("click", async () => {
-    const t = (codeEl && codeEl.textContent || "").trim();
-    if (!t || t === "---") return;
-    try { await navigator.clipboard.writeText(t); } catch (_) {}
-    copyBtn.textContent = "COPIED";
-    setTimeout(() => { copyBtn.textContent = "COPY"; }, 1200);
-  });
+  btn?.addEventListener("click", submitOfficial);
+  inp?.addEventListener("keydown", (e) => { if (e.key === "Enter") submitOfficial(); });
 })();
 </script>
 
