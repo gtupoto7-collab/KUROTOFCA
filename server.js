@@ -1,3 +1,12 @@
+
+// KURO_PROCESS_GUARDS
+process.on("uncaughtException", (err) => {
+  console.error("[KUR-FATAL uncaughtException]", err && err.stack ? err.stack : err);
+});
+process.on("unhandledRejection", (err) => {
+  console.error("[KUR-FATAL unhandledRejection]", err && err.stack ? err.stack : err);
+});
+
 const nodeCrypto = require("crypto");
 
 
