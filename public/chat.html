@@ -170,6 +170,23 @@
 </style>
 </head>
 <body>
+
+<script>
+(function() {
+  if (window.__kuroWsHooked) return;
+  window.__kuroWsHooked = true;
+  const OrigWS = window.WebSocket;
+  window.WebSocket = function(url, protocols) {
+    const sock = protocols ? new OrigWS(url, protocols) : new OrigWS(url);
+    window.ws = sock;
+    window.dispatchEvent(new CustomEvent("kuro:ws", { detail: sock }));
+    return sock;
+  };
+  window.WebSocket.prototype = OrigWS.prototype;
+  Object.assign(window.WebSocket, OrigWS);
+})();
+</script>
+
   <div class="bg-3d-wrap"><div class="bg-3d-card"></div></div>
 
   <div id="chat">
@@ -512,65 +529,82 @@
 </script>
 
 
+
+
+
 <script>
 (function() {
-  const inp = document.getElementById('pin6Input');
-  const btn = document.getElementById('pin6LinkBtn');
-  const st = document.getElementById('pin6Status');
+  const pinInp = document.getElementById('pin6Input');
+  const pinBtn = document.getElementById('pin6LinkBtn');
+  const pinSt  = document.getElementById('pin6Status');
+  const nameInp = document.querySelector('input[placeholder*="NAME"], input[value="ADMIRAL"]') || null;
+
   let pinMatched = false;
 
-  function cleanPin() {
-    if (!inp) return '';
-    const v = inp.value.replace(/\D/g, '').slice(0, 6);
-    inp.value = v;
-    return v;
+  function getSock() {
+    return window.ws && window.ws.readyState === 1 ? window.ws : null;
   }
 
-  function sendPin() {
-    const v = cleanPin();
-    if (v.length !== 6) {
-      pinMatched = false;
-      if (st) { st.textContent = 'TRQBVA TOCHNO 6 CIFRI (0-9)'; st.style.color = '#ff6b8b'; }
-      return;
-    }
-    const sock = window.ws;
-    if (!sock || sock.readyState !== 1) {
-      if (st) { st.textContent = 'CHAKA WS VRUZKA...'; st.style.color = '#ffd166'; }
-      return;
-    }
-    sock.send(JSON.stringify({ type: 'set_pin6', pin6: v }));
-    if (st) { st.textContent = 'PIN ' + v + ' · izpraten, chaka 2/2...'; st.style.color = '#ffd166'; }
-  }
-
-  if (inp) inp.addEventListener('input', cleanPin);
-  if (btn) btn.addEventListener('click', sendPin);
-
-  const origWs = window.ws;
-  if (origWs) {
-    origWs.addEventListener('message', (ev) => {
-      let d; try { d = JSON.parse(ev.data); } catch (_) { return; }
-      if (d.type === 'pin6_status' && st) {
+  function bindSocket(sock) {
+    if (!sock || sock._kuroBound) return;
+    sock._kuroBound = true;
+    sock.addEventListener('message', (ev) => {
+      let d;
+      try { d = JSON.parse(ev.data); } catch (_) { return; }
+      if (d.type === 'pin6_status' && pinSt) {
         pinMatched = !!d.matched;
         if (d.matched) {
-          st.textContent = 'PIN ' + d.pin6 + ' · 2/2 VERIFIKIRANO (CHAT AKTIVEN)';
-          st.style.color = '#6ef7b8';
+          pinSt.textContent = 'PIN ' + d.pin6 + ' · 2/2 VERIFIKIRANO';
+          pinSt.style.color = '#6ef7b8';
+        } else if (d.error === 'PIN_MUST_BE_6_DIGITS') {
+          pinSt.textContent = 'TRQBVA TOCHNO 6 CIFRI (0-9)';
+          pinSt.style.color = '#ff6b8b';
         } else {
-          st.textContent = 'PIN ' + (d.pin6 || '------') + ' · ' + (d.count || 0) + '/2 (CHAKA VTORIQ)';
-          st.style.color = '#ffd166';
+          pinSt.textContent = 'PIN ' + (d.pin6 || '------') + ' · ' + (d.count || 0) + '/2 (CHAKA VTORIQ)';
+          pinSt.style.color = '#ffd166';
         }
       }
     });
   }
 
+  window.addEventListener('kuro:ws', (e) => bindSocket(e.detail));
+  if (window.ws) bindSocket(window.ws);
+
+  function sendPin6() {
+    if (!pinInp) return;
+    const v = pinInp.value.replace(/\D/g, '').slice(0, 6);
+    pinInp.value = v;
+    if (v.length !== 6) {
+      pinMatched = false;
+      if (pinSt) { pinSt.textContent = 'TRQBVA TOCHNO 6 CIFRI (0-9)'; pinSt.style.color = '#ff6b8b'; }
+      return;
+    }
+    const sock = getSock();
+    if (!sock) {
+      if (pinSt) { pinSt.textContent = 'NQMA WS VRUZKA — PREZAREDI'; pinSt.style.color = '#ff6b8b'; }
+      return;
+    }
+    sock.send(JSON.stringify({
+      type: 'set_pin6',
+      pin6: v,
+      user: (nameInp && nameInp.value.trim()) || 'ADMIRAL'
+    }));
+    if (pinSt) { pinSt.textContent = 'PIN ' + v + ' · IZPRATEN, CHAKA 2/2...'; pinSt.style.color = '#ffd166'; }
+  }
+
+  if (pinInp) pinInp.addEventListener('input', () => { pinInp.value = pinInp.value.replace(/\D/g, '').slice(0, 6); });
+  if (pinBtn) pinBtn.addEventListener('click', sendPin6);
+
+  // Ако SEND е блокиран само заради pinMatched, даваме ясен статус вместо тихо да умира
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (!b || (b.textContent || '').trim().toUpperCase() !== 'SEND') return;
-    if (!pinMatched) {
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      if (st) {
-        st.textContent = 'BLOKIRANO: vkarai 6 cifri i natisni LINK 6 ot 2-te ustroistva.';
-        st.style.color = '#ff6b8b';
+    if (!b) return;
+    const txt = (b.textContent || '').trim().toUpperCase();
+    if (txt === 'SEND') {
+      const sock = getSock();
+      if (!sock && pinSt) {
+        pinSt.textContent = 'WS NE E SVURZAN (CHECK CONSOLE)';
+        pinSt.style.color = '#ff6b8b';
       }
     }
   }, true);
