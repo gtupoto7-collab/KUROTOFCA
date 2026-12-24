@@ -1,5 +1,4 @@
 
-// === KUROTOFCA MULTI-TIER ROOMS & ADMIN ===
 const cryptoRoom = require("crypto");
 
 const ADMIN_KEYS = new Set([
@@ -24,23 +23,20 @@ function hashKey(k) {
 }
 
 const ROOM_REGISTRY = new Map();
-
-function registerKeys(keys, tier, labelPrefix) {
-  keys.forEach((raw, idx) => {
-    const clean = String(raw).trim();
-    const id = hashKey(clean);
+function registerKeys(keys, tier, prefix) {
+  keys.forEach((raw, i) => {
+    const id = hashKey(raw);
     if (!ROOM_REGISTRY.has(id)) {
       ROOM_REGISTRY.set(id, {
         id,
         tier,
-        label: `${labelPrefix}-${String(idx + 1).padStart(2, "0")}`,
+        label: `${prefix}-${String(i + 1).padStart(2, "0")}`,
         history: [],
         clients: new Set()
       });
     }
   });
 }
-
 registerKeys(TIER1_KEYS, "T1", "ROOM");
 registerKeys(TIER2_KEYS, "T2", "VAULT");
 
@@ -59,26 +55,21 @@ function resolveAuth(rawPass) {
   if (ADMIN_KEYS.has(pass)) {
     return { room: ROOM_REGISTRY.get(ADMIN_ROOM_ID), isAdmin: true };
   }
-  const id = hashKey(pass);
-  const room = ROOM_REGISTRY.get(id);
+  const room = ROOM_REGISTRY.get(hashKey(pass));
   if (!room) return null;
   return { room, isAdmin: false };
 }
 
 function getAdminStats() {
-  const rooms = [];
-  for (const r of ROOM_REGISTRY.values()) {
-    rooms.push({
-      id: r.id,
-      tier: r.tier,
-      label: r.label,
-      online: r.clients.size,
-      messages: r.history.length
-    });
-  }
-  return rooms;
+  return Array.from(ROOM_REGISTRY.values()).map((r) => ({
+    id: r.id,
+    tier: r.tier,
+    label: r.label,
+    online: r.clients.size,
+    messages: r.history.length
+  }));
 }
-// === END MULTI-TIER ROOMS ===
+
 
 const express = require('express');
 const http = require('http');
@@ -207,3 +198,12 @@ wss.on('connection', (ws) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
 });
+
+function broadcastRoom(roomId, payload) {
+  const room = ROOM_REGISTRY.get(roomId);
+  if (!room) return;
+  const raw = JSON.stringify(payload);
+  for (const c of room.clients) {
+    if (c.readyState === 1) c.send(raw);
+  }
+}
