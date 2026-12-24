@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ADMIN CORE // ROOM MATRIX</title>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#07040c; color:#f1f5f9; }
+    .wrap { max-width:1100px; margin:24px auto; padding:0 16px; }
+    .card { background:#11091c; border:1px solid #33204d; border-radius:12px; padding:16px; margin-bottom:16px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, select, button { padding:9px 12px; border-radius:8px; border:1px solid #4c2d73; background:#090510; color:#fff; font-weight:700; }
+    button { cursor:pointer; background:#7f1d1d; border-color:#ef4444; }
+    button.green { background:#065f46; border-color:#10b981; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; }
+    .room { border-radius:10px; padding:12px; border:1px solid #2b2b2b; background:#0c0812; }
+    .room.RED { border-color:#ef4444; box-shadow:inset 0 0 12px rgba(239,68,68,.22); }
+    .room.GREEN { border-color:#10b981; box-shadow:inset 0 0 12px rgba(16,185,129,.25); }
+    .badge { font-size:11px; padding:2px 7px; border-radius:999px; font-weight:900; }
+    .RED .badge { background:#7f1d1d; color:#fecaca; }
+    .GREEN .badge { background:#065f46; color:#a7f3d0; }
+    .sale-out { margin-top:10px; font-family:monospace; color:#6ef7b8; word-break:break-all; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="loginBox">
+      <h2>ISOLATED ADMIN CORE</h2>
+      <div class="row">
+        <input id="admKey" type="password" style="min-width:340px" placeholder="Admin key" />
+        <button id="btnLogin" class="green">UNLOCK</button>
+      </div>
+      <div id="loginMsg" style="margin-top:8px;color:#fca5a5;"></div>
+    </div>
+
+    <div id="panel" style="display:none">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <strong>LIVE MATRIX (AUTO 4s)</strong>
+          <div class="row">
+            <select id="sellRoom"></select>
+            <input id="sellHours" type="number" value="72" min="1" max="720" style="width:90px" />
+            <button id="btnSell" class="green">SELL / ISSUE CODE</button>
+            <button id="btnRefresh">REFRESH</button>
+          </div>
+        </div>
+        <div id="saleOut" class="sale-out"></div>
+      </div>
+      <div class="grid" id="roomsGrid"></div>
+    </div>
+  </div>
+<script>
+let token = sessionStorage.getItem("adm_token") || "";
+const headers = () => ({ "Content-Type":"application/json", "Authorization":"Bearer " + token });
+
+async function login() {
+  const key = document.getElementById("admKey").value;
+  const r = await fetch("/api/admin/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({key}) });
+  const j = await r.json().catch(()=>({}));
+  if (!j.ok) { document.getElementById("loginMsg").textContent = "Отказан достъп."; return; }
+  token = j.token;
+  sessionStorage.setItem("adm_token", token);
+  showPanel(j.rooms || []);
+}
+
+function renderRooms(rooms) {
+  const grid = document.getElementById("roomsGrid");
+  const sel = document.getElementById("sellRoom");
+  const prev = sel.value;
+  sel.innerHTML = rooms.filter(r => r.tier >= 2).map(r => `<option value="${r.id}">${r.id} (T${r.tier})</option>`).join("");
+  if (prev) sel.value = prev;
+
+  grid.innerHTML = rooms.map(r => `
+    <div class="room ${r.status}">
+      <div class="row" style="justify-content:space-between">
+        <strong>${r.id}</strong>
+        <span class="badge">${r.status === "GREEN" ? "ACTIVE" : "FREE"}</span>
+      </div>
+      <div style="font-size:12px;margin:6px 0;color:#cbd5e1">Tier ${r.tier} · Clients: ${r.activeClients} · Lock: ${r.locked ? "YES" : "NO"}</div>
+      <button onclick="revokeRoom('${r.id}')">REVOKE</button>
+    </div>
+  `).join("");
+}
+
+async function refreshRooms() {
+  if (!token) return;
+  const r = await fetch("/api/admin/rooms", { headers: headers() });
+  if (r.status === 401) { sessionStorage.removeItem("adm_token"); location.reload(); return; }
+  const j = await r.json().catch(()=>({}));
+  if (j.ok) renderRooms(j.rooms);
+}
+
+async function revokeRoom(roomId) {
+  const r = await fetch("/api/admin/revoke", { method:"POST", headers: headers(), body: JSON.stringify({roomId}) });
+  const j = await r.json().catch(()=>({}));
+  if (j.ok) renderRooms(j.rooms);
+}
+
+function showPanel(rooms) {
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("panel").style.display = "block";
+  renderRooms(rooms);
+  setInterval(refreshRooms, 4000);
+}
+
+document.getElementById("btnLogin").onclick = login;
+document.getElementById("btnRefresh").onclick = refreshRooms;
+document.getElementById("btnSell").onclick = async () => {
+  const roomId = document.getElementById("sellRoom").value;
+  const ttlHours = Number(document.getElementById("sellHours").value || 72);
+  const r = await fetch("/api/admin/sell", { method:"POST", headers: headers(), body: JSON.stringify({roomId, ttlHours}) });
+  const j = await r.json().catch(()=>({}));
+  document.getElementById("saleOut").textContent = j.ok ? `SOLD ${j.roomId}: ${j.saleCode} (${j.ttlHours}h)` : (j.error || "ERROR");
+  if (j.ok) renderRooms(j.rooms);
+};
+
+const pendingKey = sessionStorage.getItem("adm_key_pending");
+if (pendingKey && !token) {
+  sessionStorage.removeItem("adm_key_pending");
+  document.getElementById("admKey").value = pendingKey;
+  login();
+}
+if (token) refreshRooms().then(() => { if (sessionStorage.getItem("adm_token")) showPanel([]); });
+</script>
+</body>
+</html>
