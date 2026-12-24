@@ -491,5 +491,107 @@
 })();
 </script>
 
+
+<script>
+(function() {
+  const PASS_KEY = 'kurotofca_pass';
+  const CODE6_KEY = 'kurotofca_code6_v1';
+  const statusEl = document.getElementById('code6Status');
+  const code6Input = document.getElementById('code6Input');
+  const streamEl = document.getElementById('stream');
+
+  function getWsUrl() {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return proto + '//' + location.host;
+  }
+
+  function appendLocalNotice(text, color) {
+    if (!streamEl) return;
+    const row = document.createElement('div');
+    row.style.cssText = 'padding:6px 10px;margin:4px 0;border-radius:8px;font-size:0.8rem;border:1px solid rgba(255,8,74,0.35);background:rgba(20,4,14,0.85);color:' + (color || '#ffd166');
+    row.textContent = text;
+    streamEl.appendChild(row);
+    streamEl.scrollTop = streamEl.scrollHeight;
+  }
+
+  function ensureLiveSocket() {
+    if (window.ws && (window.ws.readyState === 0 || window.ws.readyState === 1)) {
+      return window.ws;
+    }
+    const sock = new WebSocket(getWsUrl());
+    window.ws = sock;
+
+    sock.addEventListener('open', () => {
+      let pass = '';
+      try { pass = sessionStorage.getItem(PASS_KEY) || ''; } catch (_) {}
+      if (pass) {
+        sock.send(JSON.stringify({ type: 'auth', pass, user: 'ADMIRAL' }));
+      }
+      const code6 = code6Input ? code6Input.value.trim().toUpperCase().slice(0, 6) : '';
+      if (code6.length === 6) {
+        sock.send(JSON.stringify({ type: 'set_code6', code6 }));
+      }
+      if (statusEl) {
+        statusEl.textContent = 'WS OPEN · КОД ' + (code6 || '------') + ' · проверка на връзката...';
+        statusEl.style.color = '#6ef7b8';
+      }
+    });
+
+    sock.addEventListener('message', (ev) => {
+      let data;
+      try { data = JSON.parse(ev.data); } catch (_) { return; }
+      if (data.type === 'code6_status' && statusEl) {
+        if (!data.code6 || data.code6.length < 6) {
+          statusEl.textContent = 'КОД 6 СИМВОЛА: въведете 6 символа (напр. АБВГДЕ или 999999)';
+          statusEl.style.color = '#ff9bb8';
+        } else if (!data.matched) {
+          statusEl.textContent = 'КОД ' + data.code6 + ' · ' + data.count + '/2 (ЧАКА ВТОРИЯ СЪС СЪЩИЯ КОД)';
+          statusEl.style.color = '#ffd166';
+        } else {
+          statusEl.textContent = 'КОД ' + data.code6 + ' · 2/2 СЪВПАДЕНИЕ (ЧАТЪТ Е АКТИВЕН)';
+          statusEl.style.color = '#6ef7b8';
+        }
+      } else if (data.type === 'msg') {
+        appendLocalNotice('[' + (data.user || 'USER') + '] ' + data.text, '#f8e7ff');
+      } else if (data.type === 'cleared') {
+        if (streamEl) streamEl.innerHTML = '';
+      }
+    });
+
+    sock.addEventListener('close', () => {
+      if (statusEl) {
+        statusEl.textContent = 'WS ЗАТВОРЕН · опит за повторна връзка...';
+        statusEl.style.color = '#ff6b8b';
+      }
+      setTimeout(ensureLiveSocket, 1800);
+    });
+
+    return sock;
+  }
+
+  // Prihvashchame SEND v capture faza, za da ne ostava bez otklik pri zatvoren WS
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim().toUpperCase();
+    if (label !== 'SEND') return;
+
+    const input = document.querySelector('#msgInput, #chatInput, input[placeholder*="Write"], textarea');
+    const text = input ? input.value.trim() : '';
+    if (!text) return;
+
+    const sock = ensureLiveSocket();
+    if (sock && sock.readyState === 1) {
+      sock.send(JSON.stringify({ type: 'msg', text }));
+      input.value = '';
+    } else {
+      appendLocalNotice('НЯМА WS ВРЪЗКА КЪМ СЪРВЪРА — съобщението не е доставено: ' + text, '#ff6b8b');
+    }
+  }, true);
+
+  ensureLiveSocket();
+})();
+</script>
+
 </body>
 </html>
