@@ -459,6 +459,7 @@
   }
 </style>
 
+
 <style id="kuroFullBleedSingleKeyStyle">
   html, body {
     margin: 0;
@@ -478,12 +479,12 @@
     box-sizing: border-box;
     position: relative;
   }
-  body::after { display: none !important; }
   body::before {
     content: "";
     position: fixed;
     inset: -10%;
     z-index: 0;
+    background-image: url("/bg-kurotofca.jpeg");
     background-position: center center;
     background-size: cover !important;
     background-repeat: no-repeat;
@@ -511,22 +512,7 @@
   }
   #kuroDemoBox button { width: 100% !important; box-sizing: border-box !important; }
 </style>
-<div id="kuroSingleKeyBox" style="padding:14px;border-radius:12px;border:1px solid rgba(244,63,94,.75);background:rgba(12,7,20,.9);color:#f8fafc;box-shadow:0 0 28px rgba(0,0,0,.7);">
-  <div style="font-size:13px;font-weight:900;letter-spacing:.04em;color:#fda4af;margin-bottom:8px;">
-    ПЕРСОНАЛЕН КЛЮЧ — ВХОД В СТАЯ / ТРЕЗОР / АДМИН
-  </div>
-</head>
-<body>
-  
-    
-    
 
-<div id="kuroDualCodes" style="margin-top:10px;display:grid;gap:8px;">
-  <input id="directPkInput" type="text" placeholder="PERSONAL KEY (KUR-... / PK-...)" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.6);background:#07030d;color:#fff;font-weight:700;" />
-  <input id="directVerifInput" type="text" placeholder="VERIFIKATION CODE (VERIFIKATION-...)" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(52,211,153,0.6);background:#07030d;color:#fff;font-weight:700;" />
-  <button id="directPairEnterBtn" type="button" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid #ff084a;background:rgba(255,8,74,0.34);color:#fff;font-weight:900;letter-spacing:0.8px;cursor:pointer;">ENTER</button>
-  <div id="directPairStatus" style="font-size:0.75rem;color:#cbd5e1;text-align:center;min-height:18px;"></div>
-</div>
 <script>
 (function() {
   const pkInp = document.getElementById("directPkInput");
