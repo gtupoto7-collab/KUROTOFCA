@@ -123,7 +123,7 @@ wss.on('connection', (ws) => {
     }
 
     if (!authed) {
-      if (data.type === 'auth' && data.pass === SECRET_PASS) {
+      if (data.type === 'auth' && resolveAuth(data.pass)) {
         authed = true;
         const user = (data.user || 'ADMIRAL').toString().trim().slice(0, 20) || 'ADMIRAL';
         clients.set(ws, { user });
