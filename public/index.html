@@ -941,6 +941,295 @@ document.addEventListener("DOMContentLoaded", () => {
   #kuroOnlyKeyBtn, #kuroDemoBtn, #kuroCertEnterBtn,
   #kuroSingleKeyBox, #kuroDemoBox, #kuroCertThirdBox { display: none !important; }
 </style>
+
+<style id="KURO_HOTSPOT_STYLE">
+  #kuroHotspotLayer {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+  }
+  .kuro-hotspot {
+    position: absolute;
+    pointer-events: auto;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    background: transparent;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, transform .2s ease;
+  }
+  .kuro-hotspot:hover,
+  .kuro-hotspot:focus-visible {
+    outline: none;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  #kuroHsSkull {
+    left: 11.5%;
+    top: 32%;
+    width: 14%;
+    height: 27%;
+    border-radius: 46% 46% 38% 38%;
+  }
+  #kuroHsSkull:hover {
+    border-color: rgba(251, 113, 133, 0.85);
+    box-shadow: 0 0 26px rgba(244, 63, 94, 0.55), inset 0 0 18px rgba(244, 63, 94, 0.2);
+  }
+  #kuroHsGas {
+    right: 10.2%;
+    top: 34%;
+    width: 14.5%;
+    height: 28%;
+    border-radius: 46% 46% 40% 40%;
+  }
+  #kuroHsGas:hover {
+    border-color: rgba(52, 211, 153, 0.85);
+    box-shadow: 0 0 26px rgba(16, 185, 129, 0.55), inset 0 0 18px rgba(16, 185, 129, 0.2);
+  }
+  #kuroHsEmblem {
+    left: 39.5%;
+    bottom: 13.5%;
+    width: 21%;
+    height: 29%;
+    border-radius: 22% 22% 46% 46%;
+  }
+  #kuroHsEmblem:hover {
+    border-color: rgba(56, 189, 248, 0.9);
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.6), inset 0 0 20px rgba(56, 189, 248, 0.22);
+  }
+  .kuro-hs-tag {
+    position: absolute;
+    left: 50%;
+    bottom: -28px;
+    transform: translateX(-50%);
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(5, 9, 20, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    color: #f8fafc;
+    font: 700 11px/1.1 system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .16s ease;
+  }
+  .kuro-hotspot:hover .kuro-hs-tag { opacity: 1; }
+
+  #kuroModalBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(3, 6, 14, 0.72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  #kuroModalBackdrop.open { display: flex; }
+  .kuro-modal-card {
+    width: min(440px, 94vw);
+    padding: 18px;
+    border-radius: 14px;
+    background: rgba(7, 13, 27, 0.92);
+    border: 1.5px solid rgba(56, 189, 248, 0.65);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+    color: #f8fafc;
+    font-family: system-ui, sans-serif;
+  }
+  .kuro-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kuro-modal-title { font-size: 14px; font-weight: 900; letter-spacing: .04em; }
+  .kuro-modal-close {
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 4px 9px;
+    cursor: pointer;
+    font-weight: 800;
+  }
+  .kuro-modal-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(4, 10, 18, 0.9);
+    color: #fff;
+    font-size: 13px;
+  }
+  .kuro-modal-submit {
+    width: 100%;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: .03em;
+  }
+  .kuro-modal-status {
+    margin-top: 8px;
+    min-height: 18px;
+    font-size: 12px;
+    text-align: center;
+    color: #bae6fd;
+  }
+  @media (max-width: 768px) {
+    #kuroHsSkull { left: 2%; top: 34%; width: 25%; height: 24%; }
+    #kuroHsGas { right: 2%; top: 36%; width: 25%; height: 24%; }
+    #kuroHsEmblem { left: 28%; bottom: 14%; width: 44%; height: 26%; }
+  }
+</style>
+
+<div id="kuroHotspotLayer" aria-label="Интерактивни входове">
+  <button id="kuroHsSkull" class="kuro-hotspot" type="button" aria-label="Единичен ключ">
+    <span class="kuro-hs-tag">ЕДИНИЧЕН КЛЮЧ</span>
+  </button>
+  <button id="kuroHsGas" class="kuro-hotspot" type="button" aria-label="Вход с удостоверение и API">
+    <span class="kuro-hs-tag">ЧАТ + ВЕРИФИКАЦИЯ</span>
+  </button>
+  <button id="kuroHsEmblem" class="kuro-hotspot" type="button" aria-label="Безплатна стая">
+    <span class="kuro-hs-tag">БЕЗПЛАТНА СТАЯ</span>
+  </button>
+</div>
+
+<div id="kuroModalBackdrop" role="dialog" aria-modal="true">
+  <div class="kuro-modal-card">
+    <div class="kuro-modal-head">
+      <div id="kuroModalTitle" class="kuro-modal-title">ВХОД</div>
+      <button id="kuroModalClose" class="kuro-modal-close" type="button">✕</button>
+    </div>
+
+    <form id="kuroModalKeyForm" style="display:none;">
+      <input id="kuroHsKeyInput" class="kuro-modal-input" type="text" autocomplete="off" placeholder="Персонален ключ (ROOM-01..20, VAULT-01..14, TOPSEC-01..15)" />
+      <button class="kuro-modal-submit" type="submit" style="background:#be123c;">ВЕРИФИЦИРАЙ &amp; СТАРТИРАЙ</button>
+    </form>
+
+    <form id="kuroModalCertForm" style="display:none;">
+      <input id="kuroHsCertKey" class="kuro-modal-input" type="text" autocomplete="off" placeholder="PERSONAL KEY (KUR-... / ROOM-01..20 / VAULT-01..14)" />
+      <input id="kuroHsCertCode" class="kuro-modal-input" type="text" autocomplete="off" placeholder="VERIFIKATION CODE / готов акаунт" />
+      <input id="kuroHsCertApi" class="kuro-modal-input" type="password" autocomplete="off" placeholder="API KEY (опционално)" />
+      <button class="kuro-modal-submit" type="submit" style="background:#059669;">ДИРЕКТЕН ВХОД В ЧАТА</button>
+    </form>
+
+    <div id="kuroModalDemoBox" style="display:none;">
+      <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.45;">
+        Създава се свободна стая от пула <strong>ROOM-01..20</strong> за бърз тест и покана на приятел.
+      </div>
+      <button id="kuroHsDemoSubmit" class="kuro-modal-submit" type="button" style="background:#0284c7;">ГЕНЕРИРАЙ БЕЗПЛАТНА СТАЯ &amp; ВЛЕЗ</button>
+    </div>
+
+    <div id="kuroModalStatus" class="kuro-modal-status"></div>
+  </div>
+</div>
+
+<script id="KURO_HOTSPOT_SCRIPT">
+(function(){
+  if (window.__kuroHotspotsBound) return;
+  window.__kuroHotspotsBound = true;
+
+  const backdrop = document.getElementById("kuroModalBackdrop");
+  const titleEl = document.getElementById("kuroModalTitle");
+  const statusEl = document.getElementById("kuroModalStatus");
+  const keyForm = document.getElementById("kuroModalKeyForm");
+  const certForm = document.getElementById("kuroModalCertForm");
+  const demoBox = document.getElementById("kuroModalDemoBox");
+
+  function openModal(mode) {
+    statusEl.textContent = "";
+    keyForm.style.display = mode === "key" ? "block" : "none";
+    certForm.style.display = mode === "cert" ? "block" : "none";
+    demoBox.style.display = mode === "demo" ? "block" : "none";
+    titleEl.textContent =
+      mode === "key" ? "ЕДИНИЧЕН КЛЮЧ (ХЕКЕР С КАЧУЛКА)" :
+      mode === "cert" ? "ДИРЕКТЕН ВХОД / ВЕРИФИКАЦИЯ (ПРОТИВОГАЗ)" :
+      "РЕГИСТРАЦИЯ & БЕЗПЛАТНА СТАЯ (DARKWEBARMY)";
+    backdrop.classList.add("open");
+    const firstInput = backdrop.querySelector("form:not([style*='display: none']) input");
+    if (firstInput) setTimeout(() => firstInput.focus(), 30);
+  }
+
+  function closeModal() {
+    backdrop.classList.remove("open");
+  }
+
+  document.getElementById("kuroHsSkull").addEventListener("click", () => openModal("key"));
+  document.getElementById("kuroHsGas").addEventListener("click", () => openModal("cert"));
+  document.getElementById("kuroHsEmblem").addEventListener("click", () => openModal("demo"));
+  document.getElementById("kuroModalClose").addEventListener("click", closeModal);
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  keyForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const personalKey = document.getElementById("kuroHsKeyInput").value.trim();
+    if (!personalKey) { statusEl.textContent = "Въведи ключ."; return; }
+    statusEl.textContent = "Проверка на ключа...";
+    try {
+      const r = await fetch("/api/key/enter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ personalKey })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
+      sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
+      sessionStorage.setItem("kurotofca_tier", j.tier || "T1");
+      location.assign(j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01")));
+    } catch (err) {
+      statusEl.textContent = "Грешка: " + err.message;
+    }
+  });
+
+  certForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const personalKey = document.getElementById("kuroHsCertKey").value.trim();
+    const verificationCode = document.getElementById("kuroHsCertCode").value.trim();
+    const apiKey = document.getElementById("kuroHsCertApi").value.trim();
+    if (!personalKey && !verificationCode) { statusEl.textContent = "Въведи ключ или код."; return; }
+    statusEl.textContent = "Верификация на акаунта...";
+    try {
+      const r = await fetch("/api/cert/enter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ personalKey, verificationCode, apiKey })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
+      sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
+      sessionStorage.setItem("kurotofca_tier", j.tier || "VERIFIED-VIP");
+      location.assign(j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01") + "&cert=1"));
+    } catch (err) {
+      statusEl.textContent = "Грешка: " + err.message;
+    }
+  });
+
+  document.getElementById("kuroHsDemoSubmit").addEventListener("click", async () => {
+    statusEl.textContent = "Заделям свободна стая...";
+    try {
+      const r = await fetch("/api/demo/spawn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}"
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
+      sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
+      sessionStorage.setItem("kurotofca_tier", "PUBLIC-DEMO");
+      location.assign(j.redirect || ("/chat.html?mode=demo&room=" + encodeURIComponent(j.roomId || "ROOM-01")));
+    } catch (err) {
+      statusEl.textContent = "Грешка: " + err.message;
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
