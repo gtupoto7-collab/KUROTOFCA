@@ -255,6 +255,37 @@ wss.on('connection', (ws) => {
   });
 });
 
+
+const CERT_INVITES = new Map();
+function makeCertCode(prefix) {
+  return prefix + "-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+}
+app.post("/api/cert/issue", (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const roomId = String(body.roomId || body.room || "").trim();
+  if (!roomId) return res.status(400).json({ ok: false, error: "MISSING_ROOM_ID" });
+  const personalKey = makeCertCode("KUR");
+  const verificationCode = makeCertCode("VERIFIKATION");
+  const now = Date.now();
+  const entry = { roomId, personalKey, verificationCode, tier: String(body.tier || "T1"), createdAt: now, expiresAt: now + 86400000 };
+  CERT_INVITES.set(personalKey, entry);
+  return res.json({ ok: true, roomId, personalKey, verificationCode, expiresAt: entry.expiresAt, joinUrl: "/?room=" + encodeURIComponent(roomId) + "&pk=" + encodeURIComponent(personalKey) + "&vc=" + encodeURIComponent(verificationCode) });
+});
+app.post("/api/verify/enter", (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const personalKey = String(body.personalKey || body.key || "").trim().toUpperCase();
+  const verificationCode = String(body.verificationCode || body.code || "").trim().toUpperCase();
+  const entry = CERT_INVITES.get(personalKey);
+  if (!entry || Date.now() > entry.expiresAt) {
+    if (entry) CERT_INVITES.delete(personalKey);
+    return res.status(401).json({ ok: false, error: "INVALID_OR_EXPIRED_CERT" });
+  }
+  if (entry.verificationCode.toUpperCase() !== verificationCode) {
+    return res.status(401).json({ ok: false, error: "VERIFICATION_MISMATCH" });
+  }
+  return res.json({ ok: true, roomId: entry.roomId, tier: entry.tier, redirect: "/chat.html?room=" + encodeURIComponent(entry.roomId) + "&cert=1" });
+});
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`KUROTOFCA VIP HUD ready on http://0.0.0.0:${PORT}`);
 });
