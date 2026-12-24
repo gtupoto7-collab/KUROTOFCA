@@ -267,7 +267,7 @@ wss.on('connection', (ws) => {
 
 const CERT_INVITES = new Map();
 function makeCertCode(prefix) {
-  return prefix + "-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+  return prefix + "-" + (typeof crypto?.randomBytes === "function" ? crypto.randomBytes : nodeCrypto.randomBytes)(4).toString("hex").toUpperCase();
 }
 app.post("/api/cert/issue", (req, res) => {
   const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -434,7 +434,7 @@ app.post("/api/cert/enter", (req, res) => {
 
     const roomId = (catalogHit && catalogHit.roomId) || (certHit && certHit.roomId) || normKey || "ROOM-01";
     const tier = (catalogHit && catalogHit.tier) || (certHit && certHit.tier) || "VERIFIED-VIP";
-    const token = crypto.createHash("sha256").update(roomId + "|" + verificationCode + "|" + apiKey).digest("hex").slice(0, 12).toUpperCase();
+    const token = (typeof crypto?.createHash === "function" ? crypto.createHash : nodeCrypto.createHash)("sha256").update(roomId + "|" + verificationCode + "|" + apiKey).digest("hex").slice(0, 12).toUpperCase();
 
     if (tier === "ADMIN") {
       return res.json({ ok: true, roomId: "ADMIN-DASHBOARD", tier: "ADMIN", token, redirect: "/admin.html" });
@@ -613,7 +613,7 @@ app.post("/api/demo/spawn", (req, res) => {
   try {
     const idx = (__kuroPublicCursor++) % KURO_PUBLIC_ROOMS.length;
     const roomId = KURO_PUBLIC_ROOMS[idx];
-    const invite = "DEMO-" + crypto.randomBytes(3).toString("hex").toUpperCase();
+    const invite = "DEMO-" + (typeof crypto?.randomBytes === "function" ? crypto.randomBytes : nodeCrypto.randomBytes)(3).toString("hex").toUpperCase();
     const redirect = "/chat.html?mode=demo&room=" + encodeURIComponent(roomId) + "&invite=" + encodeURIComponent(invite);
     return res.json({ ok: true, roomId, slot: idx + 1, totalPublicRooms: 20, invite, redirect });
   } catch (err) {
