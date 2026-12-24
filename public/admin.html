@@ -163,5 +163,87 @@ if (token) refreshRooms().then(() => { if (sessionStorage.getItem("adm_token")) 
 })();
 </script>
 
+
+<script id="kuroAdmin2Step">
+(function(){
+  const existingToken = sessionStorage.getItem("kuro_admin_token");
+  if (existingToken) return;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #kuro2StepOverlay { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:rgba(5,4,12,.94); font-family:system-ui,sans-serif; }
+    .kuro2Box { width:min(440px,92vw); padding:24px; border-radius:14px; border:1px solid #ef4444; background:#120b1d; color:#f8fafc; box-shadow:0 0 35px rgba(239,68,68,.25); }
+    .kuro2Box h2 { margin:0 0 8px; font-size:18px; letter-spacing:.06em; color:#fca5a5; }
+    .kuro2Box p { margin:0 0 14px; font-size:13px; color:#cbd5e1; }
+    .kuro2Box input { width:100%; box-sizing:border-box; padding:11px 12px; border-radius:8px; border:1px solid #475569; background:#090611; color:#fff; font-size:14px; margin-bottom:10px; }
+    .kuro2Box button { width:100%; padding:11px 14px; border-radius:8px; border:0; background:#dc2626; color:#fff; font-weight:800; cursor:pointer; }
+    .kuro2Err { min-height:18px; margin-top:8px; font-size:12px; color:#f87171; }
+  `;
+  document.head.appendChild(style);
+
+  const ov = document.createElement("div");
+  ov.id = "kuro2StepOverlay";
+  ov.innerHTML = `
+    <div class="kuro2Box">
+      <h2>ISOLATED ADMIN CORE — 2FA</h2>
+      <p id="kuro2Desc">Stupka 1/2: Vuvedi admin komandata i natisni Napred.</p>
+      <input id="kuro2Cmd" type="password" autocomplete="off" spellcheck="false" placeholder="Admin komanda..." />
+      <input id="kuro2Pass" type="password" autocomplete="off" spellcheck="false" placeholder="Specializirana admin parola..." style="display:none;" />
+      <button id="kuro2Btn" type="button">NAPRED</button>
+      <div id="kuro2Err" class="kuro2Err"></div>
+    </div>
+  `;
+  document.body.appendChild(ov);
+
+  let challenge = "";
+  const cmdInp = document.getElementById("kuro2Cmd");
+  const passInp = document.getElementById("kuro2Pass");
+  const btn = document.getElementById("kuro2Btn");
+  const err = document.getElementById("kuro2Err");
+  const desc = document.getElementById("kuro2Desc");
+
+  btn.addEventListener("click", async () => {
+    err.textContent = "";
+    if (!challenge) {
+      const command = cmdInp.value.trim();
+      if (!command) { err.textContent = "Vuvedi admin komandata."; return; }
+      const r = await fetch("/api/admin/stage1", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok || !j.challenge) {
+        err.textContent = "Greshna admin komanda.";
+        return;
+      }
+      challenge = j.challenge;
+      cmdInp.disabled = true;
+      passInp.style.display = "block";
+      passInp.focus();
+      btn.textContent = "VLIZANE V ADMIN";
+      desc.textContent = "Stupka 2/2: Vuvedi specializiranata admin parola.";
+      return;
+    }
+
+    const password = passInp.value.trim();
+    if (!password) { err.textContent = "Vuvedi specializiranata parola."; return; }
+    const r = await fetch("/api/admin/stage2", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ challenge, password })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok || !j.token) {
+      err.textContent = "Greshna specializirana parola ili iztekla sesiya.";
+      return;
+    }
+    sessionStorage.setItem("kuro_admin_token", j.token);
+    ov.remove();
+    location.reload();
+  });
+})();
+</script>
+
 </body>
 </html>
