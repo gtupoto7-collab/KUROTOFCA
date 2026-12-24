@@ -531,10 +531,6 @@ const DEMO_LEASES = new Map(); // token -> { roomId, inviteCode, expiresAt }
 let __kuroPublicCursor = 0;
 const KURO_PUBLIC_ROOMS = Array.from({ length: 20 }, (_, i) => "ROOM-" + String(i + 1).padStart(2, "0"));
 
-
-let __kuroPublicCursor = 0;
-const KURO_PUBLIC_ROOMS = Array.from({ length: 20 }, (_, i) => "ROOM-" + String(i + 1).padStart(2, "0"));
-
 app.post("/api/demo/spawn", (req, res) => {
   try {
     const idx = (__kuroPublicCursor++) % KURO_PUBLIC_ROOMS.length;
