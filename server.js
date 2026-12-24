@@ -721,3 +721,28 @@ app.get("/api/vpn/status", (req, res) => proxyRedVpn(req, res, "/status"));
 app.post("/api/vpn/connect", (req, res) => proxyRedVpn(req, res, "/connect"));
 app.post("/api/vpn/disconnect", (req, res) => proxyRedVpn(req, res, "/disconnect"));
 
+
+
+// KUR_ZK_RELAY_HOOK
+const { createAuthRateLimiter: __createAuthRateLimiter } = require("./server/rate-limit/auth-limiter");
+const { createEncryptedRelay: __createEncryptedRelay } = require("./core/sessions/session-relay");
+const __zkAuthLimiter = __createAuthRateLimiter({ windowMs: 60000, maxAttempts: 12, blockMs: 300000 });
+const __zkRelay = __createEncryptedRelay({ maxQueuePerRoom: 200, defaultTtlMs: 21600000 });
+
+app.use(["/api/key/enter", "/api/cert/enter", "/api/zk/relay"], (req, res, next) => {
+  if (req.method !== "POST") return next();
+  return __zkAuthLimiter.middleware(req, res, next);
+});
+
+app.post("/api/zk/relay", (req, res) => {
+  const { action, roomId, envelope, afterRelayId } = req.body || {};
+  if (action === "pull") {
+    return res.json({ ok: true, items: __zkRelay.pullCiphertexts(roomId, afterRelayId || "") });
+  }
+  if (action === "purge") {
+    return res.json(__zkRelay.purgeRoom(roomId));
+  }
+  const out = __zkRelay.enqueueCiphertext(roomId, envelope);
+  const status = out.ok ? 200 : (out.error === "REPLAY_DETECTED" ? 409 : 400);
+  return res.status(status).json(out);
+});
