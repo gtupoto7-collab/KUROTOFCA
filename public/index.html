@@ -1379,7 +1379,8 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
-<!-- KUR_HEAD_BTN_V2 -->
+
+<!-- KUR_HEAD_BTN_V3 -->
 <style>
   .kur-stage {
     position: relative;
@@ -1388,72 +1389,90 @@ document.addEventListener("DOMContentLoaded", () => {
     margin: 0 auto;
     line-height: 0;
   }
-  .kur-stage > img {
+  .kur-stage > img.kur-bg-img {
     width: 100%;
     height: auto;
     display: block;
   }
-  /* Самият бутон е изрязаната глава (без бокс, без рамка, без таг) */
-  .kur-head-cutout {
+  .kur-skull-btn {
     position: absolute;
-    left: 14.2%;
-    top: 21.5%;
-    width: 13.8%;
-    height: 25.5%;
     padding: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
-    /* Контур по главата/качулката */
-    clip-path: ellipse(46% 50% at 50% 48%);
-    -webkit-clip-path: ellipse(46% 50% at 50% 48%);
-    transition: transform 180ms ease, filter 180ms ease;
-    z-index: 25;
+    z-index: 30;
+    transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  .kur-head-cutout img {
+  .kur-skull-left {
+    left: 13.5%;
+    top: 20.5%;
+    width: 15%;
+    height: 28%;
+    clip-path: polygon(50% 3%, 84% 18%, 94% 52%, 78% 92%, 52% 99%, 22% 92%, 6% 52%, 16% 18%);
+  }
+  .kur-skull-right {
+    left: 72.5%;
+    top: 19.5%;
+    width: 16%;
+    height: 29%;
+    clip-path: polygon(50% 2%, 86% 18%, 95% 54%, 80% 94%, 50% 99%, 20% 94%, 5% 54%, 14% 18%);
+  }
+  .kur-skull-btn img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 21% 34%;
+    object-fit: contain;
     display: block;
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 180ms ease;
   }
-  .kur-head-cutout:hover {
+  .kur-skull-btn:hover,
+  .kur-skull-btn:focus-visible {
     transform: scale(1.06);
-    filter: drop-shadow(0 0 14px rgba(255, 30, 70, 0.95)) brightness(1.12);
-  }
-  .kur-head-cutout:active {
-    transform: scale(0.98);
-  }
-  .kur-head-cutout:focus-visible {
+    filter: drop-shadow(0 0 16px rgba(255, 16, 68, 0.95));
     outline: none;
-    filter: drop-shadow(0 0 18px rgba(255, 70, 100, 1));
+  }
+  .kur-skull-btn:hover img,
+  .kur-skull-btn:focus-visible img {
+    opacity: 1;
+  }
+  .kur-skull-btn:active {
+    transform: scale(0.97);
   }
 </style>
 <script>
 (() => {
+  const hasLeft = true;
+  const hasRight = true;
   const mount = () => {
     const img = document.querySelector("img");
-    if (!img || img.dataset.kurHeadV2) return;
-    img.dataset.kurHeadV2 = "1";
+    if (!img || img.dataset.kurHeadV3) return;
+    img.dataset.kurHeadV3 = "1";
+    img.classList.add("kur-bg-img");
 
     const stage = document.createElement("div");
     stage.className = "kur-stage";
     img.parentNode.insertBefore(stage, img);
     stage.appendChild(img);
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "kur-head-cutout";
-    btn.setAttribute("aria-label", "ЕДИНИЧЕН КЛЮЧ");
-    btn.title = "ЕДИНИЧЕН КЛЮЧ";
+    const makeHead = (cls, label, src, onClick) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "kur-skull-btn " + cls;
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+      if (src) {
+        const i = document.createElement("img");
+        i.src = src;
+        i.alt = "";
+        btn.appendChild(i);
+      }
+      btn.addEventListener("click", onClick);
+      stage.appendChild(btn);
+    };
 
-    const face = document.createElement("img");
-    face.src = img.currentSrc || img.src;
-    face.alt = "";
-    btn.appendChild(face);
-
-    btn.addEventListener("click", () => {
+    makeHead("kur-skull-left", "Вход с ключ", hasLeft ? "/assets/head-left.png" : "", () => {
       const input = document.querySelector('input[type="password"], input[type="text"], input');
       if (input) {
         input.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1461,9 +1480,18 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    stage.appendChild(btn);
+    makeHead("kur-skull-right", "Свободна стая", hasRight ? "/assets/head-right.png" : "", async () => {
+      try {
+        const r = await fetch("/api/demo/spawn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}"
+        });
+        const j = await r.json();
+        if (j && j.redirect) location.assign(j.redirect);
+      } catch {}
+    });
   };
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
   else mount();
 })();
