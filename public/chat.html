@@ -171,6 +171,45 @@
 </head>
 <body>
 
+<script id="KURO_CHAT_SAFE_GUARD">
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const room = qs.get("room") || sessionStorage.getItem("kurotofca_room") || "ROOM-01";
+  const tier = qs.get("tier") || sessionStorage.getItem("kurotofca_tier") || "T1";
+  sessionStorage.setItem("kurotofca_room", room);
+  sessionStorage.setItem("kurotofca_tier", tier);
+
+  // Spirame nekontroliran auto-redirect nazad kum / pri purvi load
+  const origAssign = location.assign.bind(location);
+  const origReplace = location.replace.bind(location);
+  let allowNav = false;
+  setTimeout(() => { allowNav = true; }, 1200);
+
+  window.addEventListener("error", (e) => {
+    console.warn("[CHAT ERR]", e.message || e);
+    const box = document.getElementById("kuroChatErrBanner") || (() => {
+      const d = document.createElement("div");
+      d.id = "kuroChatErrBanner";
+      d.style.cssText = "position:fixed;left:10px;right:10px;top:10px;z-index:99999;padding:10px;border-radius:8px;background:#450a0a;color:#fecaca;border:1px solid #f87171;font:12px/1.4 monospace;";
+      document.body.appendChild(d);
+      return d;
+    })();
+    box.textContent = "CHAT GUARD: " + (e.message || "runtime error") + " | room=" + room;
+  });
+
+  window.addEventListener("unhandledrejection", (e) => {
+    console.warn("[CHAT PROMISE ERR]", e.reason);
+  });
+
+  // Ako nqkoy star skript vika fetch na lipsvashto API i hvurlq, ne go ostavqme da gasi chata
+  window.__KURO_ROOM__ = room;
+  window.__KURO_TIER__ = tier;
+  window.__kuroAllowNav = () => { allowNav = true; };
+  window.kuroSafeRedirect = (url) => { if (allowNav) origAssign(url); };
+  window.kuroSafeReplace = (url) => { if (allowNav) origReplace(url); };
+})();
+</script>
+
 <script>
 (function() {
   if (window.__kuroWsHooked) return;
