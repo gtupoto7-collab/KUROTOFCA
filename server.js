@@ -62,6 +62,33 @@ ROOM_REGISTRY.set(ADMIN_ROOM_ID, {
   clients: new Set()
 });
 
+
+const PAIR_CODES = new Map();
+const PAIR_TTL_MS = 30 * 60 * 1000;
+
+function cleanupPairCodes() {
+  const now = Date.now();
+  for (const [k, rec] of PAIR_CODES.entries()) {
+    if (now - rec.createdAt > PAIR_TTL_MS) PAIR_CODES.delete(k);
+  }
+}
+
+function bindPairCode(code, roomId, kind = "PAIR") {
+  cleanupPairCodes();
+  const norm = String(code || "").trim().toUpperCase();
+  if (!norm || !roomId) return null;
+  PAIR_CODES.set(norm, { roomId, kind, createdAt: Date.now() });
+  return norm;
+}
+
+function resolvePairCode(code) {
+  cleanupPairCodes();
+  const norm = String(code || "").trim().toUpperCase();
+  const rec = PAIR_CODES.get(norm);
+  if (!rec) return null;
+  return ROOM_REGISTRY.get(rec.roomId) || null;
+}
+
 function resolveAuth(rawPass) {
   const pass = String(rawPass || "").trim();
   if (!pass) return null;

@@ -611,5 +611,34 @@
 })();
 </script>
 
+
+<script id="kuroBindPairCodes">
+(function() {
+  async function syncPair() {
+    const pass = sessionStorage.getItem("kurotofca_pass") || "";
+    const texts = Array.from(document.querySelectorAll("code, input, span, div")).map((el) => (el.value || el.textContent || "").trim());
+    const pk = texts.find((t) => /^(KUR-|PK-)[A-Z0-9-]{6,}$/i.test(t)) || "";
+    const vk = texts.find((t) => /^VERIFIKATION-[A-Z0-9-]{4,}$/i.test(t)) || "";
+    if (!pk && !vk) return;
+    await fetch("/api/pair/bind", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pass, personalKey: pk, verifCode: vk })
+    }).catch(() => {});
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const t = (b.textContent || "").trim().toUpperCase();
+    if (t === "COPY" || t === "NEW CODE") {
+      setTimeout(syncPair, 120);
+    }
+  }, true);
+
+  setTimeout(syncPair, 800);
+})();
+</script>
+
 </body>
 </html>
