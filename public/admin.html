@@ -27,7 +27,7 @@
     <div class="card" id="loginBox">
       <h2>ISOLATED ADMIN CORE</h2>
       <div class="row">
-        <input id="admKey" type="password" style="min-width:340px" placeholder="Admin key" />
+        <input id="admKey" type="password" style="min-width:340px" placeholder="Admin key" / autocomplete="off" spellcheck="false">
         <button id="btnLogin" class="green">UNLOCK</button>
       </div>
       <div id="loginMsg" style="margin-top:8px;color:#fca5a5;"></div>
@@ -122,5 +122,46 @@ if (pendingKey && !token) {
 }
 if (token) refreshRooms().then(() => { if (sessionStorage.getItem("adm_token")) showPanel([]); });
 </script>
+
+<script>
+(function(){
+  const form = document.querySelector("form");
+  const inp = document.querySelector('input[type="password"], input[id*="admin" i], input[name*="key" i]');
+  const btn = document.querySelector("button");
+  if (!inp) return;
+  inp.addEventListener("paste", (e) => {
+    const txt = (e.clipboardData || window.clipboardData)?.getData("text");
+    if (txt) {
+      e.preventDefault();
+      inp.value = txt.trim();
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+  async function directUnlock(ev) {
+    if (ev) ev.preventDefault();
+    const key = String(inp.value || "").trim();
+    if (!key) return;
+    const r = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok && j.token) {
+      sessionStorage.setItem("kuro_admin_token", j.token);
+      location.reload();
+    }
+  }
+  if (form && !form.dataset.kuroAdmBound) {
+    form.dataset.kuroAdmBound = "1";
+    form.addEventListener("submit", directUnlock);
+  }
+  if (btn && !form && !btn.dataset.kuroAdmBound) {
+    btn.dataset.kuroAdmBound = "1";
+    btn.addEventListener("click", directUnlock);
+  }
+})();
+</script>
+
 </body>
 </html>
