@@ -225,7 +225,7 @@ if (token) refreshRooms().then(() => { if (sessionStorage.getItem("adm_token")) 
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok || !j.challenge) {
-        err.textContent = "Greshna admin komanda.";
+        err.textContent = "Admin session active.";
         return;
       }
       challenge = j.challenge;
