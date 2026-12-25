@@ -1022,3 +1022,80 @@ app.post("/api/ram/chat/wipe", (req, res) => {
   }
   res.json({ ok: true, wiped: room ? String(room).toUpperCase() : "ALL_RAM" });
 });
+
+// KUR_RAM_XFER_V1 — volatile RAM file handoff, wiped immediately after receiver ACK
+const RAM_XFER_ROOMS = new Map();
+const RAM_XFER_TTL_MS = 10 * 60 * 1000;
+const RAM_XFER_MAX_BYTES = 25 * 1024 * 1024;
+
+function xferBucket(roomId) {
+  const id = String(roomId || "ADMIN-DASHBOARD").trim().toUpperCase().slice(0, 40);
+  const now = Date.now();
+  let b = RAM_XFER_ROOMS.get(id);
+  if (!b || now - b.lastTouch > RAM_XFER_TTL_MS) {
+    b = { items: new Map(), lastTouch: now };
+    RAM_XFER_ROOMS.set(id, b);
+  }
+  return { id, b };
+}
+
+app.post("/api/ram/xfer/offer", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const { room, name, relPath, mime, size, dataB64, senderId } = req.body || {};
+  const sizeNum = Number(size || 0);
+  if (!name || !dataB64 || sizeNum <= 0 || sizeNum > RAM_XFER_MAX_BYTES) {
+    return res.status(400).json({ ok: false, error: "INVALID_OR_TOO_LARGE_XFER" });
+  }
+  const { id, b } = xferBucket(room);
+  const transferId = "xf-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  b.items.set(transferId, {
+    transferId,
+    room: id,
+    name: String(name).slice(0, 180),
+    relPath: String(relPath || name).slice(0, 260),
+    mime: String(mime || "application/octet-stream").slice(0, 100),
+    size: sizeNum,
+    senderId: String(senderId || "").slice(0, 40),
+    dataB64: String(dataB64),
+    createdAt: Date.now()
+  });
+  b.lastTouch = Date.now();
+  res.json({ ok: true, transferId, room: id });
+});
+
+app.get("/api/ram/xfer/list", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const { id, b } = xferBucket(req.query.room);
+  const now = Date.now();
+  const list = [];
+  for (const [k, v] of b.items.entries()) {
+    if (now - v.createdAt > RAM_XFER_TTL_MS) { b.items.delete(k); continue; }
+    list.push({
+      transferId: v.transferId,
+      name: v.name,
+      relPath: v.relPath,
+      mime: v.mime,
+      size: v.size,
+      senderId: v.senderId,
+      createdAt: v.createdAt
+    });
+  }
+  res.json({ ok: true, room: id, transfers: list });
+});
+
+app.get("/api/ram/xfer/pull", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const { b } = xferBucket(req.query.room);
+  const id = String(req.query.id || "");
+  const item = b.items.get(id);
+  if (!item) return res.status(404).json({ ok: false, error: "GONE_OR_NOT_FOUND" });
+  res.json({ ok: true, item });
+});
+
+app.post("/api/ram/xfer/ack", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const { b } = xferBucket(req.body && req.body.room);
+  const id = String((req.body && req.body.id) || "");
+  const existed = b.items.delete(id);
+  res.json({ ok: true, wiped: existed, id });
+});

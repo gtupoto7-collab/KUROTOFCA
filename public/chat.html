@@ -507,3 +507,142 @@
   setInterval(pull, 2000);
 })();
 </script>
+
+<!-- KUR_CHAT_AUTO_XFER_V1 -->
+<style id="kurAutoXferStyle">
+  .kur-xfer-bar {
+    width: min(880px, calc(100vw - 24px));
+    margin: 8px auto 16px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(8, 12, 24, 0.92);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    color: #e8fbff;
+    font: 12px/1.4 monospace;
+  }
+  .kur-xfer-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .kur-xfer-queue { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .kur-xfer-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 8px; border-radius: 8px; background: rgba(4, 8, 18, 0.9);
+    border: 1px solid rgba(0, 229, 255, 0.22);
+  }
+</style>
+
+<section class="kur-xfer-bar" id="kurXferBar">
+  <div class="kur-xfer-actions">
+    <button type="button" class="kur-pill" id="kurPickFilesBtn">AUTO KACHVANE (FILE/APK/IMG/VID)</button>
+    <button type="button" class="kur-pill" id="kurPickFolderBtn">PAPKA</button>
+    <span id="kurXferStatus" style="opacity:.8;">RAM-ONLY · izchezva sled zapazvane</span>
+    <input type="file" id="kurFileInput" multiple hidden>
+    <input type="file" id="kurFolderInput" webkitdirectory directory multiple hidden>
+  </div>
+  <div class="kur-xfer-queue" id="kurXferQueue"></div>
+</section>
+
+<script>
+(() => {
+  const room = (new URLSearchParams(location.search).get("room") || "ADMIN-DASHBOARD").toUpperCase();
+  const clientId = "c-" + Math.random().toString(36).slice(2, 10);
+  const fileInput = document.getElementById("kurFileInput");
+  const folderInput = document.getElementById("kurFolderInput");
+  const queueEl = document.getElementById("kurXferQueue");
+  const statusEl = document.getElementById("kurXferStatus");
+  const ackedLocal = new Set();
+
+  document.getElementById("kurPickFilesBtn")?.addEventListener("click", () => fileInput?.click());
+  document.getElementById("kurPickFolderBtn")?.addEventListener("click", () => folderInput?.click());
+
+  const fileToB64 = (file) => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || "").split(",")[1] || "");
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+
+  async function sendFiles(fileList) {
+    const files = Array.from(fileList || []);
+    for (const f of files) {
+      if (f.size > 25 * 1024 * 1024) {
+        if (statusEl) statusEl.textContent = "Prekaleno golqm (>25MB): " + f.name;
+        continue;
+      }
+      if (statusEl) statusEl.textContent = "Prashtam v RAM: " + f.name;
+      const dataB64 = await fileToB64(f);
+      await fetch("/api/ram/xfer/offer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          room,
+          name: f.name,
+          relPath: f.webkitRelativePath || f.name,
+          mime: f.type || "application/octet-stream",
+          size: f.size,
+          senderId: clientId,
+          dataB64
+        })
+      });
+    }
+    if (statusEl) statusEl.textContent = "Gotovo (izchezva sled poluchavane)";
+    pollTransfers();
+  }
+
+  fileInput?.addEventListener("change", (e) => { sendFiles(e.target.files); e.target.value = ""; });
+  folderInput?.addEventListener("change", (e) => { sendFiles(e.target.files); e.target.value = ""; });
+
+  async function saveAndWipe(transferId, fallbackName) {
+    const res = await fetch("/api/ram/xfer/pull?room=" + encodeURIComponent(room) + "&id=" + encodeURIComponent(transferId), { cache: "no-store" });
+    if (!res.ok) return;
+    const { item } = await res.json();
+    if (!item || !item.dataB64) return;
+
+    const bin = atob(item.dataB64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: item.mime || "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (item.relPath || item.name || fallbackName).replace(/[\/]/g, "_");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+    ackedLocal.add(transferId);
+    await fetch("/api/ram/xfer/ack", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ room, id: transferId })
+    });
+    pollTransfers();
+  }
+
+  async function pollTransfers() {
+    if (!queueEl) return;
+    try {
+      const r = await fetch("/api/ram/xfer/list?room=" + encodeURIComponent(room), { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      const list = (d.transfers || []).filter((t) => !ackedLocal.has(t.transferId));
+      queueEl.innerHTML = "";
+      for (const t of list) {
+        const row = document.createElement("div");
+        row.className = "kur-xfer-row";
+        const info = document.createElement("span");
+        info.textContent = (t.relPath || t.name) + " (" + Math.max(1, Math.round(t.size / 1024)) + " KB)";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kur-pill";
+        btn.textContent = "ZAPAZI & IZTRIY";
+        btn.addEventListener("click", () => saveAndWipe(t.transferId, t.name));
+        row.append(info, btn);
+        queueEl.appendChild(row);
+      }
+    } catch {}
+  }
+
+  pollTransfers();
+  setInterval(pollTransfers, 2500);
+})();
+</script>
