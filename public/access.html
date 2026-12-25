@@ -113,5 +113,23 @@
       enterChat({ mode: key ? "key" : "free", key });
     });
   </script>
+
+<!-- KUR_ACCESS_PREFILL_V1 -->
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  let saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
+  const room = q.get("room") || saved.room || "ROOM-01";
+  const pk = q.get("pk") || saved.pk || "";
+  const vc = q.get("vc") || saved.vc || "";
+  if (room || pk || vc) {
+    sessionStorage.setItem("kuro_session_params", JSON.stringify({ room, pk, vc, ts: Date.now() }));
+    const keyInput = document.getElementById("keyInput");
+    if (keyInput && !keyInput.value) keyInput.value = room;
+  }
+})();
+</script>
+
 </body>
 </html>

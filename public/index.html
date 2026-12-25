@@ -1552,6 +1552,25 @@ document.addEventListener("DOMContentLoaded", () => {
 </style>
 <a class="kur-emblem-hit" href="/access.html" title="Вход / Регистрация / Подменю" aria-label="Вход и регистрация"></a>
 
+
+<!-- KUR_QUERY_SYNC_V1 -->
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const room = q.get("room");
+  const pk = q.get("pk");
+  const vc = q.get("vc");
+  if (room || pk || vc) {
+    sessionStorage.setItem("kuro_session_params", JSON.stringify({
+      room: room || "ROOM-01",
+      pk: pk || "",
+      vc: vc || "",
+      ts: Date.now()
+    }));
+  }
+})();
+</script>
+
 </body>
 </html>
 

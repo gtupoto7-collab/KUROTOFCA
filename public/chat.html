@@ -1014,5 +1014,46 @@
 })();
 </script>
 
+
+<!-- KUR_CHAT_CLEANUP_V1 -->
+<style>
+  .kur-cert-popover {
+    position: fixed;
+    right: 18px;
+    bottom: 78px;
+    z-index: 80;
+    max-width: 340px;
+    border-radius: 12px;
+  }
+</style>
+<script>
+(() => {
+  let p = {};
+  try { p = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
+  const q = new URLSearchParams(location.search);
+  const room = q.get("room") || p.room;
+  const pk = q.get("pk") || p.pk;
+  const vc = q.get("vc") || p.vc;
+  if (room || pk || vc) {
+    sessionStorage.setItem("kuro_session_params", JSON.stringify({
+      room: room || "ROOM-01",
+      pk: pk || "",
+      vc: vc || "",
+      ts: Date.now()
+    }));
+  }
+  // Скрива страничния дублиращ PIN блок, ако съществува извън основния панел
+  document.querySelectorAll("button, div").forEach((el) => {
+    const txt = (el.textContent || "").trim();
+    if (txt === "GEN PIN" && el.closest("body") && !el.closest("[data-inner-pin]")) {
+      const wrap = el.parentElement;
+      if (wrap && wrap.children.length <= 3 && wrap.getBoundingClientRect().left < window.innerWidth * 0.45) {
+        wrap.style.display = "none";
+      }
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
