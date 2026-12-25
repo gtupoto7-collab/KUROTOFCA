@@ -1973,9 +1973,104 @@ app.post("/api/admin/arnia/panic-wipe", requireAdminExpress, (req, res) => {
   return res.json({ ok: true, bot: KUR_ARNIA_STATE.botName, ...result });
 });
 
-app.post("/api/rooms/arnia/report-attempt", (req, res) => {
+// replaced by KUR_ARNIA_QWEN_BRIDGE_V1
+
+
+// KUR_ARNIA_QWEN_BRIDGE_V1
+const KUR_OLLAMA_URL = process.env.OLLAMA_URL || "http://127.0.0.1:11434";
+const KUR_ARNIA_MODEL = process.env.ARNIA_QWEN_MODEL || "qwen2.5:7b";
+
+async function arniaInspectWithQwen(payload) {
+  const roomId = String((payload && payload.roomId) || "GLOBAL").trim().toUpperCase();
+  const reason = String((payload && payload.reason) || "SUSPICIOUS_ACTIVITY").slice(0, 120);
+  const attempts = Number((payload && payload.attempts) || 1);
+
+  const heuristicThreat =
+    attempts >= 4 ||
+    /brute|scan|sql|union|select|drop|script|admin-dashboard|token_dump|exploit/i.test(reason);
+
+  let qwenVerdict = { online: false, risk: heuristicThreat ? "HIGH" : "MEDIUM", action: heuristicThreat ? "WIPE" : "MONITOR" };
+
+  try {
+    if (typeof fetch === "function") {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1600);
+      const prompt =
+        "Return ONLY compact JSON with keys risk (LOW|MEDIUM|HIGH) and action (ALLOW|MONITOR|WIPE). " +
+        "Event: room=" + roomId + ", reason=" + reason + ", attempts=" + attempts;
+
+      const resp = await fetch(KUR_OLLAMA_URL + "/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          model: KUR_ARNIA_MODEL,
+          prompt,
+          stream: false,
+          options: { temperature: 0.1 }
+        })
+      });
+      clearTimeout(timer);
+
+      if (resp.ok) {
+        const data = await resp.json();
+        const rawTxt = String((data && data.response) || "");
+        const match = rawTxt.match(/\{[\s\S]*?\}/);
+        if (match) {
+          const parsed = JSON.parse(match[0]);
+          qwenVerdict = {
+            online: true,
+            model: KUR_ARNIA_MODEL,
+            risk: ["LOW", "MEDIUM", "HIGH"].includes(String(parsed.risk || "").toUpperCase())
+              ? String(parsed.risk).toUpperCase()
+              : qwenVerdict.risk,
+            action: ["ALLOW", "MONITOR", "WIPE"].includes(String(parsed.action || "").toUpperCase())
+              ? String(parsed.action).toUpperCase()
+              : qwenVerdict.action
+          };
+        } else {
+          qwenVerdict.online = true;
+          qwenVerdict.model = KUR_ARNIA_MODEL;
+        }
+      }
+    }
+  } catch {
+    // Fallback to RAM heuristic when Ollama is offline
+  }
+
+  if (typeof KUR_ARNIA_STATE !== "undefined") {
+    KUR_ARNIA_STATE.engineHook = qwenVerdict.online ? ("OLLAMA:" + KUR_ARNIA_MODEL) : "OLLAMA_OFFLINE_FALLBACK";
+  }
+
+  if (qwenVerdict.action === "WIPE" && typeof arniaExecutePanicWipe === "function") {
+    const wipe = arniaExecutePanicWipe("QWEN_ARNIA_WIPE:" + reason, roomId);
+    return { ok: true, wiped: true, qwenVerdict, wipe };
+  }
+
+  const strike = typeof arniaRecordStrike === "function"
+    ? arniaRecordStrike(roomId, "QWEN:" + reason)
+    : { triggeredWipe: false };
+  return { ok: true, wiped: Boolean(strike.triggeredWipe), qwenVerdict, strike };
+}
+
+app.post("/api/admin/arnia/qwen-scan", requireAdminExpress, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const b = req.body || {};
-  const result = arniaRecordStrike(b.roomId || "GLOBAL", String(b.reason || "SUSPICIOUS_ACCESS").slice(0, 64));
-  return res.json({ ok: true, bot: KUR_ARNIA_STATE.botName, ...result });
+  const result = await arniaInspectWithQwen({
+    roomId: b.roomId || "GLOBAL",
+    reason: b.reason || "MANUAL_QWEN_AUDIT",
+    attempts: Number(b.attempts || 1)
+  });
+  return res.json(result);
+});
+
+app.post("/api/rooms/arnia/report-attempt", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const b = req.body || {};
+  const result = await arniaInspectWithQwen({
+    roomId: b.roomId || "GLOBAL",
+    reason: b.reason || "SUSPICIOUS_ACCESS",
+    attempts: Number(b.attempts || 1)
+  });
+  return res.json({ ok: true, bot: "ARNIA-GUARD", ...result });
 });

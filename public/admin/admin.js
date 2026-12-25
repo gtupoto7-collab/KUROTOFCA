@@ -528,4 +528,33 @@
   setTimeout(refreshOwnershipAndArnia, 650);
 })();
 
+
+// KUR_ADMIN_ARNIA_QWEN_BTN_V1
+(() => {
+  function mountQwenScanBtn() {
+    const panicBtn = document.getElementById("kurArniaPanicBtn");
+    if (!panicBtn || document.getElementById("kurArniaQwenScanBtn")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "kurArniaQwenScanBtn";
+    btn.className = "action-btn";
+    btn.style.cssText = "background:#1d4ed8;color:#fff;border:1px solid #93c5fd;";
+    btn.textContent = "ARNIA QWEN SCAN";
+    btn.addEventListener("click", async () => {
+      const r = await fetch("/api/admin/arnia/qwen-scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ roomId: "GLOBAL", reason: "ADMIN_MANUAL_QWEN_AUDIT", attempts: 1 })
+      });
+      const out = await r.json();
+      const outBox = document.getElementById("ecoOut");
+      if (outBox) outBox.textContent = JSON.stringify(out, null, 2);
+    });
+    panicBtn.insertAdjacentElement("beforebegin", btn);
+  }
+  document.addEventListener("DOMContentLoaded", () => setTimeout(mountQwenScanBtn, 500));
+  setInterval(mountQwenScanBtn, 2000);
+})();
+
 })();
