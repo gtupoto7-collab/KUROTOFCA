@@ -1095,10 +1095,36 @@ app.get("/api/ram/xfer/pull", (req, res) => {
 
 app.post("/api/ram/xfer/ack", (req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  const { b } = xferBucket(req.body && req.body.room);
-  const id = String((req.body && req.body.id) || "");
+  const body = req.body || {};
+  const { b } = xferBucket(body.room);
+  const id = String(body.id || "").trim();
+  const receiverId = String(body.receiverId || "").trim();
+  const adminWipe = body.adminWipe === true;
+
+  const item = b.items.get(id);
+  if (!item) {
+    return res.status(404).json({ ok: false, error: "GONE_OR_NOT_FOUND", id });
+  }
+
+  if (adminWipe) {
+    if (typeof requireAdminExpress === "function") {
+      return requireAdminExpress(req, res, () => {
+        const existed = b.items.delete(id);
+        return res.json({ ok: true, wiped: existed, id, mode: "ADMIN_WIPE" });
+      });
+    }
+    return res.status(403).json({ ok: false, error: "ADMIN_AUTH_REQUIRED" });
+  }
+
+  if (!receiverId) {
+    return res.status(400).json({ ok: false, error: "RECEIVER_ID_REQUIRED" });
+  }
+  if (item.senderId && receiverId === item.senderId) {
+    return res.status(403).json({ ok: false, error: "SELF_ACK_FORBIDDEN" });
+  }
+
   const existed = b.items.delete(id);
-  res.json({ ok: true, wiped: existed, id });
+  return res.json({ ok: true, wiped: existed, id, receiverId });
 });
 
 // KUR_PAYMENT_QUEUE_V1 — in-memory payment verification & room key approval
