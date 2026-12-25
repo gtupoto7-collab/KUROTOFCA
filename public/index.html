@@ -1420,6 +1420,84 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 </style>
 
+
+<!-- KUR_LINUX_DRAGON_HUD_V1 -->
+<style>
+  @keyframes kurDragonSpin {
+    0%   { transform: rotate(0deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(1.08); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  @keyframes kurNeonPulse {
+    0%, 100% { filter: drop-shadow(0 0 10px #00f0ff) drop-shadow(0 0 24px #ff007a); }
+    50%      { filter: drop-shadow(0 0 18px #39ff14) drop-shadow(0 0 34px #00b7ff); }
+  }
+  .kur-dragon-ring {
+    position: fixed;
+    left: 50%;
+    top: 54%;
+    width: 310px;
+    height: 310px;
+    margin-left: -155px;
+    margin-top: -155px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 45;
+    border: 2px dashed rgba(0, 240, 255, 0.75);
+    box-shadow: 0 0 28px rgba(0, 240, 255, 0.35), inset 0 0 24px rgba(255, 0, 122, 0.25);
+    animation: kurDragonSpin 2.6s linear infinite, kurNeonPulse 1.8s ease-in-out infinite;
+  }
+  .kur-dragon-badge {
+    position: fixed;
+    left: 50%;
+    top: calc(54% - 178px);
+    transform: translateX(-50%);
+    z-index: 50;
+    pointer-events: none;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(8, 12, 24, 0.86);
+    border: 1px solid rgba(0, 240, 255, 0.8);
+    color: #7ef9ff;
+    font: 700 11px/1.2 monospace;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+  }
+  .kur-dragon-badge.warn {
+    color: #ff9aa2;
+    border-color: rgba(255, 40, 90, 0.95);
+    box-shadow: 0 0 18px rgba(255, 40, 90, 0.6);
+  }
+</style>
+<div class="kur-dragon-ring" aria-hidden="true"></div>
+<div id="kurDragonStatus" class="kur-dragon-badge">LINUX DRAKON // SCANNING...</div>
+<script>
+(() => {
+  const el = document.getElementById("kurDragonStatus");
+  if (!el) return;
+  const probe = async () => {
+    const t0 = performance.now();
+    try {
+      const r = await fetch("/api/health", { cache: "no-store" });
+      const ms = Math.round(performance.now() - t0);
+      if (r.ok) {
+        el.classList.remove("warn");
+        el.textContent = "LINUX DRAKON // READY " + ms + "ms";
+      } else {
+        el.classList.add("warn");
+        el.textContent = "LINUX DRAKON // HTTP " + r.status;
+      }
+    } catch {
+      el.classList.add("warn");
+      el.textContent = "LINUX DRAKON // OFFLINE / RETRY";
+    }
+  };
+  probe();
+  setInterval(probe, 6000);
+})();
+</script>
+
 </body>
 </html>
 
