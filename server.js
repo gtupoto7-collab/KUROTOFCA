@@ -845,3 +845,14 @@ app.post("/api/zk/relay", (req, res) => {
 });
 
 app.get("/api/health", (req, res) => res.status(200).json({ ok: true, service: "KUROTOFCA", ts: Date.now() }));
+
+app.post("/api/session/bind", (req, res) => {
+  const { room = "ROOM-01", pk = "", vc = "" } = req.body || {};
+  res.status(200).json({
+    ok: true,
+    room: String(room).trim().toUpperCase(),
+    pk: String(pk).trim().toUpperCase(),
+    vc: String(vc).trim().toUpperCase(),
+    ts: Date.now()
+  });
+});

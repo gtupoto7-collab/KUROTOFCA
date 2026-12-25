@@ -1055,5 +1055,57 @@
 })();
 </script>
 
+
+<!-- KUR_CHAT_HEADER_LOCK_V2 -->
+<style>
+  .kur-top-actions {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    z-index: 90;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .kur-hdr-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 229, 255, 0.65);
+    background: rgba(10, 16, 30, 0.9);
+    color: #dffaff;
+    font: 700 11px/1 monospace;
+    cursor: pointer;
+  }
+</style>
+<script>
+(() => {
+  let saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
+  if (!saved.vc) return;
+
+  // Пази подадения VERIFIKATION код да не се заменя от стар локален генератор
+  window.__KURO_LOCKED_VC = saved.vc;
+
+  const exitBtn = Array.from(document.querySelectorAll("button,a")).find((el) =>
+    /exit/i.test((el.textContent || "").trim())
+  );
+  if (exitBtn && !document.getElementById("kurHdrCertBtn")) {
+    const certBtn = document.createElement("button");
+    certBtn.id = "kurHdrCertBtn";
+    certBtn.type = "button";
+    certBtn.className = "kur-hdr-btn";
+    certBtn.textContent = "УДОСТОВЕРЕНИЕ ЗА ВХОД";
+    certBtn.onclick = () => {
+      alert(
+        "ROOM: " + (saved.room || "ROOM-01") +
+        "\nPERSONAL KEY: " + (saved.pk || "-") +
+        "\nVERIFICATION CODE: " + saved.vc
+      );
+    };
+    exitBtn.parentElement.insertBefore(certBtn, exitBtn);
+  }
+})();
+</script>
+
 </body>
 </html>
