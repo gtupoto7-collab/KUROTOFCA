@@ -46,7 +46,7 @@
     filter: saturate(1.75) contrast(1.38) brightness(1.18) drop-shadow(0 0 38px rgba(255, 8, 74, 0.45));
     border-radius: 28px;
     transform-style: preserve-3d;
-    animation: spin3dBrutal 18s ease-in-out infinite;
+    
   }
   @keyframes spin3dBrutal {
     0%   { transform: translate3d(0, 2vh, -140px) rotateX(12deg) rotateY(-28deg) scale(1.06); }
@@ -236,7 +236,7 @@
 
 
 <div id="kuroVipBanner" style="position:fixed;left:10px;right:10px;top:56px;z-index:9997;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(245,158,11,.7);background:rgba(28,17,8,.92);color:#fef3c7;font:12px/1.35 system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.45);box-sizing:border-box;">
-  <span id="kuroVipText">Проверка на режима на стаята...</span>
+  
   <a id="kuroVipUpgradeBtn" href="/?focus=vip" style="padding:5px 10px;border-radius:7px;background:#d97706;color:#fff;font-weight:800;text-decoration:none;white-space:nowrap;">
     ОТКЛЮЧИ VIP / RAM СТАЯ
   </a>
@@ -488,7 +488,7 @@
     ws = new WebSocket(`${proto}//${location.host}`);
 
     ws.onopen = () => {
-      ws.send(JSON.stringify({ type: 'auth', pass: passKey, user: nickInput.value.trim() || 'ADMIRAL' }));
+      ws.send(JSON.stringify({ type: 'auth', pass: passKey, room: roomCtx, mode: modeCtx, user: nickInput.value.trim() || 'ADMIRAL' }));
     };
     ws.onclose = () => {
       clearTimeout(reconnectTimer);
@@ -503,7 +503,7 @@
         msgInput.focus();
       } else if (data.type === 'auth_fail') {
         console.warn("[CHAT] auth_fail for room", roomCtx);
-        if (!window.__kurAuthFailShown) { window.__kurAuthFailShown = true; addNote("AUTH_FAIL: провери ключа или сесията за " + roomCtx); } 
+        if (!window.__kurAuthFailShown) { window.__kurAuthFailShown = true; if (!window.__kurAuthFailShown) { window.__kurAuthFailShown = true; addNote("AUTH_FAIL: провери ключа или сесията за " + roomCtx); } } 
       }else if (data.type === 'cleared') {
         resetStream();
         addNote('CLEARED');
@@ -970,6 +970,30 @@
   document.documentElement.dataset.quality = "MAX_ULTRA";
 })();
 </script>
+
+
+<!-- KUR_CENTER_SPIN_V1 -->
+<style>
+  .kur-center-rotor {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 12;
+    pointer-events: none;
+    opacity: 0.22;
+    font: 900 28px/1 monospace;
+    letter-spacing: 6px;
+    color: #ff1e56;
+    text-shadow: 0 0 18px rgba(255, 30, 86, 0.85);
+    animation: kurSpinOnly 14s linear infinite;
+  }
+  @keyframes kurSpinOnly {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+</style>
+<div class="kur-center-rotor" aria-hidden="true">KUR</div>
 
 </body>
 </html>
