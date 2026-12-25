@@ -1337,27 +1337,46 @@ setInterval(purgeExpiredLeases, 30000).unref?.();
 
 app.get("/api/rooms/catalog", (req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  purgeExpiredLeases();
+  if (typeof purgeExpiredLeases === "function") purgeExpiredLeases();
   const now = Date.now();
   const items = KUR_ROOM_CATALOG.map((entry) => {
     const rental = typeof ROOM_RENTALS !== "undefined" ? ROOM_RENTALS.get(entry.roomId) : null;
     const owner = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.get(entry.roomId) : null;
     const active = Boolean(rental && Number(rental.expiresAt || 0) > now);
+    const isSold = Boolean(owner && owner.status === "OWNER_ROOT_RED" || owner);
+    const spec = KUR_TIER_SPECS[entry.tier] || KUR_TIER_SPECS.T1;
+    const promoBuyEur = entry.tier === "T1" ? 16 : entry.buyEur;
     return {
       roomId: entry.roomId,
       tier: entry.tier,
       label: entry.label,
       buyEur: entry.buyEur,
+      promoBuyEur,
       rentEurPerDay: entry.rentEurPerDay,
       requiresDoc: entry.requiresDoc,
-      occupied: active || Boolean(owner),
+      occupied: active || isSold,
       rentalActive: active,
       rentalExpiresAt: active ? rental.expiresAt : null,
       upgradedTier: active ? (rental.upgradedTier || entry.tier) : null,
+      ownershipStatus: isSold ? "OWNER_ROOT_RED" : "ADMIN_GREEN",
+      ownershipColor: isSold ? "red" : "green",
+      ownerTokenMasked: isSold && owner.ownerToken ? String(owner.ownerToken).slice(0, 8) + "***" : null,
+      subRoomsUsed: isSold && Array.isArray(owner.subRooms) ? owner.subRooms.length : 0,
+      maxUsers: spec.maxUsers,
+      maxSubRooms: spec.maxSubRooms,
+      features: spec.features,
+      arniaGuard: true,
       maskedCode: entry.code.slice(0, 2) + "***"
     };
   });
-  res.json({ ok: true, count: items.length, items });
+  const redCount = items.filter((x) => x.ownershipStatus === "OWNER_ROOT_RED").length;
+  res.json({
+    ok: true,
+    count: items.length,
+    greenCount: items.length - redCount,
+    redCount,
+    items
+  });
 });
 
 app.post("/api/rooms/autobuild-claim", (req, res) => {
@@ -1619,7 +1638,7 @@ app.post("/api/rooms/invite-unlock", (req, res) => {
     return res.status(400).json({ ok: false, error: "ROOM_MISMATCH" });
   }
   if (accessKey !== inv.accessKey || verifyCode !== inv.verifyCode || hashSecret(password) !== inv.passHash) {
-    return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+    const arniaHit = typeof arniaRecordStrike === "function" ? arniaRecordStrike(inv.roomId, "BAD_INVITE_CREDS") : null; return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS", arnia: arniaHit });
   }
 
   // FREE: 1 claim na 24h, sled 72h reset na free cikala
@@ -1659,4 +1678,304 @@ app.post("/api/rooms/invite-unlock", (req, res) => {
     online: true,
     free: freeInfo
   });
+});
+
+
+// KUR_PROMO_OWNERSHIP_ARNIA_V1
+const KUR_TIER_SPECS = {
+  FREE: {
+    label: "FREE",
+    maxUsers: 2,
+    maxSubRooms: 0,
+    features: ["ram-chat", "1-invite-limit"]
+  },
+  T1: {
+    label: "ROOM_PROMO",
+    promoBuyEur: 16,
+    regularBuyEur: 70,
+    maxUsers: 25,
+    maxSubRooms: 5,
+    features: ["reprogram", "hide-members", "multi-user", "subchats", "limited-subrent-5", "arnia-guard"]
+  },
+  T2: {
+    label: "VAULT",
+    buyEur: 185,
+    rentEurPerDay: 2.5,
+    maxUsers: 1000,
+    maxSubRooms: 500,
+    features: ["live-voice", "video", "images", "files", "crypto-tokens", "scripts", "reprogram", "hide-members", "subchats", "subrent-500-pairs", "arnia-guard"]
+  },
+  T3: {
+    label: "TOPSEC",
+    buyEur: null,
+    rentEurPerDay: 3.5,
+    maxUsers: 1000,
+    maxSubRooms: 500,
+    features: ["live-voice", "video", "images", "files", "crypto-tokens", "scripts", "reprogram", "hide-members", "subchats", "subrent-500-pairs", "arnia-guard-strict"]
+  }
+};
+
+// Arnia Guard state (RAM only)
+const KUR_ARNIA_STATE = {
+  botName: "ARNIA-GUARD",
+  engineHook: "OLLAMA_QWEN25_READY",
+  threshold: 5,
+  strikesByRoom: new Map(),
+  lastWipeAt: null,
+  lastWipeReason: null,
+  totalWipes: 0
+};
+
+function arniaExecutePanicWipe(reason, roomScope) {
+  const cleared = [];
+  if (typeof RAM_CHAT_ROOMS !== "undefined" && RAM_CHAT_ROOMS && typeof RAM_CHAT_ROOMS.clear === "function") {
+    RAM_CHAT_ROOMS.clear();
+    cleared.push("RAM_CHAT_ROOMS");
+  }
+  if (typeof RAM_XFER_ROOMS !== "undefined" && RAM_XFER_ROOMS && typeof RAM_XFER_ROOMS.clear === "function") {
+    RAM_XFER_ROOMS.clear();
+    cleared.push("RAM_XFER_ROOMS");
+  }
+  if (typeof KUR_ROOM_PRESENCE !== "undefined" && KUR_ROOM_PRESENCE && typeof KUR_ROOM_PRESENCE.clear === "function") {
+    KUR_ROOM_PRESENCE.clear();
+    cleared.push("KUR_ROOM_PRESENCE");
+  }
+  if (typeof KUR_INVITE_TOKENS !== "undefined" && KUR_INVITE_TOKENS && typeof KUR_INVITE_TOKENS.clear === "function") {
+    KUR_INVITE_TOKENS.clear();
+    cleared.push("KUR_INVITE_TOKENS");
+  }
+  KUR_ARNIA_STATE.strikesByRoom.clear();
+  KUR_ARNIA_STATE.lastWipeAt = Date.now();
+  KUR_ARNIA_STATE.lastWipeReason = String(reason || "MANUAL_OR_INTRUSION") + (roomScope ? " [" + roomScope + "]" : "");
+  KUR_ARNIA_STATE.totalWipes += 1;
+  return { wipedAt: KUR_ARNIA_STATE.lastWipeAt, reason: KUR_ARNIA_STATE.lastWipeReason, cleared };
+}
+
+function arniaRecordStrike(roomId, reason) {
+  const rid = String(roomId || "GLOBAL").trim().toUpperCase();
+  const next = (KUR_ARNIA_STATE.strikesByRoom.get(rid) || 0) + 1;
+  KUR_ARNIA_STATE.strikesByRoom.set(rid, next);
+  if (next >= KUR_ARNIA_STATE.threshold) {
+    return { triggeredWipe: true, strikes: next, wipe: arniaExecutePanicWipe("INTRUSION_THRESHOLD:" + reason, rid) };
+  }
+  return { triggeredWipe: false, strikes: next, remaining: KUR_ARNIA_STATE.threshold - next };
+}
+
+app.get("/api/rooms/tiers", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, tiers: KUR_TIER_SPECS, arniaBot: KUR_ARNIA_STATE.botName });
+});
+
+app.get("/api/admin/rooms/ownership", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const owned = [];
+  if (typeof ROOM_OWNERSHIP !== "undefined") {
+    for (const [roomId, rec] of ROOM_OWNERSHIP.entries()) {
+      if (!rec) continue;
+      owned.push({
+        roomId,
+        status: rec.status || "OWNER_ROOT_RED",
+        tier: rec.tier || "T1",
+        ownerTag: rec.ownerTag || "CLIENT",
+        ownerToken: rec.ownerToken || null,
+        priceEur: rec.priceEur || null,
+        soldAt: rec.soldAt || null,
+        maxUsers: rec.maxUsers || 25,
+        maxSubRooms: rec.maxSubRooms || 5,
+        subRoomsCount: Array.isArray(rec.subRooms) ? rec.subRooms.length : 0,
+        arniaGuard: rec.arniaGuard || { enabled: true, mode: "RAM_KILLSWITCH" },
+        config: rec.config || {}
+      });
+    }
+  }
+  const totalCatalog = typeof KUR_ROOM_CATALOG !== "undefined" ? KUR_ROOM_CATALOG.length : 49;
+  res.json({
+    ok: true,
+    greenCount: Math.max(0, totalCatalog - owned.length),
+    redCount: owned.length,
+    owned
+  });
+});
+
+app.post("/api/admin/rooms/sell-promo", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const cryptoMod = require("crypto");
+  const b = req.body || {};
+  const roomId = String(b.roomId || "").trim().toUpperCase();
+  const ownerTag = String(b.ownerTag || "BUYER").trim().slice(0, 48);
+  const catalogEntry = typeof KUR_ROOM_CATALOG !== "undefined" ? KUR_ROOM_CATALOG.find((x) => x.roomId === roomId) : null;
+  if (!catalogEntry) {
+    return res.status(404).json({ ok: false, error: "ROOM_NOT_IN_CATALOG", roomId });
+  }
+  if (catalogEntry.tier === "T3") {
+    return res.status(400).json({ ok: false, error: "TOPSEC_IS_RENT_ONLY" });
+  }
+  if (typeof ROOM_OWNERSHIP !== "undefined" && ROOM_OWNERSHIP.has(roomId)) {
+    return res.status(409).json({ ok: false, error: "ROOM_ALREADY_ROOT_RED", roomId });
+  }
+
+  const spec = KUR_TIER_SPECS[catalogEntry.tier] || KUR_TIER_SPECS.T1;
+  const priceEur = b.priceEur !== undefined && b.priceEur !== ""
+    ? Number(b.priceEur)
+    : (catalogEntry.tier === "T1" ? 16 : 185);
+  const ownerToken = "OWN-" + cryptoMod.randomBytes(8).toString("hex").toUpperCase();
+
+  const record = {
+    roomId,
+    tier: catalogEntry.tier,
+    status: "OWNER_ROOT_RED",
+    ownerTag,
+    ownerToken,
+    priceEur,
+    promo: catalogEntry.tier === "T1" && priceEur === 16,
+    soldAt: Date.now(),
+    maxUsers: spec.maxUsers,
+    maxSubRooms: spec.maxSubRooms,
+    features: spec.features,
+    subRooms: [],
+    config: {
+      customTitle: roomId + " (ROOT)",
+      hideMembers: true,
+      allowOwnerMultiAdd: true,
+      voiceEnabled: catalogEntry.tier !== "T1",
+      mediaScriptsCrypto: catalogEntry.tier !== "T1"
+    },
+    arniaGuard: {
+      enabled: true,
+      botName: "ARNIA-GUARD",
+      mode: "RAM_KILLSWITCH",
+      qwen25Hook: "PENDING_LOCAL_OLLAMA"
+    }
+  };
+
+  if (typeof ROOM_OWNERSHIP !== "undefined") ROOM_OWNERSHIP.set(roomId, record);
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+
+  return res.json({
+    ok: true,
+    record,
+    ownerUrl: "/chat.html?room=" + encodeURIComponent(roomId) + "&ownerToken=" + encodeURIComponent(ownerToken)
+  });
+});
+
+app.post("/api/admin/rooms/reclaim", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const roomId = String((req.body && req.body.roomId) || "").trim().toUpperCase();
+  if (!roomId) return res.status(400).json({ ok: false, error: "ROOM_ID_REQUIRED" });
+  const existed = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.delete(roomId) : false;
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  return res.json({ ok: true, roomId, returnedToGreen: existed });
+});
+
+app.post("/api/rooms/owner/config", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const b = req.body || {};
+  const roomId = String(b.roomId || "").trim().toUpperCase();
+  const ownerToken = String(b.ownerToken || "").trim();
+  const rec = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.get(roomId) : null;
+  if (!rec || !rec.ownerToken || rec.ownerToken !== ownerToken) {
+    const strike = arniaRecordStrike(roomId, "BAD_OWNER_TOKEN_CONFIG");
+    return res.status(403).json({ ok: false, error: "INVALID_OWNER_TOKEN", arnia: strike });
+  }
+  rec.config = {
+    ...(rec.config || {}),
+    customTitle: b.customTitle ? String(b.customTitle).slice(0, 64) : (rec.config && rec.config.customTitle) || roomId,
+    hideMembers: b.hideMembers !== undefined ? Boolean(b.hideMembers) : Boolean(rec.config && rec.config.hideMembers),
+    allowOwnerMultiAdd: b.allowOwnerMultiAdd !== undefined ? Boolean(b.allowOwnerMultiAdd) : true,
+    voiceEnabled: rec.tier === "T1" ? false : (b.voiceEnabled !== undefined ? Boolean(b.voiceEnabled) : true)
+  };
+  ROOM_OWNERSHIP.set(roomId, rec);
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  return res.json({ ok: true, roomId, config: rec.config, maxUsers: rec.maxUsers, maxSubRooms: rec.maxSubRooms });
+});
+
+app.post("/api/rooms/subrooms/list", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const b = req.body || {};
+  const roomId = String(b.roomId || "").trim().toUpperCase();
+  const ownerToken = String(b.ownerToken || "").trim();
+  const rec = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.get(roomId) : null;
+  if (!rec || !rec.ownerToken || rec.ownerToken !== ownerToken) {
+    return res.status(403).json({ ok: false, error: "INVALID_OWNER_TOKEN" });
+  }
+  const subs = Array.isArray(rec.subRooms) ? rec.subRooms : [];
+  return res.json({
+    ok: true,
+    roomId,
+    tier: rec.tier,
+    maxUsers: rec.maxUsers,
+    maxSubRooms: rec.maxSubRooms,
+    used: subs.length,
+    remaining: Math.max(0, (rec.maxSubRooms || 0) - subs.length),
+    config: rec.config || {},
+    subRooms: subs
+  });
+});
+
+app.post("/api/rooms/subrooms/create", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const cryptoMod = require("crypto");
+  const b = req.body || {};
+  const roomId = String(b.roomId || "").trim().toUpperCase();
+  const ownerToken = String(b.ownerToken || "").trim();
+  const subName = String(b.subName || "SUB").trim().slice(0, 32);
+  const rentEur = Math.max(0, Number(b.rentEur || 0));
+  const hideMembers = b.hideMembers !== undefined ? Boolean(b.hideMembers) : true;
+  const maxPeople = Math.max(2, Number(b.maxPeople || 2));
+
+  const rec = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.get(roomId) : null;
+  if (!rec || !rec.ownerToken || rec.ownerToken !== ownerToken) {
+    const strike = arniaRecordStrike(roomId, "BAD_OWNER_TOKEN_SUBROOM");
+    return res.status(403).json({ ok: false, error: "INVALID_OWNER_TOKEN", arnia: strike });
+  }
+  if (!Array.isArray(rec.subRooms)) rec.subRooms = [];
+  const cap = Number(rec.maxSubRooms || 5);
+  if (rec.subRooms.length >= cap) {
+    return res.status(409).json({ ok: false, error: "SUBROOM_LIMIT_REACHED", maxSubRooms: cap });
+  }
+  const clampedPeople = Math.min(maxPeople, Number(rec.maxUsers || 25));
+  const subId = roomId + "-S" + String(rec.subRooms.length + 1).padStart(3, "0");
+  const subKey = cryptoMod.randomBytes(6).toString("hex").toUpperCase();
+  const sub = {
+    subId,
+    subName,
+    subKey,
+    maxPeople: clampedPeople,
+    hideMembers,
+    rentEur,
+    createdAt: Date.now(),
+    inviteUrl: "/chat.html?room=" + encodeURIComponent(subId) + "&key=" + encodeURIComponent(subKey)
+  };
+  rec.subRooms.push(sub);
+  ROOM_OWNERSHIP.set(roomId, rec);
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  return res.json({ ok: true, roomId, sub, remaining: cap - rec.subRooms.length });
+});
+
+app.get("/api/admin/arnia/status", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    ok: true,
+    botName: KUR_ARNIA_STATE.botName,
+    engineHook: KUR_ARNIA_STATE.engineHook,
+    threshold: KUR_ARNIA_STATE.threshold,
+    totalWipes: KUR_ARNIA_STATE.totalWipes,
+    lastWipeAt: KUR_ARNIA_STATE.lastWipeAt,
+    lastWipeReason: KUR_ARNIA_STATE.lastWipeReason,
+    activeStrikes: Object.fromEntries(KUR_ARNIA_STATE.strikesByRoom.entries())
+  });
+});
+
+app.post("/api/admin/arnia/panic-wipe", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const reason = String((req.body && req.body.reason) || "ADMIN_PANIC_BUTTON");
+  const result = arniaExecutePanicWipe(reason, "ALL_ROOMS");
+  return res.json({ ok: true, bot: KUR_ARNIA_STATE.botName, ...result });
+});
+
+app.post("/api/rooms/arnia/report-attempt", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const b = req.body || {};
+  const result = arniaRecordStrike(b.roomId || "GLOBAL", String(b.reason || "SUSPICIOUS_ACCESS").slice(0, 64));
+  return res.json({ ok: true, bot: KUR_ARNIA_STATE.botName, ...result });
 });

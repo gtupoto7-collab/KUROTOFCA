@@ -394,4 +394,138 @@
   setTimeout(mountInviteBox, 700);
 })();
 
+
+// KUR_ADMIN_GREEN_RED_OWNERSHIP_UI_V1
+(() => {
+  async function copyTxt(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function refreshOwnershipAndArnia() {
+    let wrap = document.getElementById("kurOwnershipTopBar");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "kurOwnershipTopBar";
+      wrap.className = "room";
+      wrap.style.cssText = "display:grid;gap:10px;margin:10px 0 14px;border:1px solid #2e415e;padding:12px;border-radius:12px;";
+      const host = document.getElementById("paymentsData") || document.body;
+      host.prepend(wrap);
+    }
+
+    try {
+      const [ownRes, arniaRes] = await Promise.all([
+        fetch("/api/admin/rooms/ownership", { credentials: "same-origin", cache: "no-store" }),
+        fetch("/api/admin/arnia/status", { credentials: "same-origin", cache: "no-store" })
+      ]);
+      if (!ownRes.ok) return;
+      const ownData = await ownRes.json();
+      const arniaData = arniaRes.ok ? await arniaRes.json() : {};
+
+      const soldRows = (ownData.owned || []).map((rec) => {
+        const dt = rec.soldAt ? new Date(rec.soldAt).toLocaleString("bg-BG") : "-";
+        return (
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-radius:8px;border:1px solid #dc2626;background:rgba(220,38,38,0.14);">' +
+            '<div>' +
+              '<strong style="color:#fca5a5;">[ROOT/ЧЕРВЕНА] ' + rec.roomId + ' (' + rec.tier + ')</strong> · ' +
+              '<span>' + rec.ownerTag + '</span> · ' +
+              '<span>' + (rec.priceEur || 0) + '€</span> · ' +
+              '<code style="color:#fde68a;">' + (rec.ownerToken || "-") + '</code>' +
+              '<div style="font-size:11px;opacity:.85;">Подстаички: ' + rec.subRoomsCount + '/' + rec.maxSubRooms + ' · Макс хора: ' + rec.maxUsers + ' · ' + dt + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="action-btn" data-copy-own="' + (rec.ownerToken || "") + '">КОПИРАЙ ТОКЕН</button>' +
+              '<button type="button" class="action-btn" data-reclaim-room="' + rec.roomId + '">ВЪРНИ ЗЕЛЕНА</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      const strikeCount = Object.values(arniaData.activeStrikes || {}).reduce((a, b) => a + Number(b || 0), 0);
+
+      wrap.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<strong>СОБСТВЕНОСТ &amp; ROOT ТОКЕНИ · ' +
+            '<span style="color:#4ade80;">ЗЕЛЕНИ (МОИ): ' + (ownData.greenCount ?? 49) + '</span> | ' +
+            '<span style="color:#f87171;">ЧЕРВЕНИ (ROOT): ' + (ownData.redCount ?? 0) + '</span>' +
+          '</strong>' +
+          '<button type="button" class="action-btn" id="kurArniaPanicBtn" style="background:#991b1b;color:#fff;border:1px solid #f87171;">' +
+            'ARNIA PANIC WIPE (удари: ' + strikeCount + ' / wipe-ове: ' + (arniaData.totalWipes || 0) + ')' +
+          '</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;">' +
+          '<input id="kurSellRoomId" value="ROOM-01" placeholder="ROOM-01..20 или VAULT-01..14" />' +
+          '<input id="kurSellBuyer" placeholder="Име / таг на купувача" />' +
+          '<input id="kurSellPrice" type="number" step="0.5" value="16" placeholder="Цена € (16 промо / 185 T2)" />' +
+          '<button type="button" class="action-btn" id="kurSellPromoBtn" style="background:#15803d;color:#fff;">ПРОДАЙ &amp; ГЕНЕРИРАЙ ROOT ТОКЕН</button>' +
+        '</div>' +
+        '<div style="display:grid;gap:6px;">' +
+          (soldRows || '<div style="font-size:12px;color:#86efac;">Всички стаи в момента са ЗЕЛЕНИ (твоя собственост).</div>') +
+        '</div>';
+
+      wrap.querySelector("#kurSellPromoBtn")?.addEventListener("click", async () => {
+        const roomId = wrap.querySelector("#kurSellRoomId")?.value?.trim() || "ROOM-01";
+        const ownerTag = wrap.querySelector("#kurSellBuyer")?.value?.trim() || "BUYER";
+        const priceEur = wrap.querySelector("#kurSellPrice")?.value;
+        const r = await fetch("/api/admin/rooms/sell-promo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ roomId, ownerTag, priceEur })
+        });
+        const out = await r.json();
+        const outBox = document.getElementById("ecoOut");
+        if (outBox) outBox.textContent = JSON.stringify(out, null, 2);
+        if (out.ok && out.record && out.record.ownerToken) await copyTxt(out.record.ownerToken);
+        refreshOwnershipAndArnia();
+      });
+
+      wrap.querySelector("#kurArniaPanicBtn")?.addEventListener("click", async () => {
+        const r = await fetch("/api/admin/arnia/panic-wipe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ reason: "ADMIN_MANUAL_PANIC" })
+        });
+        const out = await r.json();
+        const outBox = document.getElementById("ecoOut");
+        if (outBox) outBox.textContent = JSON.stringify(out, null, 2);
+        refreshOwnershipAndArnia();
+      });
+
+      wrap.querySelectorAll("[data-copy-own]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const tok = btn.getAttribute("data-copy-own") || "";
+          const ok = await copyTxt(tok);
+          btn.textContent = ok ? "КОПИРАН!" : "ГРЕШКА";
+          setTimeout(() => { btn.textContent = "КОПИРАЙ ТОКЕН"; }, 1400);
+        });
+      });
+
+      wrap.querySelectorAll("[data-reclaim-room]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const roomId = btn.getAttribute("data-reclaim-room") || "";
+          const r = await fetch("/api/admin/rooms/reclaim", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ roomId })
+          });
+          const out = await r.json();
+          const outBox = document.getElementById("ecoOut");
+          if (outBox) outBox.textContent = JSON.stringify(out, null, 2);
+          refreshOwnershipAndArnia();
+        });
+      });
+    } catch {}
+  }
+
+  document.addEventListener("DOMContentLoaded", () => setTimeout(refreshOwnershipAndArnia, 250));
+  setTimeout(refreshOwnershipAndArnia, 650);
+})();
+
 })();
