@@ -935,6 +935,7 @@ app.post("/api/rooms/buy", (req, res) => {
     docRef: String(ownershipDocRef || "").slice(0, 80)
   };
   ROOM_OWNERSHIP.set(id, record);
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
   res.json({ ok: true, roomId: id, tier, action: existing ? "RESALE" : "BUY", split, owner: record });
 });
 
@@ -1099,3 +1100,141 @@ app.post("/api/ram/xfer/ack", (req, res) => {
   const existed = b.items.delete(id);
   res.json({ ok: true, wiped: existed, id });
 });
+
+// KUR_PAYMENT_QUEUE_V1 — in-memory payment verification & room key approval
+const ADMIN_PAYMENT_QUEUE = new Map([
+  ["PAY-VAULT-01", {
+    id: "PAY-VAULT-01",
+    roomId: "VAULT-01",
+    tier: "T2",
+    kind: "RENT_DAY",
+    amountEur: 2.50,
+    clientTag: "CLIENT-BG-01",
+    docRef: "NONE",
+    verified: false,
+    approved: false,
+    issuedKey: null,
+    createdAt: Date.now()
+  }],
+  ["PAY-TOPSEC-01", {
+    id: "PAY-TOPSEC-01",
+    roomId: "TOPSEC-01",
+    tier: "T3",
+    kind: "RENT_DAY",
+    amountEur: 3.50,
+    clientTag: "CLIENT-VIP-09",
+    docRef: "DOC-VERIF-PENDING",
+    verified: false,
+    approved: false,
+    issuedKey: null,
+    createdAt: Date.now()
+  }]
+]);
+
+function makeRoomAccessKey(roomId) {
+  const clean = String(roomId || "ROOM-01").replace(/[^A-Z0-9-]/gi, "").toUpperCase();
+  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + Math.floor(1000 + Math.random() * 9000);
+  return "KUR-" + clean + "-" + rnd;
+}
+
+app.get("/api/admin/payments/queue", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const items = Array.from(ADMIN_PAYMENT_QUEUE.values()).map((item) => {
+    const owner = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.get(item.roomId) : null;
+    const split = typeof splitEconomy === "function"
+      ? splitEconomy(item.amountEur)
+      : { grossEur: item.amountEur, ownerEur: 0, platformEur: item.amountEur, split: "PLATFORM_DIRECT" };
+    return {
+      ...item,
+      ownerTag: owner ? owner.ownerTag : null,
+      split: owner ? split : { grossEur: item.amountEur, ownerEur: 0, platformEur: item.amountEur, split: "PLATFORM_DIRECT" },
+      roomUrl: "/chat.html?room=" + encodeURIComponent(item.roomId)
+    };
+  });
+  res.json({ ok: true, items });
+});
+
+app.post("/api/admin/payments/verify", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const id = String((req.body && req.body.id) || "").trim().toUpperCase();
+  const item = ADMIN_PAYMENT_QUEUE.get(id);
+  if (!item) return res.status(404).json({ ok: false, error: "PAYMENT_NOT_FOUND" });
+  item.verified = true;
+  item.verifiedAt = Date.now();
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  res.json({ ok: true, item });
+});
+
+app.post("/api/admin/payments/approve-key", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const id = String((req.body && req.body.id) || "").trim().toUpperCase();
+  const item = ADMIN_PAYMENT_QUEUE.get(id);
+  if (!item) return res.status(404).json({ ok: false, error: "PAYMENT_NOT_FOUND" });
+  if (item.tier === "T3" && !item.verified) {
+    return res.status(400).json({ ok: false, error: "VERIFY_DOC_FIRST_FOR_TOPSEC" });
+  }
+  if (!item.verified) {
+    item.verified = true;
+    item.verifiedAt = Date.now();
+  }
+  item.approved = true;
+  item.approvedAt = Date.now();
+  if (!item.issuedKey) {
+    item.issuedKey = makeRoomAccessKey(item.roomId);
+  }
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  const roomUrl = "/chat.html?room=" + encodeURIComponent(item.roomId) + "&key=" + encodeURIComponent(item.issuedKey);
+  res.json({ ok: true, item, roomUrl });
+});
+
+
+// KUR_ECONOMY_JSON_REGISTRY_V1 — persist ONLY ownership & payment queue metadata (never RAM chat/xfer)
+const fsNode = require("fs");
+const pathNode = require("path");
+const ECONOMY_REG_DIR = pathNode.join(__dirname, "data");
+const ECONOMY_REG_FILE = pathNode.join(ECONOMY_REG_DIR, "economy-registry.json");
+
+function loadEconomyRegistry() {
+  try {
+    if (!fsNode.existsSync(ECONOMY_REG_FILE)) return;
+    const raw = JSON.parse(fsNode.readFileSync(ECONOMY_REG_FILE, "utf8"));
+    if (raw && typeof raw.ownership === "object" && raw.ownership !== null && typeof ROOM_OWNERSHIP !== "undefined") {
+      ROOM_OWNERSHIP.clear();
+      for (const [k, v] of Object.entries(raw.ownership)) {
+        ROOM_OWNERSHIP.set(String(k).toUpperCase(), v);
+      }
+    }
+    if (raw && typeof raw.paymentQueue === "object" && raw.paymentQueue !== null && typeof ADMIN_PAYMENT_QUEUE !== "undefined") {
+      ADMIN_PAYMENT_QUEUE.clear();
+      for (const [k, v] of Object.entries(raw.paymentQueue)) {
+        ADMIN_PAYMENT_QUEUE.set(String(k).toUpperCase(), v);
+      }
+    }
+  } catch (err) {
+    console.error("[economy-registry] load error:", err.message);
+  }
+}
+
+function saveEconomyRegistry() {
+  try {
+    fsNode.mkdirSync(ECONOMY_REG_DIR, { recursive: true });
+    const payload = {
+      version: 1,
+      updatedAt: Date.now(),
+      ownership: typeof ROOM_OWNERSHIP !== "undefined" ? Object.fromEntries(ROOM_OWNERSHIP.entries()) : {},
+      paymentQueue: typeof ADMIN_PAYMENT_QUEUE !== "undefined" ? Object.fromEntries(ADMIN_PAYMENT_QUEUE.entries()) : {}
+    };
+    const tmpFile = ECONOMY_REG_FILE + ".tmp." + process.pid;
+    fsNode.writeFileSync(tmpFile, JSON.stringify(payload, null, 2), "utf8");
+    fsNode.renameSync(tmpFile, ECONOMY_REG_FILE);
+  } catch (err) {
+    console.error("[economy-registry] save error:", err.message);
+  }
+}
+
+loadEconomyRegistry();
+if (fsNode.existsSync(ECONOMY_REG_DIR) && !fsNode.existsSync(ECONOMY_REG_FILE)) {
+  saveEconomyRegistry();
+} else if (!fsNode.existsSync(ECONOMY_REG_FILE)) {
+  saveEconomyRegistry();
+}
