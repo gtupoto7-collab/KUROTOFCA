@@ -2074,3 +2074,77 @@ app.post("/api/rooms/arnia/report-attempt", async (req, res) => {
   });
   return res.json({ ok: true, bot: "ARNIA-GUARD", ...result });
 });
+
+
+// KUR_TG_WEBHOOK_STARS_V1
+const KUR_TG_WEBHOOK_SECRET = String(process.env.KOF_WEBHOOK_SECRET || "").trim();
+
+app.get("/api/admin/stars/summary", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const fsMod = require("fs");
+  const pathMod = require("path");
+  const regPath = pathMod.join(process.cwd(), "data", "economy-registry.json");
+  let reg = { starsLedger: [], rentals: {}, ownership: {} };
+  try {
+    if (fsMod.existsSync(regPath)) reg = JSON.parse(fsMod.readFileSync(regPath, "utf8"));
+  } catch {}
+  const ledger = Array.isArray(reg.starsLedger) ? reg.starsLedger : [];
+  const totalStars = ledger.reduce((acc, x) => acc + Number(x.stars || 0), 0);
+  const totalEur = ledger.reduce((acc, x) => acc + Number(x.eur || 0), 0);
+  return res.json({
+    ok: true,
+    count: ledger.length,
+    totalStars,
+    totalEur: Number(totalEur.toFixed(2)),
+    recent: ledger.slice(-15).reverse()
+  });
+});
+
+app.post("/api/telegram/webhook", async (req, res) => {
+  if (KUR_TG_WEBHOOK_SECRET) {
+    const hdr = String(req.headers["x-telegram-bot-api-secret-token"] || "");
+    if (hdr !== KUR_TG_WEBHOOK_SECRET) {
+      return res.status(401).json({ ok: false, error: "BAD_WEBHOOK_SECRET" });
+    }
+  }
+  const update = req.body || {};
+  try {
+    const botToken = String(process.env.KOF_BOT_TOKEN || "").trim();
+    if (botToken && update.pre_checkout_query) {
+      await fetch("https://api.telegram.org/bot" + botToken + "/answerPreCheckoutQuery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pre_checkout_query_id: update.pre_checkout_query.id, ok: true })
+      });
+    }
+    if (update.message && update.message.successful_payment) {
+      const sp = update.message.successful_payment;
+      const fsMod = require("fs");
+      const pathMod = require("path");
+      const regPath = pathMod.join(process.cwd(), "data", "economy-registry.json");
+      let reg = { rentals: {}, ownership: {}, paymentQueue: {}, starsLedger: [] };
+      try {
+        if (fsMod.existsSync(regPath)) reg = JSON.parse(fsMod.readFileSync(regPath, "utf8"));
+      } catch {}
+      reg.starsLedger = Array.isArray(reg.starsLedger) ? reg.starsLedger : [];
+      const chargeId = sp.telegram_payment_charge_id || ("WH-" + Date.now());
+      if (!reg.starsLedger.some((x) => x && x.id === chargeId)) {
+        reg.starsLedger.push({
+          id: chargeId,
+          tgUserId: update.message.from && update.message.from.id,
+          stars: Number(sp.total_amount || 0),
+          currency: sp.currency || "XTR",
+          payload: sp.invoice_payload || "",
+          source: "WEBHOOK",
+          createdAt: Date.now()
+        });
+        if (typeof writeEconomyRegistryAtomic === "function") {
+          writeEconomyRegistryAtomic(regPath, reg);
+        } else {
+          fsMod.writeFileSync(regPath, JSON.stringify(reg, null, 2), "utf8");
+        }
+      }
+    }
+  } catch {}
+  return res.json({ ok: true });
+});

@@ -557,4 +557,38 @@
   setInterval(mountQwenScanBtn, 2000);
 })();
 
+
+// KUR_ADMIN_STARS_CARD_V1
+(() => {
+  async function loadStarsCard() {
+    let box = document.getElementById("kurStarsSummaryBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "kurStarsSummaryBox";
+      box.className = "room";
+      box.style.cssText = "display:grid;gap:6px;margin:10px 0 14px;border:1px solid #eab308;padding:12px;border-radius:12px;";
+      const host = document.getElementById("kurOwnershipTopBar") || document.getElementById("paymentsData") || document.body;
+      host.insertAdjacentElement("afterend", box);
+    }
+    try {
+      const r = await fetch("/api/admin/stars/summary", { credentials: "same-origin", cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      const rows = (d.recent || []).slice(0, 5).map((x) =>
+        '<div style="font-size:12px;opacity:.9;">' +
+          '<code>' + (x.id || "-") + '</code> · ' + (x.stars || 0) + ' ⭐ · ' + (x.eur || 0) + '€ · ' + (x.roomId || x.source || "-") +
+        '</div>'
+      ).join("");
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<strong style="color:#fde047;">TELEGRAM STARS (XTR) · ' + (d.totalStars || 0) + ' ⭐ (' + (d.totalEur || 0) + '€)</strong>' +
+          '<span style="font-size:12px;opacity:.8;">Транзакции: ' + (d.count || 0) + '</span>' +
+        '</div>' +
+        (rows || '<div style="font-size:12px;opacity:.7;">Няма записани Stars плащания още.</div>');
+    } catch {}
+  }
+  document.addEventListener("DOMContentLoaded", () => setTimeout(loadStarsCard, 400));
+  setInterval(loadStarsCard, 15000);
+})();
+
 })();
