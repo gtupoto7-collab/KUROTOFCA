@@ -843,3 +843,5 @@ app.post("/api/zk/relay", (req, res) => {
   const status = out.ok ? 200 : (out.error === "REPLAY_DETECTED" ? 409 : 400);
   return res.status(status).json(out);
 });
+
+app.get("/api/health", (req, res) => res.status(200).json({ ok: true, service: "KUROTOFCA", ts: Date.now() }));
