@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KUROTOFCA — Вход и Регистрация</title>
+  <style>
+    * { box-sizing: border-box; font-family: monospace, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: radial-gradient(circle at top, #10203a, #07090f 70%);
+      color: #e8f6ff; padding: 20px;
+    }
+    .panel {
+      width: 100%; max-width: 460px; padding: 24px; border-radius: 16px;
+      background: rgba(12, 18, 34, 0.92); border: 1px solid rgba(0, 229, 255, 0.45);
+      box-shadow: 0 0 32px rgba(0, 229, 255, 0.16);
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #7ef9ff; letter-spacing: 0.06em; }
+    p.sub { margin: 0 0 18px; font-size: 12px; color: #9ab3c9; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      padding: 10px 8px; border-radius: 10px; border: 1px solid rgba(126, 249, 255, 0.25);
+      background: rgba(255,255,255,0.04); color: #cde7f5; cursor: pointer; font-weight: 700; font-size: 12px;
+    }
+    .tab.active { background: rgba(0, 229, 255, 0.18); border-color: #00e5ff; color: #fff; }
+    .box { display: none; flex-direction: column; gap: 10px; }
+    .box.active { display: flex; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.35); color: #fff;
+    }
+    button.go {
+      padding: 12px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 800;
+      background: linear-gradient(90deg, #00e5ff, #3a86ff); color: #050914;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; }
+    a { color: #7ef9ff; text-decoration: none; }
+    .msg { min-height: 18px; font-size: 12px; color: #9dffb0; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>LINUX-DRAGON // ДОСТЪП</h1>
+    <p class="sub">Страница 2 — избери режим за вход, регистрация или безплатна стая.</p>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Вход</button>
+      <button class="tab" data-tab="register">Регистрация</button>
+      <button class="tab" data-tab="key">Ключ / Стая</button>
+    </div>
+
+    <form id="loginBox" class="box active">
+      <input id="loginUser" type="text" placeholder="Потребител или псевдоним" required />
+      <input id="loginPass" type="password" placeholder="Парола" required />
+      <button class="go" type="submit">Влез към менюто (Стр. 3)</button>
+    </form>
+
+    <form id="regBox" class="box">
+      <input id="regUser" type="text" placeholder="Нов псевдоним" required />
+      <input id="regPass" type="password" placeholder="Парола (мин. 6 символа)" minlength="6" required />
+      <button class="go" type="submit">Регистрирай и продължи</button>
+    </form>
+
+    <form id="keyBox" class="box">
+      <input id="keyInput" type="text" placeholder="ROOM-01..20 / VAULT-01..14 / TOPSEC-01..15" />
+      <button class="go" type="submit">Активирай ключ / Влез</button>
+    </form>
+
+    <div id="msg" class="msg"></div>
+    <div class="row">
+      <a href="/">← Назад към емблемата</a>
+      <a href="/chat.html?mode=free">Безплатна стая →</a>
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const boxes = {
+      login: document.getElementById("loginBox"),
+      register: document.getElementById("regBox"),
+      key: document.getElementById("keyBox")
+    };
+    const msg = document.getElementById("msg");
+
+    tabs.forEach((t) => t.addEventListener("click", () => {
+      tabs.forEach((x) => x.classList.remove("active"));
+      t.classList.add("active");
+      Object.values(boxes).forEach((b) => b.classList.remove("active"));
+      boxes[t.dataset.tab].classList.add("active");
+      msg.textContent = "";
+    }));
+
+    function enterChat(payload) {
+      sessionStorage.setItem("kuro_auth", JSON.stringify({ ...payload, ts: Date.now() }));
+      msg.textContent = "Успешно. Прехвърлям към страница 3...";
+      setTimeout(() => { location.href = "/chat.html"; }, 250);
+    }
+
+    boxes.login.addEventListener("submit", (e) => {
+      e.preventDefault();
+      enterChat({ mode: "login", user: document.getElementById("loginUser").value.trim() });
+    });
+
+    boxes.register.addEventListener("submit", (e) => {
+      e.preventDefault();
+      enterChat({ mode: "register", user: document.getElementById("regUser").value.trim() });
+    });
+
+    boxes.key.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const key = document.getElementById("keyInput").value.trim().toUpperCase();
+      enterChat({ mode: key ? "key" : "free", key });
+    });
+  </script>
+</body>
+</html>
