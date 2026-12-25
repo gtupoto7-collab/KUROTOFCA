@@ -208,6 +208,28 @@
   }
 </style>
 
+
+<!-- KUR_CHAT_MOBILE_POLISH_V2 -->
+<style>
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 12px);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .chat-messages, .messages, #messages, [data-chat-messages] {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .chat-input-row, .composer, #composer, form[data-chat-form] {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    background: rgba(8, 12, 24, 0.94);
+    backdrop-filter: blur(8px);
+  }
+</style>
+
 </head>
 <body>
 
