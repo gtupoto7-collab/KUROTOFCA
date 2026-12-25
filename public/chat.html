@@ -241,46 +241,7 @@
     ОТКЛЮЧИ VIP / RAM СТАЯ
   </a>
 </div>
-<script id="KURO_VIP_BANNER_SCRIPT">
-(function(){
-  const qs = new URLSearchParams(location.search);
-  const room = (qs.get("room") || sessionStorage.getItem("kurotofca_room") || "ROOM-01").toUpperCase();
-  const mode = (qs.get("mode") || "").toLowerCase();
-  const bar = document.getElementById("kuroVipBanner");
-  const txt = document.getElementById("kuroVipText");
-  const btn = document.getElementById("kuroVipUpgradeBtn");
-  const isVip = /^(VAULT-|TOPSEC-|ADMIN-)/.test(room);
 
-  function applyState(ephemeral) {
-    if (!bar || !txt) return;
-    if (ephemeral) {
-      bar.style.borderColor = "rgba(16,185,129,.75)";
-      bar.style.background = "rgba(6,28,22,.92)";
-      bar.style.color = "#d1fae5";
-      txt.textContent = "VIP / LOCKED (RAM-ONLY): изолирана стая с ключ, само в паметта на процеса.";
-      if (btn) btn.style.display = "none";
-    } else {
-      bar.style.borderColor = "rgba(245,158,11,.75)";
-      bar.style.background = "rgba(28,17,8,.92)";
-      bar.style.color = "#fef3c7";
-      txt.textContent = "ДЕМО СТАЯ (" + room + "): безплатна и споделена — не е на 100% анонимна/заключена (минимален буфер).";
-      if (btn) btn.style.display = "inline-block";
-    }
-  }
-
-  applyState(isVip && mode !== "demo");
-  fetch("/api/room/meta?room=" + encodeURIComponent(room) + "&mode=" + encodeURIComponent(mode))
-    .then(r => r.json())
-    .then(j => { if (j && j.ok) applyState(Boolean(j.ephemeral)); })
-    .catch(() => {});
-})();
-</script>
-
-<div id="kuroFriendBar" style="position:fixed;left:10px;right:10px;top:10px;z-index:9998;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(56,189,248,.65);background:rgba(10,14,28,.92);color:#f8fafc;font:12px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.55);box-sizing:border-box;">
-  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-    <span id="kuroRoomBadge" style="font-weight:900;color:#38bdf8;white-space:nowrap;">СТАЯ</span>
-    <span id="kuroFriendLinkText" style="color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;"></span>
-  </div>
   <div style="display:flex;align-items:center;gap:6px;">
     <button id="kuroCopyFriendBtn" type="button" style="padding:6px 11px;border-radius:7px;border:0;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap;">
       КОПИРАЙ ЛИНК ЗА ПРИЯТЕЛ
@@ -542,7 +503,7 @@
         msgInput.focus();
       } else if (data.type === 'auth_fail') {
         console.warn("[CHAT] auth_fail for room", roomCtx);
-        addNote("AUTH_FAIL: провери ключа или сесията за " + roomCtx); 
+        if (!window.__kurAuthFailShown) { window.__kurAuthFailShown = true; addNote("AUTH_FAIL: провери ключа или сесията за " + roomCtx); } 
       }else if (data.type === 'cleared') {
         resetStream();
         addNote('CLEARED');
