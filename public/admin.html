@@ -256,5 +256,60 @@ if (token) refreshRooms().then(() => { if (sessionStorage.getItem("adm_token")) 
 })();
 </script>
 
+
+<!-- KUR_ADMIN_CATALOG_UI -->
+<section id="kurCatalogPanel" style="margin-top:18px;padding:14px;border:1px solid rgba(255,8,74,0.45);border-radius:10px;background:#090611;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <strong>КАТАЛОГ КЛЮЧОВЕ (70€ / 185€ / TOPSEC + ДОКУМЕНТ)</strong>
+    <div style="display:flex;gap:8px;">
+      <button type="button" onclick="kurLoadCatalog(false)">Зареди (скрито)</button>
+      <button type="button" onclick="kurLoadCatalog(true)">Разкрий кодове</button>
+    </div>
+  </div>
+  <div id="kurCatalogStatus" style="margin-top:8px;font-size:12px;color:#cbd5e1;"></div>
+  <div id="kurCatalogList" style="margin-top:10px;display:grid;gap:6px;"></div>
+</section>
+<script>
+async function kurLoadCatalog(reveal) {
+  const token = localStorage.getItem("adminToken") || sessionStorage.getItem("adminToken") || "";
+  const r = await fetch("/api/admin/catalog?reveal=" + (reveal ? "1" : "0"), {
+    headers: token ? { Authorization: "Bearer " + token } : {}
+  });
+  const j = await r.json();
+  const status = document.getElementById("kurCatalogStatus");
+  const list = document.getElementById("kurCatalogList");
+  if (!j.ok) { status.textContent = "Грешка: " + (j.error || r.status); return; }
+  status.textContent = "FREE лимит: 1 поканен (макс 2), 5 msg/ден · T1: 70€ · T2: 185€ · T3: верификация + документ";
+  list.innerHTML = "";
+  ["T1", "T2", "T3"].forEach((tier) => {
+    (j.tiers[tier] || []).forEach((row) => {
+      const div = document.createElement("div");
+      div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1px solid #27272a;border-radius:6px;font:12px monospace;";
+      const priceTxt = row.requiresOwnershipDoc ? "DOC+VERIFY" : (row.priceEur + "€");
+      const codeTxt = row.secret ? (" · " + row.secret) : "";
+      div.innerHTML = "<span>" + tier + " · " + row.id + " (" + priceTxt + ")" + codeTxt + " — " + (row.sold ? "ПРОДАДЕН" : "СВОБОДЕН") + "</span>";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = row.sold ? "Продаден" : "Продай";
+      btn.disabled = row.sold;
+      btn.onclick = async () => {
+        const docRef = row.requiresOwnershipDoc ? prompt("Номер/референция на документ за собственост:") : "";
+        if (row.requiresOwnershipDoc && !docRef) return;
+        const sr = await fetch("/api/admin/catalog/sell", {
+          method: "POST",
+          headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}),
+          body: JSON.stringify({ id: row.id, buyerTag: "ANON", ownershipDocRef: docRef })
+        });
+        const sj = await sr.json();
+        if (sj.ok) kurLoadCatalog(reveal);
+        else alert(sj.error || "Грешка при продажба");
+      };
+      div.appendChild(btn);
+      list.appendChild(div);
+    });
+  });
+}
+</script>
+
 </body>
 </html>

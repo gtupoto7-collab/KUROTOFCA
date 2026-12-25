@@ -591,6 +591,121 @@ app.post("/api/admin/revoke", requireAdminExpress, (req, res) => {
   return res.json({ ok: true, roomId, rooms: admSnapshot() });
 });
 
+
+// KURO_KEY_CATALOG_V1
+const KURO_KEY_CATALOG = {
+  ADMIN: {
+    "ADMIN-DASHBOARD": {
+      tier: "ADMIN",
+      priceEur: 0,
+      secret: "ADMIRALERROR!^%@#$*&:>:ppp:{{%&^$%+=-0)",
+      sold: true,
+      active: true,
+      requiresOwnershipDoc: false
+    }
+  },
+  T1: {
+    "ROOM-01": { secret: "ADMIRALERROR", priceEur: 70, sold: false, active: true },
+    "ROOM-02": { secret: "LINUXKILLER", priceEur: 70, sold: false, active: true },
+    "ROOM-03": { secret: "MEGATRON", priceEur: 70, sold: false, active: true },
+    "ROOM-04": { secret: "KRAKEN", priceEur: 70, sold: false, active: true },
+    "ROOM-05": { secret: "WAFFENSS", priceEur: 70, sold: false, active: true },
+    "ROOM-06": { secret: "GESTAPO", priceEur: 70, sold: false, active: true },
+    "ROOM-07": { secret: "SECRET", priceEur: 70, sold: false, active: true },
+    "ROOM-08": { secret: "KUROTOFCA", priceEur: 70, sold: false, active: true },
+    "ROOM-09": { secret: "KUROTOVCA", priceEur: 70, sold: false, active: true },
+    "ROOM-10": { secret: "MARAUDER", priceEur: 70, sold: false, active: true },
+    "ROOM-11": { secret: "AKUSAMORAIDJAK", priceEur: 70, sold: false, active: true },
+    "ROOM-12": { secret: "QUANTIUM", priceEur: 70, sold: false, active: true },
+    "ROOM-13": { secret: "MALIHERA", priceEur: 70, sold: false, active: true },
+    "ROOM-14": { secret: "MAJINO", priceEur: 70, sold: false, active: true },
+    "ROOM-15": { secret: "ZIGFRIT", priceEur: 70, sold: false, active: true },
+    "ROOM-16": { secret: "MUSOLINI", priceEur: 70, sold: false, active: true },
+    "ROOM-17": { secret: "GRENADIRSKI", priceEur: 70, sold: false, active: true },
+    "ROOM-18": { secret: "PANZER1", priceEur: 70, sold: false, active: true },
+    "ROOM-19": { secret: "PANZER2", priceEur: 70, sold: false, active: true },
+    "ROOM-20": { secret: "PANZER 3", priceEur: 70, sold: false, active: true }
+  },
+  T2: {
+    "VAULT-01": { secret: "931HHGR", priceEur: 185, sold: false, active: true },
+    "VAULT-02": { secret: "3489FGW", priceEur: 185, sold: false, active: true },
+    "VAULT-03": { secret: "523HDF2", priceEur: 185, sold: false, active: true },
+    "VAULT-04": { secret: "325HDU", priceEur: 185, sold: false, active: true },
+    "VAULT-05": { secret: "3I25EF", priceEur: 185, sold: false, active: true },
+    "VAULT-06": { secret: "252IFE23", priceEur: 185, sold: false, active: true },
+    "VAULT-07": { secret: "342U324", priceEur: 185, sold: false, active: true },
+    "VAULT-08": { secret: "2346JUT", priceEur: 185, sold: false, active: true },
+    "VAULT-09": { secret: "GREWI342", priceEur: 185, sold: false, active: true },
+    "VAULT-10": { secret: "F09DGW", priceEur: 185, sold: false, active: true },
+    "VAULT-11": { secret: "G9D9DWG", priceEur: 185, sold: false, active: true },
+    "VAULT-12": { secret: "DGIGDW", priceEur: 185, sold: false, active: true },
+    "VAULT-13": { secret: "QWRFE", priceEur: 185, sold: false, active: true },
+    "VAULT-14": { secret: "9F0DSWE9F", priceEur: 185, sold: false, active: true }
+  },
+  T3: {
+    "TOPSEC-01": { secret: "739204", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-02": { secret: "482915", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-03": { secret: "915638", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-04": { secret: "204871", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-05": { secret: "658392", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-06": { secret: "391407", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-07": { secret: "846259", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-08": { secret: "173940", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-09": { secret: "528163", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-10": { secret: "964028", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-11": { secret: "307581", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-12": { secret: "641925", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-13": { secret: "882314", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-14": { secret: "159746", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true },
+    "TOPSEC-15": { secret: "704382", priceEur: null, sold: false, active: true, requiresOwnershipDoc: true }
+  }
+};
+
+const KURO_FREE_ROOM_STATE = new Map(); // roomId -> { members: Set, locked: boolean, counts: Map(dayKey -> count) }
+function kuroDayKey() { return new Date().toISOString().slice(0, 10); }
+function kuroGetFreeRoom(roomId) {
+  if (!KURO_FREE_ROOM_STATE.has(roomId)) {
+    KURO_FREE_ROOM_STATE.set(roomId, { members: new Set(), locked: false, counts: new Map() });
+  }
+  return KURO_FREE_ROOM_STATE.get(roomId);
+}
+
+app.get("/api/admin/catalog", requireAdminExpress, (req, res) => {
+  const reveal = req.query.reveal === "1";
+  const packTier = (tierMap) => Object.entries(tierMap).map(([id, item]) => ({
+    id,
+    priceEur: item.priceEur,
+    sold: Boolean(item.sold),
+    active: Boolean(item.active),
+    requiresOwnershipDoc: Boolean(item.requiresOwnershipDoc),
+    secret: reveal ? item.secret : undefined
+  }));
+  res.json({
+    ok: true,
+    pricing: { T1_EUR: 70, T2_EUR: 185, T3_REQUIRES_DOC: true },
+    freePolicy: { maxParticipants: 2, inviteLimit: 1, dailyMessagesPerUser: 5, lockAfterVerify: true, anonymous: true },
+    tiers: {
+      T1: packTier(KURO_KEY_CATALOG.T1),
+      T2: packTier(KURO_KEY_CATALOG.T2),
+      T3: packTier(KURO_KEY_CATALOG.T3)
+    }
+  });
+});
+
+app.post("/api/admin/catalog/sell", requireAdminExpress, (req, res) => {
+  const { id, buyerTag, ownershipDocRef } = req.body || {};
+  const bucket = Object.values(KURO_KEY_CATALOG).find((m) => m && Object.prototype.hasOwnProperty.call(m, id));
+  if (!bucket || !bucket[id]) return res.status(404).json({ ok: false, error: "KEY_NOT_FOUND" });
+  const item = bucket[id];
+  if (item.requiresOwnershipDoc && !String(ownershipDocRef || "").trim()) {
+    return res.status(400).json({ ok: false, error: "OWNERSHIP_DOC_REQUIRED" });
+  }
+  item.sold = true;
+  item.buyerTag = String(buyerTag || "ANON").slice(0, 40);
+  item.ownershipDocRef = item.requiresOwnershipDoc ? String(ownershipDocRef).trim() : undefined;
+  res.json({ ok: true, id, sold: true, priceEur: item.priceEur });
+});
+
 app.post("/api/admin/sell", requireAdminExpress, (req, res) => {
   const roomId = String((req.body && req.body.roomId) || "").trim();
   const ttlHours = Math.max(1, Math.min(720, Number((req.body && req.body.ttlHours) || 72)));
