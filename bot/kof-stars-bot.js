@@ -185,6 +185,39 @@ function grantAccessFromStars(telegramUserId, pkg, chargeId) {
   };
 }
 
+
+// KUR_BOT_IDEMPOTENCY_V1
+const ADMIN_TG_ID = String(process.env.KOF_ADMIN_TG_ID || "").trim();
+
+function hasChargeId(reg, chargeId) {
+  if (!chargeId) return false;
+  return (reg.starsLedger || []).some((x) => x && x.id === chargeId);
+}
+
+function exportSummarySnapshot() {
+  const reg = loadRegistrySafe();
+  const now = Date.now();
+  const activeRentals = Object.entries(reg.rentals || {})
+    .filter(([, v]) => v && Number(v.expiresAt || 0) > now)
+    .map(([roomId, v]) => ({ roomId, tier: v.tier, expiresAt: v.expiresAt, promo: v.promo || null }));
+  const ownedRooms = Object.entries(reg.ownership || {}).map(([roomId, v]) => ({
+    roomId,
+    tier: v.tier,
+    priceEur: v.priceEur,
+    status: v.status
+  }));
+  const ledger = reg.starsLedger || [];
+  const totalStars = ledger.reduce((a, x) => a + Number(x.stars || 0), 0);
+  return {
+    exportedAt: now,
+    keeperRefMasked: KEEPER_REF.slice(0, 6) + "..." + KEEPER_REF.slice(-6),
+    totalPayments: ledger.length,
+    totalStars,
+    activeRentals,
+    ownedRooms
+  };
+}
+
 async function sendMenu(chatId) {
   const text = [
     "<b>KOF SECRET BOT · СТАИ, НАЕМИ &amp; STARS (XTR)</b>",
@@ -227,7 +260,10 @@ async function runPolling() {
           const txt = u.message.text.trim();
           if (txt === "/start" || txt === "/menu") {
             await sendMenu(chatId);
-          } else if (txt === "/keeper") {
+          } else if (txt === "/status" || txt === "/export") {
+  const snap = exportSummarySnapshot();
+  await tgApi("sendMessage", { chat_id: chatId, text: "<pre>" + JSON.stringify(snap, null, 2).slice(0, 3800) + "</pre>", parse_mode: "HTML" });
+} else if (txt === "/keeper") {
             const reg = loadRegistrySafe();
             const sumStars = reg.starsLedger.reduce((a, x) => a + Number(x.stars || 0), 0);
             await tgApi("sendMessage", {
@@ -282,7 +318,15 @@ async function runPolling() {
           try { payload = JSON.parse(sp.invoice_payload || "{}"); } catch {}
           const pkg = PACKAGES[payload.pkgId] || PACKAGES.T2_RENT_3_FOR_7;
           const chargeId = sp.telegram_payment_charge_id || `XTR-${Date.now()}`;
-          const granted = grantAccessFromStars(u.message.from.id, pkg, chargeId);
+          const preReg = loadRegistrySafe();
+if (hasChargeId(preReg, chargeId)) {
+  await tgApi('sendMessage', { chat_id: u.message.chat.id, text: 'Това плащане вече е обработено: <code>' + chargeId + '</code>', parse_mode: 'HTML' });
+  continue;
+}
+const granted = grantAccessFromStars(u.message.from.id, pkg, chargeId);
+if (ADMIN_TG_ID) {
+  await tgApi('sendMessage', { chat_id: ADMIN_TG_ID, text: '⭐ Ново Stars плащане: ' + pkg.stars + ' ⭐ (' + pkg.eur + '€) -> ' + granted.roomId + ' | charge: <code>' + chargeId + '</code>', parse_mode: 'HTML' });
+}
 
           await tgApi("sendMessage", {
             chat_id: u.message.chat.id,
