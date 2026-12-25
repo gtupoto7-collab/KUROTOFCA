@@ -1424,3 +1424,30 @@ app.post("/api/rooms/autobuild-claim", (req, res) => {
     url: "/chat.html?room=" + encodeURIComponent(freeRoom.roomId) + "&key=" + encodeURIComponent(accessKey)
   });
 });
+
+
+// KUR_ADMIN_SIM_EXPIRE_V1
+app.post("/api/admin/rentals/simulate-expire", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const roomId = String((req.body && req.body.roomId) || "").trim().toUpperCase();
+  if (!roomId) {
+    return res.status(400).json({ ok: false, error: "ROOM_ID_REQUIRED" });
+  }
+  const hasRental = typeof ROOM_RENTALS !== "undefined" && ROOM_RENTALS.has(roomId);
+  if (hasRental) {
+    const current = ROOM_RENTALS.get(roomId);
+    ROOM_RENTALS.set(roomId, { ...current, expiresAt: Date.now() - 1000 });
+    if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  }
+  const purged = typeof purgeExpiredLeases === "function" ? purgeExpiredLeases() : false;
+  const stillActive = typeof ROOM_RENTALS !== "undefined" && ROOM_RENTALS.has(roomId);
+  return res.json({
+    ok: true,
+    roomId,
+    hadRental: hasRental,
+    purged,
+    stillActive,
+    ramChatCleared: typeof RAM_CHAT_ROOMS === "undefined" ? null : !RAM_CHAT_ROOMS.has(roomId),
+    ramXferCleared: typeof RAM_XFER_ROOMS === "undefined" ? null : !RAM_XFER_ROOMS.has(roomId)
+  });
+});

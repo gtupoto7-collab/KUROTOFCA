@@ -214,6 +214,7 @@
 })();
 
 
+// KUR_ADMIN_SIM_EXPIRE_UI_V1
 // KUR_ADMIN_REVOKE_RENTAL_UI_V1
 (() => {
   async function loadActiveRentals() {
@@ -261,8 +262,25 @@
             <strong>${it.roomId} (${it.tier})</strong>
             <div style="font-size:12px;opacity:.85;">Изтича: ${expTxt}</div>
           </div>
-          <button type="button" class="action-btn" data-revoke-room="${it.roomId}">СПРИ НАЕМ</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="action-btn" data-expire-room="${it.roomId}">СИМУЛИРАЙ ИЗТИЧАНЕ</button>
+            <button type="button" class="action-btn" data-revoke-room="${it.roomId}">СПРИ НАЕМ</button>
+          </div>
         `;
+
+        
+        card.querySelector("[data-expire-room]")?.addEventListener("click", async () => {
+          const res = await fetch("/api/admin/rentals/simulate-expire", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ roomId: it.roomId })
+          });
+          const out = await res.json();
+          const outBox = document.getElementById("ecoOut");
+          if (outBox) outBox.textContent = JSON.stringify(out, null, 2);
+          loadActiveRentals();
+        });
 
         card.querySelector("[data-revoke-room]")?.addEventListener("click", async () => {
           const res = await fetch("/api/admin/rentals/revoke", {
