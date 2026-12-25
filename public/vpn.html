@@ -27,28 +27,23 @@
     </div>
     <div class="row">
       <button id="smartOpen" type="button">СВЪРЖИ &amp; ОТВОРИ САЙТА</button>
-      <button id="openOnline" class="sec" type="button">ОНЛАЙН САЙТ</button>
-      <button id="openLocal" class="sec" type="button">ЛОКАЛЕН WSL</button>
-      <a id="orbotLink" class="sec" href="intent://org.torproject.android#Intent;scheme=android-app;end">ОТВОРИ ORBOT (ANDROID)</a>
+      <a class="sec" href="intent://org.torproject.android#Intent;scheme=android-app;end">ОТВОРИ ORBOT (ANDROID)</a>
       <button id="copyTarget" class="sec" type="button">КОПИРАЙ ЛИНК</button>
     </div>
     <small id="status">Готово. При офлайн компютър автоматично ползва онлайн адреса.</small>
   </div>
-
   <script>
     const $ = (id) => document.getElementById(id);
-    function buildTarget(base) {
+    const buildTarget = (base) => {
       const u = new URL(base.trim());
-      const room = $("roomInp").value.trim();
-      const key = $("keyInp").value.trim();
+      const room = $("roomInp").value.trim(), key = $("keyInp").value.trim();
       if (room) u.searchParams.set("room", room);
       if (key) u.searchParams.set("key", key);
       return u.toString();
-    }
+    };
     async function probeLocal(localBase) {
       try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 900);
+        const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 900);
         const r = await fetch(new URL("/api/rooms/economy", localBase).toString(), { signal: ctrl.signal, cache: "no-store" });
         clearTimeout(t);
         return r.ok;
@@ -57,18 +52,8 @@
     $("smartOpen").addEventListener("click", async () => {
       const localOk = await probeLocal($("localUrl").value);
       const chosen = buildTarget(localOk ? $("localUrl").value : $("onlineUrl").value);
-      $("status").textContent = localOk ? "Локален WSL активен -> " + chosen : "Компютърът е офлайн/недостъпен -> " + chosen;
+      $("status").textContent = (localOk ? "Локален WSL -> " : "Онлайн fallback -> ") + chosen;
       window.open(chosen, "_blank", "noopener");
-    });
-    $("openOnline").addEventListener("click", () => {
-      const target = buildTarget($("onlineUrl").value);
-      $("status").textContent = "Онлайн -> " + target;
-      window.open(target, "_blank", "noopener");
-    });
-    $("openLocal").addEventListener("click", () => {
-      const target = buildTarget($("localUrl").value);
-      $("status").textContent = "Локален -> " + target;
-      window.open(target, "_blank", "noopener");
     });
     $("copyTarget").addEventListener("click", async () => {
       const target = buildTarget($("onlineUrl").value);

@@ -1012,3 +1012,26 @@
   setTimeout(ensureTopBtn, 400);
 })();
 </script>
+
+
+<!-- KUR_CHAT_URL_DEDUP_ADMIN_V1 -->
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const rooms = params.getAll("room").filter(Boolean);
+  const room = rooms.length ? rooms[rooms.length - 1] : "";
+  const key = params.get("key") || "";
+
+  if (rooms.length > 1) {
+    const clean = new URL(window.location.pathname, window.location.origin);
+    clean.searchParams.set("room", room);
+    if (key) clean.searchParams.set("key", key);
+    window.history.replaceState({}, "", clean.toString());
+  }
+
+  if (/^ADMIN-DASHBOARD$/i.test(room.trim())) {
+    const target = key ? "/admin.html?key=" + encodeURIComponent(key) : "/admin.html";
+    window.location.replace(target);
+  }
+})();
+</script>

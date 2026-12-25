@@ -1103,9 +1103,7 @@ app.post("/api/ram/xfer/ack", (req, res) => {
   const adminWipe = body.adminWipe === true;
 
   const item = b.items.get(id);
-  if (!item) {
-    return res.status(404).json({ ok: false, error: "GONE_OR_NOT_FOUND", id });
-  }
+  if (!item) return res.status(404).json({ ok: false, error: "GONE_OR_NOT_FOUND", id });
 
   if (adminWipe) {
     if (typeof requireAdminExpress === "function") {
@@ -1117,9 +1115,7 @@ app.post("/api/ram/xfer/ack", (req, res) => {
     return res.status(403).json({ ok: false, error: "ADMIN_AUTH_REQUIRED" });
   }
 
-  if (!receiverId) {
-    return res.status(400).json({ ok: false, error: "RECEIVER_ID_REQUIRED" });
-  }
+  if (!receiverId) return res.status(400).json({ ok: false, error: "RECEIVER_ID_REQUIRED" });
   if (item.senderId && receiverId === item.senderId) {
     return res.status(403).json({ ok: false, error: "SELF_ACK_FORBIDDEN" });
   }
