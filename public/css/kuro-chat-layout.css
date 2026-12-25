@@ -1,0 +1,112 @@
+/* KUROTOVCA CHAT CENTER PRO */
+
+:root {
+  --kuro-chat-width: 1100px;
+}
+
+html {
+  min-height: 100%;
+}
+
+body.kuro-chat-layout {
+  min-height: 100dvh !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+}
+
+body.kuro-chat-layout .kuro-centered-chat {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+
+  width: min(96vw, var(--kuro-chat-width)) !important;
+  max-width: var(--kuro-chat-width) !important;
+  min-width: 0 !important;
+
+  height: min(90dvh, 900px) !important;
+  max-height: 90dvh !important;
+
+  margin: 5dvh auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+
+  border: 1px solid rgba(255,23,79,.65);
+  border-radius: 18px;
+  overflow: hidden;
+
+  box-shadow:
+    0 0 35px rgba(255,23,79,.2),
+    0 0 65px rgba(168,85,247,.15);
+}
+
+body.kuro-chat-layout .kuro-centered-chat.kuro-expanded {
+  --kuro-chat-width: 1600px;
+
+  width: 99vw !important;
+  max-width: 99vw !important;
+  height: 98dvh !important;
+  max-height: 98dvh !important;
+  margin: 1dvh auto !important;
+}
+
+.kuro-chat-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 9px 12px;
+  flex-shrink: 0;
+  background: rgba(9,5,20,.95);
+  border-bottom: 1px solid rgba(168,85,247,.4);
+}
+
+.kuro-chat-controls button {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid #a855f7;
+  border-radius: 9px;
+  background: linear-gradient(135deg,#9f1239,#581c87);
+  color: white;
+  font: 800 12px system-ui,sans-serif;
+  cursor: pointer;
+}
+
+.kuro-chat-controls button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+body.kuro-chat-layout .kuro-centered-chat
+  :is(#stream, #messages, .messages, .chat-messages, .message-list) {
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+@media(max-width:760px) {
+  body.kuro-chat-layout {
+    padding: 0 !important;
+  }
+
+  body.kuro-chat-layout .kuro-centered-chat,
+  body.kuro-chat-layout .kuro-centered-chat.kuro-expanded {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 auto !important;
+    border-radius: 0;
+  }
+
+  .kuro-chat-controls {
+    padding: 8px;
+  }
+
+  .kuro-chat-controls button {
+    font-size: 11px;
+  }
+}
