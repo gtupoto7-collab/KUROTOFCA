@@ -388,3 +388,122 @@
   }
 })();
 </script>
+
+<!-- KUR_CHAT_RAM_BRIDGE_V1 -->
+<style id="kurRamBridgeStyle">
+  .kur-ram-panel {
+    width: min(880px, calc(100vw - 24px));
+    margin: 12px auto 28px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(8, 12, 24, 0.9);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    color: #eef6ff;
+    font: 12px/1.45 monospace;
+  }
+  .kur-ram-log {
+    max-height: 44dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: rgba(4, 6, 14, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .kur-ram-msg { padding: 6px 8px; border-radius: 6px; background: rgba(16, 26, 48, 0.85); word-break: break-word; }
+  .kur-ram-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .kur-ram-form input[name="nick"] { width: 120px; }
+  .kur-ram-form input[name="text"] { flex: 1 1 220px; min-width: 0; }
+  .kur-ram-form input {
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    background: #060913;
+    color: #fff;
+    font: 12px monospace;
+  }
+</style>
+
+<section class="kur-ram-panel" id="kurRamPanel" aria-label="RAM-only chat">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+    <strong style="color:#7ef9ff;">RAM-ONLY CHAT (0 DISK / TTL 30m)</strong>
+    <button type="button" class="kur-pill kur-pill-exit" id="kurRamWipeBtn">WIPE RAM</button>
+  </div>
+  <div class="kur-ram-log" id="kurRamLog"></div>
+  <form class="kur-ram-form" id="kurRamForm">
+    <input name="nick" placeholder="NICK" maxlength="24" value="ADMIRAL">
+    <input name="text" placeholder="Пиши в RAM стаята..." maxlength="1000" required>
+    <button type="submit" class="kur-pill">ИЗПРАТИ</button>
+  </form>
+</section>
+
+<script>
+(() => {
+  const room = (new URLSearchParams(location.search).get("room") || "ADMIN-DASHBOARD").toUpperCase();
+  const logEl = document.getElementById("kurRamLog");
+  const formEl = document.getElementById("kurRamForm");
+  const wipeBtn = document.getElementById("kurRamWipeBtn");
+
+  const render = (msgs) => {
+    if (!logEl) return;
+    logEl.innerHTML = "";
+    if (!msgs || !msgs.length) {
+      const empty = document.createElement("div");
+      empty.style.opacity = "0.65";
+      empty.textContent = "Няма съобщения в RAM за " + room + ".";
+      logEl.appendChild(empty);
+      return;
+    }
+    for (const m of msgs) {
+      const row = document.createElement("div");
+      row.className = "kur-ram-msg";
+      const b = document.createElement("strong");
+      b.style.color = "#7ef9ff";
+      b.textContent = (m.nick || "ANON") + ": ";
+      const sp = document.createElement("span");
+      sp.textContent = m.text || "";
+      row.append(b, sp);
+      logEl.appendChild(row);
+    }
+    logEl.scrollTop = logEl.scrollHeight;
+  };
+
+  const pull = async () => {
+    try {
+      const r = await fetch("/api/ram/chat?room=" + encodeURIComponent(room), { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      render(d.messages || []);
+    } catch {}
+  };
+
+  formEl?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nick = (formEl.nick.value || "ANON").trim();
+    const text = (formEl.text.value || "").trim();
+    if (!text) return;
+    formEl.text.value = "";
+    await fetch("/api/ram/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ room, nick, text })
+    });
+    pull();
+  });
+
+  wipeBtn?.addEventListener("click", async () => {
+    await fetch("/api/ram/chat/wipe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ room })
+    });
+    pull();
+  });
+
+  pull();
+  setInterval(pull, 2000);
+})();
+</script>
