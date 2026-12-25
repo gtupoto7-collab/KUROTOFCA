@@ -1,27 +1,6 @@
 <!DOCTYPE html>
 <html lang="bg">
 <head>
-
-<!-- KUR_FRESH_QUERY_SYNC_V1 -->
-<script>
-(() => {
-  const qs = new URLSearchParams(location.search);
-  const freshRoom = qs.get("room");
-  const freshPk = qs.get("pk");
-  const freshVc = qs.get("vc");
-  if (freshRoom && qs.get("fresh") === "1") {
-    try {
-      sessionStorage.removeItem("kurotofca_room");
-      sessionStorage.removeItem("kurotofca_key");
-      sessionStorage.removeItem("kurotofca_tier");
-      sessionStorage.setItem("kurotofca_room", freshRoom.toUpperCase());
-      if (freshPk) sessionStorage.setItem("kurotofca_key", freshPk.toUpperCase());
-      if (freshVc) sessionStorage.setItem("kurotofca_vc", freshVc.toUpperCase());
-    } catch {}
-  }
-})();
-</script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>КУР ОТ ОВЦА — CHAT</title>
@@ -981,104 +960,57 @@
 <div class="kur-center-rotor" aria-hidden="true">KUR</div>
 
 
-
-<!-- KUR_FINAL_CHAT_LAYOUT_V1 -->
+<!-- KUR_CERT_TOP_DOCK_V1 -->
 <style>
-  /* Скрива втория/страничен GEN PIN блок извън чата */
-  .side-pin-box, .left-pin-panel, [id*="sidePin" i], [class*="pin-sidebar" i] {
-    display: none !important;
+  /* Premestva dolniya cert/verify panel gore v lqvo/centur */
+  [id*="cert" i][class*="box" i],
+  [id*="cert" i][class*="panel" i],
+  [class*="cert-box" i],
+  [class*="cert-card" i],
+  [class*="verify-box" i] {
+    position: fixed !important;
+    top: 46px !important;
+    left: 12px !important;
+    bottom: auto !important;
+    right: auto !important;
+    z-index: 45 !important;
+    max-width: 340px !important;
   }
-
-  /* Синьото червейче отзад — плавно движение наляво/надясно и кръгове, без да спира кликове */
-  .kur-blue-worm {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    overflow: hidden;
-    opacity: 0.55;
-  }
-  .kur-blue-worm::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 62vw;
-    height: 22vh;
-    border-radius: 999px;
-    background: radial-gradient(circle, rgba(0, 195, 255, 0.72) 0%, rgba(0, 90, 255, 0.25) 55%, transparent 75%);
-    filter: blur(18px);
-    transform: translate(-50%, -50%);
-    animation: kurWormOrbit 10s ease-in-out infinite alternate;
-  }
-  @keyframes kurWormOrbit {
-    0%   { transform: translate(-85%, -50%) rotate(0deg) scaleX(1); }
-    25%  { transform: translate(-50%, -85%) rotate(90deg) scaleX(0.75); }
-    50%  { transform: translate(-15%, -50%) rotate(180deg) scaleX(1); }
-    75%  { transform: translate(-50%, -15%) rotate(270deg) scaleX(0.75); }
-    100% { transform: translate(-85%, -50%) rotate(360deg) scaleX(1); }
-  }
-
-  /* Горният хедър до HUD HOP / ADMIRAL / CLEAR / EXIT да побира и бутона за удостоверение */
-  .kur-cert-header-btn {
-    padding: 5px 10px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 8, 74, 0.75);
-    background: rgba(255, 8, 74, 0.22);
-    color: #fff;
-    font: 700 11px/1.1 sans-serif;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .kur-cert-header-btn:hover { background: rgba(255, 8, 74, 0.42); }
-
-  /* Освобождава долния десен ъгъл за SEND / NEXT */
-  #dock, .dock, .chat-dock {
-    position: relative;
-    z-index: 80 !important;
+  /* Osvobozhdavame dolniya desen ugul za NEXT / SEND */
+  #dock, .dock, .chat-dock, [class*="next-btn" i], [id*="next" i] {
+    z-index: 60 !important;
   }
 </style>
-<div class="kur-blue-worm" aria-hidden="true"></div>
 <script>
 (() => {
-  const applyLayout = () => {
-    // 1. Маха странични/дублиращи PIN кутии (оставя само вътрешната в чата)
-    const pinBoxes = [...document.querySelectorAll("div, section, aside")].filter((el) => {
-      if (el.closest("#stream, #dock, .chat-panel, .chat-box, main")) return false;
-      const txt = (el.textContent || "").toUpperCase();
-      const hasGenPin = txt.includes("GEN PIN");
-      const isShort = txt.length < 180;
-      return hasGenPin && isShort && !txt.includes("10-CHAR PIN");
-    });
-    pinBoxes.forEach((el) => { el.style.display = "none"; });
-
-    // 2. Мести долния блок "УДОСТОРЕНИЕ ЗА ВХОД" горе до EXIT
-    const certBlock = [...document.querySelectorAll("div, section, aside")].find((el) => {
+  const moveCertToTop = () => {
+    const all = [...document.querySelectorAll("div, section, aside")];
+    const target = all.find((el) => {
+      if (el.id === "kurLinkBar" || el.closest("#kurLinkBar")) return false;
       const t = (el.textContent || "").toUpperCase();
       return t.includes("УДОСТОРЕНИЕ ЗА ВХОД") && t.includes("ГЕНЕРИРАЙ УДОСТОВЕРЕНИЕ");
     });
-    const exitBtn = [...document.querySelectorAll("button, a")].find((el) =>
-      (el.textContent || "").trim().toUpperCase() === "EXIT"
-    );
+    if (!target || target.dataset.kurMoved) return;
+    target.dataset.kurMoved = "1";
 
-    if (certBlock && exitBtn && exitBtn.parentElement && !exitBtn.parentElement.querySelector("#kurTopCertBtn")) {
-      const origBtn = certBlock.querySelector("button");
-      const topBtn = document.createElement("button");
-      topBtn.id = "kurTopCertBtn";
-      topBtn.type = "button";
-      topBtn.className = "kur-cert-header-btn";
-      topBtn.textContent = "УДОСТОВЕРЕНИЕ";
-      topBtn.addEventListener("click", () => {
-        if (origBtn) origBtn.click();
-      });
-      exitBtn.insertAdjacentElement("beforebegin", topBtn);
-      certBlock.style.display = "none";
+    const bar = document.getElementById("kurLinkBar");
+    if (bar && bar.parentNode) {
+      bar.insertAdjacentElement("afterend", target);
     }
+    target.style.position = "static";
+    target.style.inset = "auto";
+    target.style.margin = "6px 12px";
+    target.style.maxWidth = "none";
+    target.style.display = "flex";
+    target.style.alignItems = "center";
+    target.style.justifyContent = "space-between";
+    target.style.gap = "10px";
+    target.style.zIndex = "35";
   };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyLayout);
-  else applyLayout();
-  setTimeout(applyLayout, 350);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moveCertToTop);
+  else moveCertToTop();
+  setTimeout(moveCertToTop, 400);
 })();
 </script>
 
