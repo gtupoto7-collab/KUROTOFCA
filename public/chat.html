@@ -859,3 +859,156 @@
   };
 })();
 </script>
+
+
+<!-- KUR_CHAT_CATALOG_MODAL_V1 -->
+<style>
+  .kur-blur-code{filter:blur(5px);user-select:none;transition:filter .18s ease;display:inline-block;padding:0 4px;background:rgba(255,255,255,.06);border-radius:4px}
+  .kur-blur-code:hover{filter:blur(2px)}
+  #kurCatalogModal{position:fixed;inset:0;background:rgba(4,8,14,.84);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+  #kurCatalogModal.open{display:flex}
+  .kur-modal-box{background:#0f1622;border:1px solid #2c3d55;border-radius:14px;max-width:860px;width:100%;max-height:88vh;overflow:auto;padding:18px;display:grid;gap:14px;color:#e6edf3}
+  .kur-tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .kur-room-chip{border:1px solid #253347;border-radius:10px;padding:10px;background:#131c2b;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+  .kur-build-panel{border:1px solid #35507a;background:#101a2a;border-radius:12px;padding:12px;display:grid;gap:8px}
+  .kur-build-panel input,.kur-build-panel select{background:#090e16;color:#e6edf3;border:1px solid #2e415e;border-radius:8px;padding:8px 10px}
+</style>
+
+<div id="kurCatalogModal" role="dialog" aria-modal="true" aria-label="Каталог на стаите">
+  <div class="kur-modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong>ВСИЧКИ МОДЕЛИ (49 СТАИ · БЕЗ ADMIN)</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="kur-pill" data-autobuild-tier="T2">AUTO BUILD · VAULT (T2)</button>
+        <button type="button" class="kur-pill" data-autobuild-tier="T3">AUTO BUILD · TOPSEC (T3)</button>
+        <button type="button" class="kur-pill" id="kurCloseCatalog">ЗАТВОРИ</button>
+      </div>
+    </div>
+
+    <div id="kurAutoBuildBox" class="kur-build-panel" style="display:none;">
+      <strong id="kurBuildTitle">AUTO BUILD · ПЛАЩАНЕ И КЛЮЧОВЕ</strong>
+      <div style="font-size:12px;opacity:.85;">
+        1) Плащане -> 2) Натисни BUILD -> 3) Въведи ключ, верификационен ключ и код -> автоматично получаваш свободна стая с ъпгрейд за срока на наема.
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+        <input id="kurPayRef" placeholder="Референция плащане (напр. PAY-01)" />
+        <select id="kurLeaseDays">
+          <option value="1">1 ден наем</option>
+          <option value="3">3 дни наем</option>
+          <option value="7">7 дни наем</option>
+          <option value="30">30 дни наем</option>
+        </select>
+        <input id="kurAccessKey" placeholder="Ключ за достъп" />
+        <input id="kurVerifyKey" placeholder="Верификационен ключ" />
+        <input id="kurSecretCode" placeholder="Код от опциите" />
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="kur-pill" id="kurConfirmBuild">BUILD &amp; ВЗЕМИ СТАЯ</button>
+        <span id="kurBuildStatus" style="font-size:12px;"></span>
+      </div>
+    </div>
+
+    <div id="kurCatalogList" class="kur-tier-grid"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let selectedTier = "T2";
+
+  function ensureTopBtn() {
+    if (document.getElementById("kurOpenCatalogBtn")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "kurOpenCatalogBtn";
+    btn.className = "kur-pill";
+    btn.textContent = "ВСИЧКИ СТАИ (49)";
+    const market = Array.from(document.querySelectorAll("a,button")).find((el) => /marketplace/i.test(el.textContent || ""));
+    if (market && market.parentElement) {
+      market.insertAdjacentElement("afterend", btn);
+    } else {
+      document.body.prepend(btn);
+    }
+    btn.addEventListener("click", openCatalog);
+  }
+
+  async function openCatalog() {
+    const modal = document.getElementById("kurCatalogModal");
+    const list = document.getElementById("kurCatalogList");
+    if (!modal || !list) return;
+    modal.classList.add("open");
+    list.innerHTML = '<div style="font-size:12px;">Зареждане на 49 стаи...</div>';
+    try {
+      const r = await fetch("/api/rooms/catalog", { cache: "no-store" });
+      const d = await r.json();
+      list.innerHTML = "";
+      for (const it of (d.items || [])) {
+        const el = document.createElement("div");
+        el.className = "kur-room-chip";
+        const stateTxt = it.rentalActive ? "НАЕТА (AUTO-WIPE)" : (it.occupied ? "ЗАЕТА" : "СВОБОДНА");
+        el.innerHTML = `
+          <div>
+            <strong>${it.roomId}</strong> · <span class="kur-blur-code">${it.maskedCode}</span>
+            <div style="opacity:.75;">${it.label} (${it.tier}) · ${stateTxt}</div>
+          </div>
+          <button type="button" class="kur-pill" ${it.occupied ? "disabled" : ""}>ВХОД</button>
+        `;
+        const b = el.querySelector("button");
+        if (b && !it.occupied) {
+          b.addEventListener("click", () => {
+            const u = new URL(window.location.href);
+            u.searchParams.set("room", it.roomId);
+            window.location.href = u.toString();
+          });
+        }
+        list.appendChild(el);
+      }
+    } catch {
+      list.innerHTML = '<div style="font-size:12px;">Грешка при зареждане на каталога.</div>';
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target?.id === "kurCloseCatalog") {
+      document.getElementById("kurCatalogModal")?.classList.remove("open");
+    }
+    const tierBtn = e.target?.closest?.("[data-autobuild-tier]");
+    if (tierBtn) {
+      selectedTier = tierBtn.getAttribute("data-autobuild-tier") || "T2";
+      const box = document.getElementById("kurAutoBuildBox");
+      const title = document.getElementById("kurBuildTitle");
+      if (box) box.style.display = "grid";
+      if (title) title.textContent = "AUTO BUILD · " + (selectedTier === "T3" ? "TOPSEC (3.50€/ден)" : "VAULT (2.50€/ден)");
+    }
+    if (e.target?.id === "kurConfirmBuild") {
+      (async () => {
+        const st = document.getElementById("kurBuildStatus");
+        const payload = {
+          tier: selectedTier,
+          days: Number(document.getElementById("kurLeaseDays")?.value || 1),
+          paymentRef: document.getElementById("kurPayRef")?.value?.trim() || "",
+          accessKey: document.getElementById("kurAccessKey")?.value?.trim() || "",
+          verifyKey: document.getElementById("kurVerifyKey")?.value?.trim() || "",
+          secretCode: document.getElementById("kurSecretCode")?.value?.trim() || ""
+        };
+        if (st) st.textContent = "Проверка и заделяне на стая...";
+        const r = await fetch("/api/rooms/autobuild-claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (!d.ok) {
+          if (st) st.textContent = "Грешка: " + (d.error || "FAIL");
+          return;
+        }
+        if (st) st.textContent = "Готово -> " + d.roomId + " (" + d.upgradedTier + ")";
+        window.location.href = d.url;
+      })();
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", ensureTopBtn);
+  setTimeout(ensureTopBtn, 400);
+})();
+</script>

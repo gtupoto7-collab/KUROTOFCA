@@ -1288,3 +1288,139 @@ app.post("/api/admin/rentals/revoke", requireAdminExpress, (req, res) => {
   if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
   return res.json({ ok: true, roomId, revoked: existed });
 });
+
+
+// KUR_CATALOG_AUTO_LEASE_V1
+const KUR_ROOM_CATALOG = [
+  ...["ADMIRALERROR","LINUXKILLER","MEGATRON","KRAKEN","WAFFENSS","GESTAPO","SECRET","KUROTOFCA","KUROTOVCA","MARAUDER","AKUSAMORAIDJAK","QUANTIUM","MALIHERA","MAJINO","ZIGFRIT","MUSOLINI","GRENADIRSKI","PANZER1","PANZER2","PANZER3"].map((code, i) => ({
+    roomId: "ROOM-" + String(i + 1).padStart(2, "0"),
+    tier: "T1",
+    label: "ROOM",
+    code,
+    buyEur: 70,
+    rentEurPerDay: null,
+    requiresDoc: false
+  })),
+  ...[["VAULT-01","931HHGR"],["VAULT-02","3489FGW"],["VAULT-03","523HDF2"],["VAULT-04","325HDU"],["VAULT-05","3I25EF"],["VAULT-06","252IFE23"],["VAULT-07","342U324"],["VAULT-08","2346JUT"],["VAULT-09","GREWI342"],["VAULT-10","F09DGW"],["VAULT-11","G9D9DWG"],["VAULT-12","DGIGDW"],["VAULT-13","QWRFE"],["VAULT-14","9F0DSWE9F"]].map(([roomId, code]) => ({
+    roomId,
+    tier: "T2",
+    label: "VAULT",
+    code,
+    buyEur: 185,
+    rentEurPerDay: 2.5,
+    requiresDoc: false
+  })),
+  ...[["TOPSEC-01","739204"],["TOPSEC-02","482915"],["TOPSEC-03","915638"],["TOPSEC-04","204871"],["TOPSEC-05","658392"],["TOPSEC-06","391407"],["TOPSEC-07","846259"],["TOPSEC-08","173940"],["TOPSEC-09","528163"],["TOPSEC-10","964028"],["TOPSEC-11","307581"],["TOPSEC-12","641925"],["TOPSEC-13","882314"],["TOPSEC-14","159746"],["TOPSEC-15","704382"]].map(([roomId, code]) => ({
+    roomId,
+    tier: "T3",
+    label: "TOPSEC",
+    code,
+    buyEur: null,
+    rentEurPerDay: 3.5,
+    requiresDoc: true
+  }))
+];
+
+function purgeExpiredLeases() {
+  if (typeof ROOM_RENTALS === "undefined") return false;
+  const now = Date.now();
+  let changed = false;
+  for (const [roomId, lease] of ROOM_RENTALS.entries()) {
+    if (!lease || Number(lease.expiresAt || 0) <= now) {
+      ROOM_RENTALS.delete(roomId);
+      if (typeof RAM_CHAT_ROOMS !== "undefined") RAM_CHAT_ROOMS.delete(roomId);
+      if (typeof RAM_XFER_ROOMS !== "undefined") RAM_XFER_ROOMS.delete(roomId);
+      changed = true;
+    }
+  }
+  if (changed && typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  return changed;
+}
+
+setInterval(purgeExpiredLeases, 30000).unref?.();
+
+app.get("/api/rooms/catalog", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  purgeExpiredLeases();
+  const now = Date.now();
+  const items = KUR_ROOM_CATALOG.map((entry) => {
+    const rental = typeof ROOM_RENTALS !== "undefined" ? ROOM_RENTALS.get(entry.roomId) : null;
+    const owner = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.get(entry.roomId) : null;
+    const active = Boolean(rental && Number(rental.expiresAt || 0) > now);
+    return {
+      roomId: entry.roomId,
+      tier: entry.tier,
+      label: entry.label,
+      buyEur: entry.buyEur,
+      rentEurPerDay: entry.rentEurPerDay,
+      requiresDoc: entry.requiresDoc,
+      occupied: active || Boolean(owner),
+      rentalActive: active,
+      rentalExpiresAt: active ? rental.expiresAt : null,
+      upgradedTier: active ? (rental.upgradedTier || entry.tier) : null,
+      maskedCode: entry.code.slice(0, 2) + "***"
+    };
+  });
+  res.json({ ok: true, count: items.length, items });
+});
+
+app.post("/api/rooms/autobuild-claim", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  purgeExpiredLeases();
+  const body = req.body || {};
+  const tier = String(body.tier || "T2").toUpperCase();
+  const days = Math.max(1, Math.min(30, Number(body.days || 1)));
+  const accessKey = String(body.accessKey || "").trim();
+  const verifyKey = String(body.verifyKey || "").trim();
+  const secretCode = String(body.secretCode || "").trim();
+  const paymentRef = String(body.paymentRef || "").trim();
+
+  if (!paymentRef || !accessKey || !verifyKey || !secretCode) {
+    return res.status(400).json({ ok: false, error: "MISSING_PAYMENT_OR_KEYS" });
+  }
+  if (tier !== "T2" && tier !== "T3") {
+    return res.status(400).json({ ok: false, error: "AUTOBUILD_ONLY_T2_T3" });
+  }
+
+  const now = Date.now();
+  const candidates = KUR_ROOM_CATALOG.filter((c) => c.tier === tier);
+  const freeRoom = candidates.find((c) => {
+    const r = typeof ROOM_RENTALS !== "undefined" ? ROOM_RENTALS.get(c.roomId) : null;
+    const o = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.get(c.roomId) : null;
+    const busy = Boolean(r && Number(r.expiresAt || 0) > now) || Boolean(o);
+    return !busy;
+  });
+
+  if (!freeRoom) {
+    return res.status(409).json({ ok: false, error: "NO_FREE_ROOM_IN_TIER", tier });
+  }
+
+  const rate = tier === "T3" ? 3.5 : 2.5;
+  const upgradedTier = tier === "T2" ? "T3_UPGRADED" : "T3_MAX_UPGRADED";
+  const expiresAt = now + days * 86400000;
+  const lease = {
+    roomId: freeRoom.roomId,
+    tier,
+    upgradedTier,
+    days,
+    expiresAt,
+    paymentRef,
+    verified: true,
+    codeMatched: secretCode === freeRoom.code,
+    grossEur: Number((days * rate).toFixed(2)),
+    autoWipeOnExpire: true,
+    assignedAt: now
+  };
+
+  if (typeof ROOM_RENTALS !== "undefined") ROOM_RENTALS.set(freeRoom.roomId, lease);
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+
+  return res.json({
+    ok: true,
+    roomId: freeRoom.roomId,
+    tier,
+    upgradedTier,
+    expiresAt,
+    url: "/chat.html?room=" + encodeURIComponent(freeRoom.roomId) + "&key=" + encodeURIComponent(accessKey)
+  });
+});
