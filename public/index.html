@@ -1422,113 +1422,109 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-<!-- KUR_LINUX_DRAGON_HUD_V2 -->
+
+<!-- KUR_LINUX_DRAGON_CORNER_V3 -->
 <style>
-  @keyframes kurDragonPulse {
+  @keyframes kurDragonCornerPulse {
     0%, 100% {
-      transform: translateX(-50%) translateY(0) scale(1);
-      filter: drop-shadow(0 0 10px #00e5ff) drop-shadow(0 0 22px #ff004c);
+      transform: translateY(0) scale(1);
+      filter: drop-shadow(0 0 8px #00e5ff) drop-shadow(0 0 18px #ff004c);
     }
     50% {
-      transform: translateX(-50%) translateY(-5px) scale(1.09);
-      filter: drop-shadow(0 0 18px #39ff14) drop-shadow(0 0 30px #00b7ff);
+      transform: translateY(-4px) scale(1.08);
+      filter: drop-shadow(0 0 15px #39ff14) drop-shadow(0 0 26px #00b7ff);
     }
   }
-  @keyframes kurDragonWing {
-    0%, 100% { transform: rotate(-3deg) scale(1); }
-    50%      { transform: rotate(3deg) scale(1.04); }
+  @keyframes kurDragonCornerWing {
+    0%, 100% { transform: rotate(-4deg); }
+    50%      { transform: rotate(5deg); }
   }
-  .kur-dragon-top-hud {
+  .kur-dragon-corner {
     position: fixed;
-    left: 50%;
-    top: 10px;
-    transform: translateX(-50%);
-    z-index: 60;
+    left: 14px;
+    top: 14px;
+    z-index: 65;
     pointer-events: none;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(10, 14, 30, 0.9), rgba(38, 6, 20, 0.88));
-    border: 1px solid rgba(0, 229, 255, 0.82);
-    box-shadow: 0 0 20px rgba(0, 229, 255, 0.4), inset 0 0 14px rgba(255, 0, 76, 0.35);
-    animation: kurDragonPulse 2.1s ease-in-out infinite;
-    white-space: nowrap;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    background: rgba(8, 12, 24, 0.72);
+    border: 1px solid rgba(0, 229, 255, 0.75);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+    animation: kurDragonCornerPulse 2s ease-in-out infinite;
   }
-  .kur-dragon-svg {
-    width: 34px;
-    height: 34px;
+  .kur-dragon-corner-svg {
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
-    animation: kurDragonWing 1.6s ease-in-out infinite;
+    animation: kurDragonCornerWing 1.4s ease-in-out infinite;
     transform-origin: center;
   }
-  .kur-dragon-text {
+  .kur-dragon-corner-meta {
     display: flex;
     flex-direction: column;
-    line-height: 1.15;
+    line-height: 1.1;
     font-family: monospace;
   }
-  .kur-dragon-title {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #7ef9ff;
-    text-shadow: 0 0 8px rgba(0, 229, 255, 0.85);
-  }
-  .kur-dragon-status {
+  .kur-dragon-corner-title {
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.06em;
+    color: #7ef9ff;
+  }
+  .kur-dragon-corner-sub {
+    font-size: 9px;
+    font-weight: 700;
     color: #9dffb0;
   }
-  .kur-dragon-top-hud.warn {
+  .kur-dragon-corner.warn {
     border-color: rgba(255, 40, 90, 0.95);
-    box-shadow: 0 0 22px rgba(255, 40, 90, 0.65);
+    box-shadow: 0 0 20px rgba(255, 40, 90, 0.65);
   }
-  .kur-dragon-top-hud.warn .kur-dragon-status {
+  .kur-dragon-corner.warn .kur-dragon-corner-sub {
     color: #ff9aa2;
   }
 </style>
-<div id="kurDragonHud" class="kur-dragon-top-hud" aria-hidden="true">
-  <svg class="kur-dragon-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<div id="kurDragonCorner" class="kur-dragon-corner" aria-hidden="true">
+  <svg class="kur-dragon-corner-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="kaliGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <linearGradient id="kaliCornerGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stop-color="#00f0ff"/>
         <stop offset="55%" stop-color="#3a86ff"/>
         <stop offset="100%" stop-color="#ff0055"/>
       </linearGradient>
     </defs>
-    <!-- Kali-style dragon silhouette -->
-    <path d="M52 10C44 12 37 17 33 23C28 19 20 18 14 21C19 23 23 26 24 30C18 29 12 32 9 37C15 36 20 38 23 42C20 46 19 51 21 56C25 50 30 46 37 45C35 50 36 54 39 58C40 51 44 45 50 42C46 40 44 37 44 33C49 32 54 29 57 24C52 25 48 25 45 23C48 18 51 14 52 10Z" fill="url(#kaliGrad)" stroke="#d9fbff" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M52 10C44 12 37 17 33 23C28 19 20 18 14 21C19 23 23 26 24 30C18 29 12 32 9 37C15 36 20 38 23 42C20 46 19 51 21 56C25 50 30 46 37 45C35 50 36 54 39 58C40 51 44 45 50 42C46 40 44 37 44 33C49 32 54 29 57 24C52 25 48 25 45 23C48 18 51 14 52 10Z" fill="url(#kaliCornerGrad)" stroke="#d9fbff" stroke-width="1.4" stroke-linejoin="round"/>
     <path d="M31 24C34 21 39 20 43 22" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-    <circle cx="38" cy="24" r="1.8" fill="#ffffff"/>
+    <circle cx="38" cy="24" r="1.9" fill="#ffffff"/>
   </svg>
-  <div class="kur-dragon-text">
-    <span class="kur-dragon-title">LINUX-DRAGON DEFENDER CHAT</span>
-    <span id="kurDragonStatus" class="kur-dragon-status">SCANNING...</span>
+  <div class="kur-dragon-corner-meta">
+    <span class="kur-dragon-corner-title">KALI DRAGON</span>
+    <span id="kurDragonCornerSub" class="kur-dragon-corner-sub">SCAN...</span>
   </div>
 </div>
 <script>
 (() => {
-  const hud = document.getElementById("kurDragonHud");
-  const st = document.getElementById("kurDragonStatus");
-  if (!hud || !st) return;
+  const box = document.getElementById("kurDragonCorner");
+  const sub = document.getElementById("kurDragonCornerSub");
+  if (!box || !sub) return;
   const probe = async () => {
     const t0 = performance.now();
     try {
       const r = await fetch("/api/health", { cache: "no-store" });
       const ms = Math.round(performance.now() - t0);
       if (r.ok) {
-        hud.classList.remove("warn");
-        st.textContent = "DEFENDER ONLINE // " + ms + "ms";
+        box.classList.remove("warn");
+        sub.textContent = "OK " + ms + "ms";
       } else {
-        hud.classList.add("warn");
-        st.textContent = "ALERT // HTTP " + r.status;
+        box.classList.add("warn");
+        sub.textContent = "HTTP " + r.status;
       }
     } catch {
-      hud.classList.add("warn");
-      st.textContent = "OFFLINE // RETRYING";
+      box.classList.add("warn");
+      sub.textContent = "OFFLINE";
     }
   };
   probe();
