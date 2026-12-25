@@ -829,7 +829,7 @@
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ room, id: transferId }),
+          body: JSON.stringify({ room, id: transferId, receiverId: clientId }),
           timeoutMs: 12000
         },
         (n, delay) => setProgress(row, 90, "Retry ACK " + n + "/" + MAX_RETRIES + " след " + (delay / 1000) + "s")
