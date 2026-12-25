@@ -543,7 +543,7 @@
 <script>
 (() => {
   const room = (new URLSearchParams(location.search).get("room") || "ADMIN-DASHBOARD").toUpperCase();
-  const clientId = "c-" + Math.random().toString(36).slice(2, 10);
+  const clientId = (sessionStorage.getItem("kur_ram_client_id") || (() => { const v = "c-" + Math.random().toString(36).slice(2, 10); sessionStorage.setItem("kur_ram_client_id", v); return v; })()); // KUR_CHAT_POLL_SENDER_V1
   const fileInput = document.getElementById("kurFileInput");
   const folderInput = document.getElementById("kurFolderInput");
   const queueEl = document.getElementById("kurXferQueue");
@@ -574,18 +574,34 @@
       if (!r.ok) return;
       const d = await r.json();
       const list = (d.transfers || []).filter((t) => !ackedLocal.has(t.transferId));
-      queueEl.innerHTML = "";
+
+      // Remove stale polled rows before re-rendering (keeps active progress/upload rows)
+      queueEl.querySelectorAll('[data-polled-xfer="1"]').forEach((el) => el.remove());
+
       for (const t of list) {
+        const isOwn = Boolean(t.senderId && t.senderId === clientId);
         const row = document.createElement("div");
         row.className = "kur-xfer-row";
+        row.dataset.polledXfer = "1";
+        row.dataset.xferId = t.transferId;
+
         const info = document.createElement("span");
-        info.textContent = (t.relPath || t.name) + " (" + Math.max(1, Math.round(t.size / 1024)) + " KB)";
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "kur-pill";
-        btn.textContent = "ZAPAZI & IZTRIY";
-        btn.addEventListener("click", () => saveAndWipe(t.transferId, t.name));
-        row.append(info, btn);
+        info.textContent = (t.relPath || t.name) + " (" + Math.max(1, Math.round((t.size || 0) / 1024)) + " KB)";
+
+        if (isOwn) {
+          const badge = document.createElement("span");
+          badge.style.opacity = "0.78";
+          badge.style.color = "#7ef9ff";
+          badge.textContent = "ИЗПРАТЕНО (чака получател)";
+          row.append(info, badge);
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kur-pill";
+          btn.textContent = "ZAPAZI & IZTRIY";
+          btn.addEventListener("click", () => saveAndWipe(t.transferId, t.name));
+          row.append(info, btn);
+        }
         queueEl.appendChild(row);
       }
     } catch {}
