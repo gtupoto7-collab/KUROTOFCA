@@ -1571,6 +1571,38 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+
+<!-- KUR_EMBLEM_SWING_V1 -->
+<style>
+  @keyframes kurEmblemSwing {
+    0%   { transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+    50%  { transform: translate(-50%, -50%) rotate(10deg) scale(1.04); }
+    100% { transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+  }
+  .kur-emblem-hit {
+    position: fixed;
+    left: 50%;
+    top: 56%;
+    width: 215px;
+    height: 215px;
+    z-index: 55;
+    border-radius: 26px;
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.3), inset 0 0 16px rgba(255, 0, 122, 0.2);
+    background: transparent;
+    cursor: pointer;
+    animation: kurEmblemSwing 2.2s ease-in-out infinite;
+    transform-origin: center;
+  }
+</style>
+<script>
+(() => {
+  const link = document.querySelector(".kur-emblem-hit");
+  if (!link) return;
+  link.setAttribute("href", "/access.html");
+})();
+</script>
+
 </body>
 </html>
 
