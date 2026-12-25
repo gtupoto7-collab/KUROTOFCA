@@ -158,4 +158,59 @@
 
   renderRooms();
   checkServer();
+
+// KUR_ADMIN_ECONOMY_UI_V1
+(async () => {
+  const payBox = document.getElementById("paymentsData");
+  if (!payBox) return;
+  try {
+    const r = await fetch("/api/rooms/economy", { credentials: "same-origin", cache: "no-store" });
+    if (!r.ok) return;
+    const data = await r.json();
+    const t2 = data.pricing.tiers.T2.rentEurPerDay;
+    const t3 = data.pricing.tiers.T3.rentEurPerDay;
+    const t1Buy = data.pricing.tiers.T1.buyEur;
+    const t2Buy = data.pricing.tiers.T2.buyEur;
+
+    payBox.className = "";
+    payBox.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
+        <div class="room"><strong>ROOM (T1)</strong><span>Pokupka: ${t1Buy} EUR</span><small>Sublease/Resale: 90% sobstvenik / 10% firma</small></div>
+        <div class="room"><strong>VAULT (T2)</strong><span>Naem: ${t2} EUR/den · Pokupka: ${t2Buy} EUR</span><small>Sublease/Resale: 90% sobstvenik / 10% firma</small></div>
+        <div class="room"><strong>TOPSEC (T3)</strong><span>Naem: ${t3} EUR/den · DOC+VERIFY</span><small>Sublease/Resale: 90% sobstvenik / 10% firma</small></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input id="ecoRoomId" placeholder="VAULT-01 / TOPSEC-01 / ROOM-01" style="padding:8px;border-radius:8px;border:1px solid #555;background:#090611;color:#fff;">
+        <input id="ecoDays" type="number" min="1" max="365" value="1" style="width:80px;padding:8px;border-radius:8px;border:1px solid #555;background:#090611;color:#fff;">
+        <input id="ecoDoc" placeholder="Doc ref (za TOPSEC)" style="padding:8px;border-radius:8px;border:1px solid #555;background:#090611;color:#fff;">
+        <button id="ecoBuyBtn" class="action-btn" type="button">KUPI / PREPRODAY</button>
+        <button id="ecoRentBtn" class="action-btn" type="button">PUSNI POD NAEM</button>
+      </div>
+      <pre id="ecoOut" style="margin-top:12px;padding:10px;border-radius:8px;background:#05030c;color:#9efaff;white-space:pre-wrap;"></pre>
+    `;
+
+    const out = document.getElementById("ecoOut");
+    document.getElementById("ecoBuyBtn")?.addEventListener("click", async () => {
+      const roomId = document.getElementById("ecoRoomId").value.trim().toUpperCase();
+      const ownershipDocRef = document.getElementById("ecoDoc").value.trim();
+      const res = await fetch("/api/rooms/buy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomId, buyerTag: "ADMIN-PANEL", ownershipDocRef })
+      });
+      out.textContent = JSON.stringify(await res.json(), null, 2);
+    });
+    document.getElementById("ecoRentBtn")?.addEventListener("click", async () => {
+      const roomId = document.getElementById("ecoRoomId").value.trim().toUpperCase();
+      const days = Number(document.getElementById("ecoDays").value || 1);
+      const res = await fetch("/api/rooms/rent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomId, days, renterTag: "ADMIN-PANEL" })
+      });
+      out.textContent = JSON.stringify(await res.json(), null, 2);
+    });
+  } catch {}
+})();
+
 })();

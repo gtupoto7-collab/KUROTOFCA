@@ -860,3 +860,104 @@ app.post("/api/session/bind", (req, res) => {
 app.post("/api/admin/logout", (req, res) => {
   res.status(200).json({ ok: true, ts: Date.now() });
 });
+
+// KUR_ROOM_ECONOMY_V1
+const ROOM_ECONOMY_PRICING = {
+  currency: "EUR",
+  ownerShare: 0.90,
+  platformFee: 0.10,
+  tiers: {
+    T1: { label: "ROOM", buyEur: 70, rentEurPerDay: null, requiresDoc: false },
+    T2: { label: "VAULT", buyEur: 185, rentEurPerDay: 2.50, requiresDoc: false },
+    T3: { label: "TOPSEC", buyEur: null, rentEurPerDay: 3.50, requiresDoc: true }
+  }
+};
+const ROOM_OWNERSHIP = new Map();
+const ROOM_RENTALS = new Map();
+
+function getRoomTier(roomId) {
+  const id = String(roomId || "").toUpperCase();
+  if (id.startsWith("VAULT-")) return "T2";
+  if (id.startsWith("TOPSEC-")) return "T3";
+  return "T1";
+}
+
+function splitEconomy(amountEur) {
+  const gross = Number(amountEur || 0);
+  const platformEur = Number((gross * 0.10).toFixed(2));
+  const ownerEur = Number((gross - platformEur).toFixed(2));
+  return { grossEur: gross, ownerEur, platformEur, split: "90/10" };
+}
+
+app.get("/api/rooms/economy", (req, res) => {
+  const rooms = [];
+  for (let i = 1; i <= 20; i++) rooms.push("ROOM-" + String(i).padStart(2, "0"));
+  for (let i = 1; i <= 14; i++) rooms.push("VAULT-" + String(i).padStart(2, "0"));
+  for (let i = 1; i <= 15; i++) rooms.push("TOPSEC-" + String(i).padStart(2, "0"));
+
+  const items = rooms.map((roomId) => {
+    const tier = getRoomTier(roomId);
+    const cfg = ROOM_ECONOMY_PRICING.tiers[tier];
+    const owner = ROOM_OWNERSHIP.get(roomId) || null;
+    const rental = ROOM_RENTALS.get(roomId) || null;
+    return {
+      roomId,
+      tier,
+      buyEur: cfg.buyEur,
+      rentEurPerDay: cfg.rentEurPerDay,
+      requiresDoc: cfg.requiresDoc,
+      owner,
+      rentalActive: Boolean(rental && rental.expiresAt > Date.now()),
+      rentalExpiresAt: rental ? rental.expiresAt : null
+    };
+  });
+  res.json({ ok: true, pricing: ROOM_ECONOMY_PRICING, items });
+});
+
+app.post("/api/rooms/buy", (req, res) => {
+  const { roomId, buyerTag, ownershipDocRef } = req.body || {};
+  const id = String(roomId || "").trim().toUpperCase();
+  const tier = getRoomTier(id);
+  const cfg = ROOM_ECONOMY_PRICING.tiers[tier];
+  if (cfg.requiresDoc && !String(ownershipDocRef || "").trim()) {
+    return res.status(400).json({ ok: false, error: "DOC_REQUIRED_FOR_TOPSEC" });
+  }
+  const existing = ROOM_OWNERSHIP.get(id);
+  const priceEur = existing ? existing.resalePriceEur : cfg.buyEur;
+  const split = existing ? splitEconomy(priceEur) : { grossEur: priceEur, ownerEur: 0, platformEur: priceEur, split: "PLATFORM_INIT" };
+
+  const record = {
+    ownerTag: String(buyerTag || "ANON").slice(0, 40),
+    boughtAt: Date.now(),
+    buyEur: priceEur,
+    resalePriceEur: cfg.buyEur || priceEur,
+    canSublease: true,
+    docRef: String(ownershipDocRef || "").slice(0, 80)
+  };
+  ROOM_OWNERSHIP.set(id, record);
+  res.json({ ok: true, roomId: id, tier, action: existing ? "RESALE" : "BUY", split, owner: record });
+});
+
+app.post("/api/rooms/rent", (req, res) => {
+  const { roomId, days, renterTag } = req.body || {};
+  const id = String(roomId || "").trim().toUpperCase();
+  const tier = getRoomTier(id);
+  const cfg = ROOM_ECONOMY_PRICING.tiers[tier];
+  if (!cfg.rentEurPerDay) {
+    return res.status(400).json({ ok: false, error: "DAILY_RENT_NOT_CONFIGURED_FOR_T1" });
+  }
+  const d = Math.max(1, Math.min(365, Number(days || 1)));
+  const grossEur = Number((d * cfg.rentEurPerDay).toFixed(2));
+  const owner = ROOM_OWNERSHIP.get(id);
+  const split = owner ? splitEconomy(grossEur) : { grossEur, ownerEur: 0, platformEur: grossEur, split: "PLATFORM_DIRECT" };
+
+  const rental = {
+    renterTag: String(renterTag || "ANON").slice(0, 40),
+    days: d,
+    expiresAt: Date.now() + d * 86400000,
+    grossEur,
+    split
+  };
+  ROOM_RENTALS.set(id, rental);
+  res.json({ ok: true, roomId: id, tier, rental });
+});
