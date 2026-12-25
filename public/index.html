@@ -1603,6 +1603,113 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+
+<!-- KUR_GAS_MASK_SKULLS_V1 -->
+<style>
+  @keyframes kurSkullPulseBlue {
+    0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px #00e5ff); }
+    50%      { transform: translateY(-4px) scale(1.12); filter: drop-shadow(0 0 18px #00e5ff); }
+  }
+  @keyframes kurSkullPulseRed {
+    0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px #ff004c); }
+    50%      { transform: translateY(-4px) scale(1.12); filter: drop-shadow(0 0 18px #ff004c); }
+  }
+  @keyframes kurSkullPulseGreen {
+    0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px #39ff14); }
+    50%      { transform: translateY(-4px) scale(1.12); filter: drop-shadow(0 0 18px #39ff14); }
+  }
+  .kur-gasmask-hub {
+    position: fixed;
+    right: 16px;
+    top: 14px;
+    z-index: 75;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: rgba(8, 12, 24, 0.84);
+    border: 1px solid rgba(0, 229, 255, 0.65);
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.25);
+  }
+  .kur-skulls-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .kur-skull-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    text-decoration: none;
+    font: 800 10px/1 monospace;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    background: rgba(12, 18, 34, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transition: transform 0.15s ease;
+  }
+  .kur-skull-btn:hover { transform: scale(1.07); }
+  .kur-skull-blue  { border-color: #00e5ff; animation: kurSkullPulseBlue 1.8s ease-in-out infinite; }
+  .kur-skull-red   { border-color: #ff004c; animation: kurSkullPulseRed 1.8s ease-in-out infinite 0.3s; }
+  .kur-skull-green { border-color: #39ff14; animation: kurSkullPulseGreen 1.8s ease-in-out infinite 0.6s; }
+  @media (max-width: 768px) {
+    .kur-gasmask-hub {
+      top: auto;
+      bottom: 72px;
+      right: 10px;
+      padding: 6px 8px;
+    }
+    .kur-skull-btn { font-size: 9px; padding: 4px 6px; }
+  }
+</style>
+<nav class="kur-gasmask-hub" aria-label="Neon Skull Access">
+  <div class="kur-skulls-row">
+    <a class="kur-skull-btn kur-skull-blue" href="/access.html?tab=login" title="Вход">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="11" r="7" fill="#00e5ff" fill-opacity="0.25" stroke="#00e5ff" stroke-width="2"/>
+        <circle cx="9.5" cy="10.5" r="1.6" fill="#00e5ff"/>
+        <circle cx="14.5" cy="10.5" r="1.6" fill="#00e5ff"/>
+        <path d="M9.5 16.5H14.5M10.5 16.5V19.5M13.5 16.5V19.5" stroke="#00e5ff" stroke-width="1.8"/>
+      </svg>
+      <span>VHOD</span>
+    </a>
+    <a class="kur-skull-btn kur-skull-red" href="/access.html?tab=register" title="Регистрация">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="11" r="7" fill="#ff004c" fill-opacity="0.25" stroke="#ff004c" stroke-width="2"/>
+        <circle cx="9.5" cy="10.5" r="1.6" fill="#ff004c"/>
+        <circle cx="14.5" cy="10.5" r="1.6" fill="#ff004c"/>
+        <path d="M9.5 16.5H14.5M10.5 16.5V19.5M13.5 16.5V19.5" stroke="#ff004c" stroke-width="1.8"/>
+      </svg>
+      <span>REG</span>
+    </a>
+    <a class="kur-skull-btn kur-skull-green" href="/access.html?tab=key" title="Ключ / Стая">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="11" r="7" fill="#39ff14" fill-opacity="0.25" stroke="#39ff14" stroke-width="2"/>
+        <circle cx="9.5" cy="10.5" r="1.6" fill="#39ff14"/>
+        <circle cx="14.5" cy="10.5" r="1.6" fill="#39ff14"/>
+        <path d="M9.5 16.5H14.5M10.5 16.5V19.5M13.5 16.5V19.5" stroke="#39ff14" stroke-width="1.8"/>
+      </svg>
+      <span>KEY</span>
+    </a>
+  </div>
+</nav>
+<script>
+(() => {
+  // Скрива стари дублиращи се бутони върху герба, ако са били инжектирани като overlay линкове
+  document.querySelectorAll("a, button").forEach((el) => {
+    if (el.closest(".kur-gasmask-hub") || el.classList.contains("kur-emblem-hit")) return;
+    const t = (el.textContent || "").trim().toUpperCase();
+    if ((t === "VHOD" || t === "REG" || t === "KEY" || t === "ВХОД" || t === "РЕГИСТРАЦИЯ") && el.closest(".kur-badge-overlay")) {
+      el.style.display = "none";
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
 
