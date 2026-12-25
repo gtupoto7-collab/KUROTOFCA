@@ -1,1936 +1,495 @@
-<link rel="stylesheet" href="/css/darkwebarmy-pro.css">
 <!DOCTYPE html>
 <html lang="bg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>КУР ОТ ОВЦА</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08040e">
+<title>КУР ОТ ОВЦА | Anonymous Secret Chat</title>
+
 <style>
-  :root {
-    --bg: #030305;
-    --panel: rgba(9, 6, 12, 0.72);
-    --crimson: #ff084a;
-    --crimson-glow: rgba(255, 8, 74, 0.42);
-    --line: rgba(255, 8, 74, 0.58);
-    --text: #f7f7fb;
-    --dim: #a48a95;
+:root {
+  color-scheme: dark;
+  --red: #ff174f;
+  --purple: #a855f7;
+  --blue: #38bdf8;
+  --green: #34d399;
+  --text: #f8fafc;
+  --muted: #b6b4c5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: #050309;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 16px;
+  overflow-x: hidden;
+}
+
+.background {
+  position: fixed;
+  inset: -5%;
+  z-index: -2;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3,2,8,.48),
+      rgba(3,2,8,.84)
+    ),
+    url("/bg-kurotofca.jpeg") center/cover no-repeat;
+  animation: backgroundMove 20s ease-in-out infinite alternate;
+}
+
+@keyframes backgroundMove {
+  from {
+    transform: scale(1.05) rotate(-1deg);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(255, 8, 74, 0.2), transparent 55%),
-      linear-gradient(180deg, #060308 0%, var(--bg) 100%);
-    color: var(--text);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    height: 100dvh;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 1600px;
-  }
-
-  /* 3D-BG-START */
-  .bg-3d-wrap {
-    position: fixed;
-    inset: -12%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 1100px;
-    pointer-events: none;
-    z-index: 0;
-    overflow: visible;
-  }
-  .bg-3d-card {
-    width: min(132vw, 1520px);
-    height: min(118vh, 960px);
-    background: #050308 url("/dark.png?v=clean") center / contain no-repeat;
-    background-color: #050308;
-    opacity: 0.92;
-    filter: saturate(1.75) contrast(1.38) brightness(1.18) drop-shadow(0 0 38px rgba(255, 8, 74, 0.45));
-    border-radius: 28px;
-    transform-style: preserve-3d;
-    animation: spin3dBrutal 18s ease-in-out infinite;
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-  @keyframes spin3dBrutal {
-    0%   { transform: translate3d(0, 2vh, -140px) rotateX(12deg) rotateY(-28deg) scale(1.06); }
-    25%  { transform: translate3d(0, 6vh, -90px)  rotateX(18deg) rotateY(16deg)  scale(1.14); }
-    50%  { transform: translate3d(0, 10vh, -120px) rotateX(10deg) rotateY(32deg)  scale(1.10); }
-    75%  { transform: translate3d(0, 5vh, -95px)  rotateX(20deg) rotateY(-14deg) scale(1.15); }
-    100% { transform: translate3d(0, 2vh, -140px) rotateX(12deg) rotateY(-28deg) scale(1.06); }
-  }
-  /* 3D-BG-END */
-
-  .floor {
-    position: fixed;
-    inset: -60%;
-    background-image:
-      linear-gradient(to right, rgba(255, 8, 74, 0.14) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 8, 74, 0.14) 1px, transparent 1px);
-    background-size: 56px 56px;
-    transform: rotateX(68deg);
-    animation: floorScroll 10s linear infinite;
-    pointer-events: none;
-    mask-image: radial-gradient(circle at 50% 55%, #000 18%, transparent 72%);
-    -webkit-mask-image: radial-gradient(circle at 50% 55%, #000 18%, transparent 72%);
-    z-index: 1;
-  }
-  @keyframes floorScroll {
-    from { background-position: 0 0; }
-    to { background-position: 0 56px; }
-  }
-
-  .core {
-    position: fixed;
-    width: 620px;
-    height: 620px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 8, 74, 0.16) 0%, transparent 70%);
-    filter: blur(28px);
-    pointer-events: none;
-    transform: translateZ(-200px);
-    z-index: 1;
-  }
-
-  .shell {
-    position: relative;
-    z-index: 2;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    box-shadow:
-      0 28px 90px rgba(0, 0, 0, 0.85),
-      0 0 48px var(--crimson-glow),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    transform-style: preserve-3d;
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .shell::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 22px;
-    padding: 1px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.22), transparent 35%, transparent 65%, rgba(255,8,74,0.55));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  #gate {
-    width: min(94vw, 460px);
-    padding: 36px 28px;
-    text-align: center;
-    background: rgba(8, 5, 12, 0.24) !important;
-    backdrop-filter: blur(4px) saturate(1.25);
-    -webkit-backdrop-filter: blur(4px) saturate(1.25);
-    border-color: rgba(255, 8, 74, 0.42);
-    box-shadow:
-      0 18px 55px rgba(0, 0, 0, 0.45),
-      0 0 28px rgba(255, 8, 74, 0.28);
-  }
-  #gate h1 {
-    font-size: 1.06rem;
-    font-weight: 900;
-    letter-spacing: 2.2px;
-    line-height: 1.35;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    color: #c9a6ff;
-    background: rgba(10, 4, 20, 0.84);
-    border: 1px solid rgba(155, 77, 255, 0.65);
-    text-shadow: 0 0 10px #7a1fff, 0 0 24px rgba(122, 31, 255, 0.9), 0 2px 4px #05020a;
-    box-shadow: 0 0 24px rgba(112, 24, 255, 0.35);
-  }
-  #gate .field {
-    background: rgba(6, 4, 10, 0.42);
-    border-color: rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(4px);
-  }
-  #gate .btn-primary {
-    background: linear-gradient(135deg, rgba(255, 27, 91, 0.84), rgba(158, 0, 45, 0.84));
-    box-shadow: 0 8px 26px rgba(255, 8, 74, 0.35);
-  }
-      .gate-note {
-    margin-top: 12px;
-    padding: 10px 13px;
-    border-radius: 10px;
-    font-size: 0.98rem;
-    font-weight: 900;
-    letter-spacing: 0.9px;
-    line-height: 1.38;
-    text-transform: uppercase;
-    color: #b78cff;
-    background: rgba(9, 3, 18, 0.9);
-    border: 1.5px solid rgba(138, 43, 226, 0.82);
-    text-shadow: 0 0 9px #6a0dad, 0 0 22px rgba(138, 43, 226, 0.95), 0 2px 4px #040108;
-    box-shadow: 0 0 24px rgba(96, 16, 196, 0.45), inset 0 0 14px rgba(96, 16, 196, 0.22);
-  }
-    #orbotNote {
-    margin-top: 12px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1.5px solid rgba(255, 42, 108, 0.92);
-    background: linear-gradient(180deg, rgba(16, 3, 10, 0.92), rgba(5, 2, 6, 0.94));
-    color: #ffffff;
-    font-size: 1.02rem;
-    font-weight: 800;
-    line-height: 1.42;
-    letter-spacing: 0.4px;
-    text-shadow: 0 0 12px rgba(255, 8, 74, 0.95), 0 0 26px rgba(255, 27, 91, 0.65), 0 2px 4px #000;
-    box-shadow: 0 0 28px rgba(255, 8, 74, 0.5), inset 0 0 16px rgba(255, 8, 74, 0.2);
-  }
-  #err { color: #ff5c8a; font-size: 0.82rem; margin-top: 12px; min-height: 18px; }
-
-  #chat {
-    display: none;
-    width: min(96vw, 940px);
-    height: 90dvh;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  #topBar {
-    height: 62px;
-    padding: 0 22px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    background: linear-gradient(90deg, rgba(255, 8, 74, 0.14), transparent 60%);
-  }
-  .brand {
-    font-size: 0.98rem;
-    font-weight: 700;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    text-shadow: 0 0 18px rgba(255, 8, 74, 0.7);
-  }
-  .top-actions { display: flex; align-items: center; gap: 10px; }
-  #nickInput {
-    width: 132px;
-    padding: 8px 12px;
-    font-size: 0.82rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-  }
-  #clearBtn {
-    padding: 8px 15px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 8, 74, 0.55);
-    background: rgba(255, 8, 74, 0.12);
-    color: #ffd6e2;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
-  #clearBtn:hover {
-    background: rgba(255, 8, 74, 0.28);
-    border-color: var(--crimson);
-  }
-
-  .skull-layer {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 0;
-    opacity: 0.24;
-  }
-  .skull-layer svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  #stream {
-    position: relative;
-    flex: 1;
-    padding: 24px 26px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    scroll-behavior: smooth;
-    background:
-      radial-gradient(circle at 50% 45%, rgba(255, 8, 74, 0.08), rgba(4, 3, 7, 0.78) 72%);
-  }
-  #stream > * {
-    position: relative;
-    z-index: 1;
-  }
-  .bubble {
-    max-width: 72%;
-    padding: 12px 16px;
-    border-radius: 16px;
-    background: rgba(12, 8, 16, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-    animation: rise 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    word-break: break-word;
-    backdrop-filter: blur(6px);
-  }
-  .bubble.mine {
-    align-self: flex-end;
-    background: linear-gradient(145deg, rgba(255, 8, 74, 0.36), rgba(110, 0, 34, 0.65));
-    border-color: rgba(255, 8, 74, 0.72);
-    box-shadow: 0 12px 32px rgba(255, 8, 74, 0.24);
-  }
-  .who {
-    font-size: 0.68rem;
-    letter-spacing: 1.5px;
-    color: var(--dim);
-    margin-bottom: 5px;
-    text-transform: uppercase;
-  }
-  .txt { font-size: 0.96rem; line-height: 1.45; }
-  .note {
-    align-self: center;
-    font-size: 0.7rem;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: rgba(255, 130, 168, 0.75);
-    padding: 6px 0;
-  }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(12px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  #dock {
-    padding: 14px 18px;
-    display: flex;
-    gap: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba(3, 3, 6, 0.85);
-  }
-  #msgInput { flex: 1; }
-  #sendBtn { padding: 0 26px; font-size: 0.84rem; }
-
-  /* MOBILE-3D-TOP-START */
-  .gate-3d-mini {
-    display: none;
-  }
-  @media (max-width: 760px) {
-    body {
-      overflow-y: auto;
-      align-items: flex-start;
-      padding: 16px 0 28px;
-    }
-    .bg-3d-wrap {
-      opacity: 0.35;
-      inset: -25%;
-    }
-    #gate {
-      width: min(94vw, 420px);
-      padding: 18px 16px;
-      margin: auto;
-    }
-    .gate-3d-mini {
-      display: block;
-      width: 100%;
-      height: 132px;
-      margin-bottom: 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 27, 91, 0.65);
-      background: #06030c url("/dark.png?v=mob") center / cover no-repeat;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 22px rgba(255, 8, 74, 0.45);
-      transform-style: preserve-3d;
-      animation: spinMini3d 9s ease-in-out infinite;
-    }
-    @keyframes spinMini3d {
-      0%   { transform: perspective(700px) rotateY(-14deg) rotateX(6deg) scale(1.01); }
-      50%  { transform: perspective(700px) rotateY(14deg)  rotateX(-4deg) scale(1.04); }
-      100% { transform: perspective(700px) rotateY(-14deg) rotateX(6deg) scale(1.01); }
-    }
-    #gate h1 {
-      font-size: 0.94rem;
-      margin-bottom: 12px;
-      padding: 7px 10px;
-    }
-    .gate-note, #orbotNote {
-      font-size: 0.82rem !important;
-      padding: 8px 10px !important;
-      line-height: 1.32 !important;
-      margin-top: 9px !important;
-    }
-  }
-  /* MOBILE-3D-TOP-END */
-
-  /* ANDROID-CENTER-FIX-START */
-  html, body {
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-  @media (max-width: 760px) {
-    body {
-      display: block !important;
-      min-height: 100dvh;
-      height: auto !important;
-      overflow-y: auto !important;
-      padding: 16px 12px 32px !important;
-      perspective: none !important;
-    }
-    .bg-3d-wrap {
-      inset: 0 !important;
-      width: 100vw !important;
-      height: 100dvh !important;
-      opacity: 0.22 !important;
-      perspective: none !important;
-      overflow: hidden !important;
-    }
-    .bg-3d-card {
-      width: 100% !important;
-      height: 100% !important;
-      border-radius: 0 !important;
-      animation: none !important;
-      transform: none !important;
-      filter: saturate(1.4) contrast(1.2) brightness(0.85) !important;
-    }
-    #gate {
-      position: relative !important;
-      z-index: 5 !important;
-      width: 100% !important;
-      max-width: 430px !important;
-      margin: 0 auto !important;
-      padding: 16px 14px !important;
-      left: auto !important;
-      right: auto !important;
-      transform: none !important;
-    }
-    .gate-3d-mini {
-      width: 100% !important;
-      height: 148px !important;
-      margin-bottom: 14px !important;
-    }
-    #gate .field,
-    #gate .btn-primary {
-      width: 100% !important;
-    }
-  }
-  /* ANDROID-CENTER-FIX-END */
-
-
-</style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<style id="kuroForceFullFraming">
-  body::before {
-    inset: 0 !important;
-    background-size: contain !important;
-    background-position: center center !important;
-    background-repeat: no-repeat !important;
-    transform-origin: center center !important;
-  }
-  #kuroCertVerifyBox, #kuroDemoBox {
-    position: relative !important;
-    z-index: 5 !important;
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-</style>
-
-
-<style id="kuroFullBleedSingleKeyStyle">
-  html, body {
-    margin: 0;
-    padding: 0;
-    min-height: 100dvh;
-    width: 100%;
-    background: #05040b;
-    overflow-x: hidden;
-  }
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 16px;
-    box-sizing: border-box;
-    position: relative;
-  }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: -10%;
-    z-index: 0;
-    background-image: url("/bg-kurotofca.jpeg");
-    background-position: center center;
-    background-size: cover !important;
-    background-repeat: no-repeat;
-    filter: contrast(1.12) saturate(1.18) brightness(0.76);
-    transform-origin: center center;
-    animation: kuroBleedSwing 12s ease-in-out infinite alternate;
-    pointer-events: none;
-  }
-  @keyframes kuroBleedSwing {
-    0%   { transform: translateX(-2.5%) rotate(-1.5deg) scale(1.08); }
-    50%  { transform: translateX(0%)    rotate(0deg)    scale(1.10); }
-    100% { transform: translateX(2.5%)  rotate(1.5deg)  scale(1.08); }
-  }
-  #kuroSingleKeyBox, #kuroDemoBox {
-    position: relative;
-    z-index: 5;
-    width: min(460px, 94vw) !important;
-    max-width: 460px !important;
-    margin: 0 auto !important;
-    box-sizing: border-box !important;
-  }
-  #kuroDemoBox {
-    border: 1.5px solid #38bdf8 !important;
-    box-shadow: 0 0 26px rgba(56, 189, 248, 0.42) !important;
-  }
-  #kuroDemoBox button { width: 100% !important; box-sizing: border-box !important; }
-</style>
-
-<script>
-(function() {
-  const pkInp = document.getElementById("directPkInput");
-  const vkInp = document.getElementById("directVerifInput");
-  const enterBtn = document.getElementById("directPairEnterBtn");
-  const st = document.getElementById("directPairStatus");
-
-  async function enterPair() {
-    const personalKey = (pkInp?.value || "").trim().toUpperCase();
-    const verifCode = (vkInp?.value || "").trim().toUpperCase();
-    if (!personalKey || !verifCode) {
-      if (st) st.textContent = "Вкарай и Personal Key, и Verification код.";
-      return;
-    }
-
-    let roomHint = "";
-    try {
-      const r = await fetch("/api/pair/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ personalKey, verifCode })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!j.ok) {
-        if (st) st.textContent = "Невалидни или невързани кодове в RAM.";
-        return;
-      }
-      roomHint = j.roomId || "";
-    } catch (_) {
-      if (st) st.textContent = "Няма връзка със сървъра.";
-      return;
-    }
-
-    sessionStorage.setItem("kurotofca_pk", personalKey);
-    sessionStorage.setItem("kurotofca_vk", verifCode);
-    if (roomHint) sessionStorage.setItem("kurotofca_room", roomHint);
-
-    const qs = new URLSearchParams({ pk: personalKey, vk: verifCode });
-    if (roomHint) qs.set("room", roomHint);
-    location.href = "/chat.html?" + qs.toString();
-  }
-
-  enterBtn?.addEventListener("click", enterPair);
-  pkInp?.addEventListener("keydown", (e) => { if (e.key === "Enter") enterPair(); });
-  vkInp?.addEventListener("keydown", (e) => { if (e.key === "Enter") enterPair(); });
-})();
-</script>
-
-
-<div id="kuroOfficialErr" class="kuro-official-err"></div>
-  </div>
-</div>
-
-<script>
-(function() {
-  const inp = document.getElementById("kuroOfficialInput");
-  const btn = document.getElementById("kuroOfficialEnter");
-  const err = document.getElementById("kuroOfficialErr");
-
-  async function submitOfficial() {
-    const val = (inp && inp.value || "").trim();
-    if (kuroTryAdminFast(val)) return;
-    if (!val) {
-      if (err) err.textContent = "Вкарай кода за старт.";
-      return;
-    }
-    document.querySelectorAll("input").forEach((el) => {
-      if (el !== inp && el.type !== "hidden") el.value = val;
-    });
-    sessionStorage.setItem("kurotofca_pass", val);
-
-    if (/^KUR-[A-Z0-9]{8}$/i.test(val)) {
-      const r = await fetch("/api/invite/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: val.toUpperCase() })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!j.ok) {
-        if (err) err.textContent = "Невалиден или изтекъл код.";
-        return;
-      }
-      sessionStorage.setItem("kurotofca_invite", val.toUpperCase());
-      location.href = "/chat.html?invite=" + encodeURIComponent(val.toUpperCase());
-      return;
-    }
-
-    const legacyBtn = Array.from(document.querySelectorAll("button")).find(
-      (b) => b !== btn && /enter|start|login|вход/i.test(b.textContent || "")
-    );
-    if (legacyBtn) legacyBtn.click();
-    else location.href = "/chat.html";
-  }
-
-  btn?.addEventListener("click", submitOfficial);
-  inp?.addEventListener("keydown", (e) => { if (e.key === "Enter") submitOfficial(); });
-})();
-</script>
-
-
-
-  <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
-</div>
-<script>
-async function kuroDemoSpawn() {
-  const st = document.getElementById("kuroDemoStatus");
-  const btn = document.getElementById("kuroDemoBtn");
-  if (btn) btn.disabled = true;
-  if (st) st.textContent = "Генерирам самостоятелен тест токен...";
-  try {
-    const r = await fetch("/api/demo/spawn", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || "DEMO_FAIL");
-    sessionStorage.setItem("kurotofca_demo_token", j.demoToken);
-    sessionStorage.setItem("kurotofca_demo_invite", j.inviteCode);
-    location.href = "/chat.html?mode=demo&room=" + encodeURIComponent(j.roomId) + "&invite=" + encodeURIComponent(j.inviteCode);
-  } catch (e) {
-    if (st) st.textContent = "Грешка при тест стаята: " + e.message;
-    if (btn) btn.disabled = false;
+  to {
+    transform: scale(1.13) rotate(1deg);
   }
 }
-document.addEventListener("DOMContentLoaded", () => {
-  const b = document.getElementById("kuroDemoBtn");
-  if (b) b.addEventListener("click", kuroDemoSpawn);
+
+.glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 20% 25%,
+      rgba(255,0,70,.16),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 80% 75%,
+      rgba(130,0,255,.18),
+      transparent 45%
+    );
+}
+
+.container {
+  width: min(1100px, 100%);
+  text-align: center;
+}
+
+.logo {
+  font-size: clamp(30px, 6vw, 62px);
+  font-weight: 1000;
+  letter-spacing: 3px;
+  color: #fff;
+  text-shadow:
+    0 0 18px var(--red),
+    0 0 45px rgba(255,0,70,.7);
+}
+
+.subtitle {
+  margin: 12px 0 34px;
+  color: #d8b4fe;
+  font-size: 14px;
+  letter-spacing: 3px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 20px;
+}
+
+.card {
+  background: rgba(8,7,19,.78);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 22px;
+  padding: 28px 22px;
+  min-width: 0;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  transition: transform .25s, box-shadow .25s;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+.card.free {
+  border-color: rgba(56,189,248,.6);
+}
+
+.card.private {
+  border-color: rgba(255,23,79,.7);
+}
+
+.card.premium {
+  border-color: rgba(168,85,247,.8);
+}
+
+.icon {
+  font-size: 43px;
+  margin-bottom: 14px;
+}
+
+.card h2 {
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 62px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 10px;
+  border: 1px solid #4b425b;
+  background: rgba(0,0,0,.55);
+  color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 12px rgba(168,85,247,.3);
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 11px;
+  color: white;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: filter .2s, transform .2s;
+}
+
+button:hover {
+  filter: brightness(1.2);
+}
+
+button:active {
+  transform: scale(.98);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.btn-free {
+  background: linear-gradient(135deg,#0284c7,#0369a1);
+}
+
+.btn-private {
+  background: linear-gradient(135deg,#ff174f,#9f1239);
+}
+
+.btn-premium {
+  background: linear-gradient(135deg,#9333ea,#6d28d9);
+}
+
+.status {
+  margin-top: 12px;
+  min-height: 36px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #fda4af;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  margin-top: 35px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #b5a5c7;
+}
+
+@media(max-width:800px) {
+  .cards {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+    margin: auto;
+  }
+
+  .card p {
+    min-height: auto;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+<link rel="stylesheet" href="/css/kuro-mobile-tabs.css">
+</head>
+
+<body>
+
+<div class="background" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+
+<main class="container">
+
+  <h1 class="logo">КУР ОТ ОВЦА</h1>
+
+  <p class="subtitle">
+    DARKWEBARMY · ANONYMOUS SECRET NETWORK
+  </p>
+
+  <section class="cards" aria-label="Входове">
+
+    <article class="card free">
+      <div class="icon" aria-hidden="true">◇</div>
+      <h2>FREE SECRET CHAT</h2>
+
+      <p>
+        Създай безплатна стая и започни
+        анонимен разговор с псевдоним.
+      </p>
+
+      <form id="freeForm">
+        <input
+          id="freeNick"
+          maxlength="24"
+          placeholder="Твоят псевдоним"
+          aria-label="Псевдоним"
+          autocomplete="nickname"
+          required
+        >
+
+        <button class="btn-free" type="submit">
+          СЪЗДАЙ БЕЗПЛАТНА СТАЯ
+        </button>
+      </form>
+
+      <div class="status" id="freeStatus" role="status"></div>
+    </article>
+
+    <article class="card private">
+      <div class="icon" aria-hidden="true">⬡</div>
+      <h2>PRIVATE SECRET CHAT</h2>
+
+      <p>
+        Влез в частна стая чрез
+        персонален ключ за достъп.
+      </p>
+
+      <form id="privateForm">
+        <input
+          id="privateKey"
+          type="password"
+          maxlength="128"
+          placeholder="Personal Key"
+          aria-label="Персонален ключ"
+          autocomplete="off"
+          required
+        >
+
+        <button class="btn-private" type="submit">
+          ВЛЕЗ В ЧАСТНА СТАЯ
+        </button>
+      </form>
+
+      <div class="status" id="privateStatus" role="status"></div>
+    </article>
+
+    <article class="card premium">
+      <div class="icon" aria-hidden="true">✦</div>
+      <h2>PREMIUM SECRET CHAT</h2>
+
+      <p>
+        Платени VIP стаи с контролиран
+        достъп и допълнителни функции.
+      </p>
+
+      <form id="premiumForm">
+        <input
+          id="premiumKey"
+          type="password"
+          maxlength="128"
+          placeholder="Premium Access Key"
+          aria-label="Premium ключ"
+          autocomplete="off"
+          required
+        >
+
+        <button class="btn-premium" type="submit">
+          PREMIUM ВХОД
+        </button>
+      </form>
+
+      <div class="status" id="premiumStatus" role="status"></div>
+    </article>
+
+  </section>
+
+  <footer class="footer">
+    RED SOFTWARE TEAM LTD · ADMIRALERROR
+  </footer>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+
+function setStatus(id, message) {
+  $(id).textContent = message;
+}
+
+async function postJSON(endpoint, payload) {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    credentials: "same-origin",
+    cache: "no-store",
+    body: JSON.stringify(payload)
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || data.ok !== true) {
+    throw new Error(
+      response.status === 404
+        ? "API маршрутът не е наличен."
+        : data.error || "Сървърът отказа достъп."
+    );
+  }
+
+  return data;
+}
+
+function safeRoom(roomId) {
+  const room = String(roomId || "");
+
+  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(room)) {
+    throw new Error("Невалиден идентификатор на стая.");
+  }
+
+  return room;
+}
+
+function enterRoom(data, mode) {
+  const room = safeRoom(data.roomId);
+
+  sessionStorage.setItem("kurotofca_room", room);
+  sessionStorage.setItem("kurotofca_tier", data.tier || mode);
+
+  const url = new URL("/chat.html", location.origin);
+  url.searchParams.set("room", room);
+
+  if (mode === "demo") {
+    url.searchParams.set("mode", "demo");
+  }
+
+  location.assign(url.pathname + url.search);
+}
+
+function bindForm(formId, statusId, action) {
+  const form = $(formId);
+  const button = form.querySelector("button");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    button.disabled = true;
+    setStatus(statusId, "Проверка на достъпа...");
+
+    try {
+      await action();
+    } catch (error) {
+      setStatus(statusId, error.message);
+      button.disabled = false;
+    }
+  });
+}
+
+bindForm("freeForm", "freeStatus", async () => {
+  const nickname = $("freeNick").value.trim();
+
+  if (!nickname) {
+    throw new Error("Въведи псевдоним.");
+  }
+
+  const data = await postJSON("/api/demo/spawn", {});
+
+  sessionStorage.setItem("kurotofca_nick", nickname);
+
+  if (data.demoToken) {
+    sessionStorage.setItem(
+      "kurotofca_demo_token",
+      data.demoToken
+    );
+  }
+
+  if (data.inviteCode) {
+    sessionStorage.setItem(
+      "kurotofca_demo_invite",
+      data.inviteCode
+    );
+  }
+
+  enterRoom(data, "demo");
+});
+
+bindForm("privateForm", "privateStatus", async () => {
+  const personalKey = $("privateKey").value.trim();
+
+  if (!personalKey) {
+    throw new Error("Въведи персонален ключ.");
+  }
+
+  const data = await postJSON("/api/key/enter", {
+    personalKey
+  });
+
+  enterRoom(data, "private");
+});
+
+bindForm("premiumForm", "premiumStatus", async () => {
+  const accessKey = $("premiumKey").value.trim();
+
+  if (!accessKey) {
+    throw new Error("Въведи Premium ключ.");
+  }
+
+  const data = await postJSON("/api/premium/enter", {
+    accessKey
+  });
+
+  if (data.premiumActive !== true) {
+    throw new Error("Няма потвърден активен Premium достъп.");
+  }
+
+  enterRoom(data, "premium");
 });
 </script>
 
-
-
-
-
-<div style="font-size:12px;line-height:1.45;color:#e2e8f0;margin-bottom:10px;text-align:center;">
-    След вагинална верификация от овцата, че това е нейният кур, приложението стартира автоматично.
-  </div>
-  <input id="kuroOnlyKeyInput" type="text" autocomplete="off" placeholder="Персонален ключ (ROOM-01..20, VAULT-01..14, TOPSEC-01..15 или личен)" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#090611;color:#fff;font-size:13px;" />
-  <div id="kuroOnlyKeyStatus" style="margin-top:6px;font-size:12px;color:#fda4af;text-align:center;min-height:16px;"></div>
-</div>
-<script>
-(function(){
-  if (window.__kuroSingleKeyBound) return;
-  window.__kuroSingleKeyBound = true;
-
-  const inp = document.getElementById("kuroOnlyKeyInput");
-  const btn = document.getElementById("kuroOnlyKeyBtn");
-  const st  = document.getElementById("kuroOnlyKeyStatus");
-  const qs  = new URLSearchParams(location.search);
-  if (inp && qs.get("pk")) inp.value = qs.get("pk");
-
-  async function runVerify() {
-    const key = inp ? inp.value.trim() : "";
-    if (!key) { st.textContent = "Въведи ключ за верификация."; return; }
-    btn.disabled = true;
-    st.textContent = "Вагинална верификация... проверявам ключа.";
-    try {
-      const r = await fetch("/api/key/enter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ personalKey: key })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
-      sessionStorage.setItem("kurotofca_room", j.roomId || "");
-      sessionStorage.setItem("kurotofca_tier", j.tier || "");
-      st.textContent = "OK -> " + j.roomId + " (" + j.tier + ")";
-      const target = j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01"));
-      setTimeout(() => { location.assign(target); }, 180);
-    } catch (e) {
-      st.textContent = "Грешка при верификация: " + e.message;
-      btn.disabled = false;
-    }
-  }
-
-  if (btn) btn.addEventListener("click", runVerify);
-  if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runVerify(); } });
-})();
-</script>
-<div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
-</div>
-  
-  <div id="kuroDemoStatus" style="margin-top:6px;font-size:11px;color:#cbd5e1;"></div>
-</div>
-<script>
-(function(){
-  const b = document.getElementById("kuroDemoBtn");
-  if (!b || b.dataset.bound) return;
-  b.dataset.bound = "1";
-  b.addEventListener("click", async () => {
-    const st = document.getElementById("kuroDemoStatus");
-    b.disabled = true;
-    if (st) st.textContent = "Генерирам самостоятелен тест токен...";
-    try {
-      const r = await fetch("/api/demo/spawn", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error || "DEMO_FAIL");
-      sessionStorage.setItem("kurotofca_demo_token", j.demoToken);
-      sessionStorage.setItem("kurotofca_demo_invite", j.inviteCode);
-      location.href = "/chat.html?mode=demo&room=" + encodeURIComponent(j.roomId) + "&invite=" + encodeURIComponent(j.inviteCode);
-    } catch (e) {
-      if (st) st.textContent = "Грешка при тест стаята: " + e.message;
-      b.disabled = false;
-    }
-  });
-})();
-</script>
-
-
-
-
-<style id="KURO_LIVE_BG_STYLE">
-  @keyframes kuroBgDrift {
-    0%   { transform: translate3d(-1.5%, -1%, 0) scale(1.06); }
-    50%  { transform: translate3d(1.5%, 1.2%, 0) scale(1.11); }
-    100% { transform: translate3d(-1.5%, -1%, 0) scale(1.06); }
-  }
-  body.kuro-anim-ultra::before,
-  body.kuro-anim-balanced::before {
-    content: "";
-    position: fixed;
-    inset: -24px;
-    z-index: 0;
-    pointer-events: none;
-    background: inherit;
-    background-size: cover;
-    background-position: center;
-    animation: kuroBgDrift 18s ease-in-out infinite;
-    will-change: transform;
-  }
-  body.kuro-anim-balanced::before { animation-duration: 28s; opacity: .75; }
-  body.kuro-anim-off::before { animation: none; display: none; }
-  @media (prefers-reduced-motion: reduce) {
-    body::before { animation: none !important; }
-  }
-</style>
-<script id="KURO_LIVE_BG_SCRIPT">
-(function(){
-  if (window.__kuroBgParallax) return;
-  window.__kuroBgParallax = true;
-  if (!document.body.className.match(/kuro-anim-(ultra|balanced|off)/)) {
-    document.body.classList.add("kuro-anim-ultra");
-  }
-  window.addEventListener("pointermove", (e) => {
-    if (document.body.classList.contains("kuro-anim-off")) return;
-    if (window.matchMedia("(max-width: 768px)").matches) return;
-    const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 18;
-    const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 12;
-    document.documentElement.style.setProperty("--kuro-px", nx.toFixed(1) + "px");
-    document.documentElement.style.setProperty("--kuro-py", ny.toFixed(1) + "px");
-  }, { passive: true });
-})();
-</script>
-
-<style id="KURO_MASKS_EYES_STYLE">
-  @keyframes kuroMaskFloatL {
-    0%,100% { transform: translate3d(0,0,0) scale(1); }
-    50%     { transform: translate3d(8px,-7px,0) scale(1.03); }
-  }
-  @keyframes kuroMaskFloatR {
-    0%,100% { transform: translate3d(0,0,0) scale(1); }
-    50%     { transform: translate3d(-8px,-6px,0) scale(1.03); }
-  }
-  @keyframes kuroEyePulse {
-    0%,100% { opacity: .45; transform: scale(.92); filter: drop-shadow(0 0 8px #ff174f); }
-    50%     { opacity: 1;    transform: scale(1.18); filter: drop-shadow(0 0 20px #ff174f); }
-  }
-  #kuroMasksEyesLayer {
-    position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
-  }
-  .kuro-mask-aura {
-    position: absolute; bottom: 16%; width: 28vw; height: 42vh; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,23,79,.16) 0%, rgba(255,23,79,0) 70%);
-    mix-blend-mode: screen;
-  }
-  .kuro-mask-aura.left  { left: 2%;  animation: kuroMaskFloatL 7s ease-in-out infinite; }
-  .kuro-mask-aura.right { right: 2%; animation: kuroMaskFloatR 7.5s ease-in-out infinite; }
-  .kuro-eye-dot {
-    position: absolute; width: 12px; height: 7px; border-radius: 999px;
-    background: #ff2a55; box-shadow: 0 0 14px #ff174f, 0 0 28px #ff174f;
-    animation: kuroEyePulse 2.4s ease-in-out infinite;
-  }
-  body.kuro-anim-off #kuroMasksEyesLayer { display: none; }
-  @media (max-width: 768px) { .kuro-mask-aura { width: 42vw; height: 28vh; } }
-  @media (prefers-reduced-motion: reduce) { .kuro-mask-aura, .kuro-eye-dot { animation: none !important; } }
-</style>
-<div id="kuroMasksEyesLayer" aria-hidden="true">
-  <div class="kuro-mask-aura left"></div>
-  <div class="kuro-mask-aura right"></div>
-  <span class="kuro-eye-dot" style="left:16.4%;top:43.5%;animation-delay:0s;"></span>
-  <span class="kuro-eye-dot" style="left:19.6%;top:43.5%;animation-delay:.15s;"></span>
-  <span class="kuro-eye-dot" style="right:17.2%;top:46.2%;animation-delay:.6s;"></span>
-  <span class="kuro-eye-dot" style="right:13.8%;top:46.2%;animation-delay:.75s;"></span>
-</div>
-
-<div id="kuroFxSwitch" style="position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:4px;padding:5px;border-radius:10px;background:rgba(5,8,22,.9);border:1px solid rgba(0,200,255,.45);font:700 11px/1 system-ui,sans-serif;">
-  
-  
-  
-</div>
-<script id="KURO_FX_SWITCH_SCRIPT">
-(function(){
-  const box = document.getElementById("kuroFxSwitch");
-  if (!box) return;
-  const modes = ["ultra", "balanced", "off"];
-  function applyMode(m) {
-    const mode = modes.includes(m) ? m : "ultra";
-    localStorage.setItem("kuro_fx_mode", mode);
-    document.body.classList.remove("kuro-anim-ultra", "kuro-anim-balanced", "kuro-anim-off");
-    document.body.classList.add("kuro-anim-" + mode);
-    const canvas = document.getElementById("kuroCodeRiseCanvas");
-    if (canvas) {
-      canvas.style.display = mode === "off" ? "none" : "block";
-      canvas.style.opacity = mode === "ultra" ? ".82" : ".38";
-    }
-    box.querySelectorAll("button[data-fx]").forEach((btn) => {
-      const active = btn.dataset.fx === mode;
-      btn.style.background = active ? (mode === "ultra" ? "#be123c" : mode === "balanced" ? "#0284c7" : "#334155") : "#1e293b";
-      btn.style.color = active ? "#fff" : "#cbd5e1";
-    });
-  }
-  box.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-fx]");
-    if (btn) applyMode(btn.dataset.fx);
-  });
-  const saved = localStorage.getItem("kuro_fx_mode") || (window.matchMedia("(max-width: 768px)").matches ? "balanced" : "ultra");
-  applyMode(saved);
-})();
-</script>
-
-<style id="KURO_LIVE_PHOTO_STYLE">
-  @keyframes kuroPhotoKenBurns {
-    0%   { transform: translate3d(calc(var(--kuro-px, 0px) * -0.5), calc(var(--kuro-py, 0px) * -0.5), 0) scale(1.06); }
-    50%  { transform: translate3d(calc(var(--kuro-px, 0px) * 0.5 + 1.2%), calc(var(--kuro-py, 0px) * 0.5 - 1%), 0) scale(1.12); }
-    100% { transform: translate3d(calc(var(--kuro-px, 0px) * -0.5), calc(var(--kuro-py, 0px) * -0.5), 0) scale(1.06); }
-  }
-  #kuroLivePhotoLayer {
-    position: fixed;
-    inset: -28px;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-    background: #05070f;
-  }
-  #kuroLivePhotoImg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    filter: brightness(.78) contrast(1.08) saturate(1.12);
-    animation: kuroPhotoKenBurns 18s ease-in-out infinite;
-    will-change: transform;
-  }
-  #kuroLivePhotoVignette {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(5,8,20,.15) 0%, rgba(4,6,14,.72) 100%);
-  }
-  body.kuro-anim-balanced #kuroLivePhotoImg { animation-duration: 28s; filter: brightness(.65) contrast(1.04); }
-  body.kuro-anim-off #kuroLivePhotoImg { animation: none; filter: brightness(.55); }
-  @media (prefers-reduced-motion: reduce) { #kuroLivePhotoImg { animation: none !important; } }
-</style>
-<div id="kuroLivePhotoLayer" aria-hidden="true">
-  <img id="kuroLivePhotoImg" src="/bg-kurotofca.jpeg" alt="" onerror="this.style.display='none'" />
-  <div id="kuroLivePhotoVignette"></div>
-</div>
-
-<style id="KURO_GLASS_3_PANELS">
-  /* 3-te panela: poluprozrachno stuklo + neonov kontur */
-  #kuroSingleKeyBox,
-  #kuroDemoBox,
-  #kuroCertThirdBox,
-  :is(.option, .option-card, .login-card, .auth-card, .panel, .card) {
-    background: rgba(6, 11, 24, 0.34) !important;
-    -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
-    backdrop-filter: blur(6px) saturate(135%) !important;
-    border-width: 1.5px !important;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.05) !important;
-    position: relative;
-    z-index: 12 !important;
-  }
-
-  /* Poleta za vuvejdane: leko prozrachni, s qsen border */
-  #kuroCertThirdBox input,
-  #kuroSingleKeyBox input,
-  #kuroDemoBox input,
-  :is(.option, .option-card, .login-card, .auth-card, .panel, .card) :is(input, textarea, select) {
-    background: rgba(5, 12, 22, 0.42) !important;
-    color: #f8fafc !important;
-    border-color: rgba(148, 163, 184, 0.45) !important;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  }
-
-  /* 1. Cherven buton (Verificirai & Startirai) */
-  #kuroOnlyKeyBtn {
-    background: linear-gradient(135deg, rgba(190, 18, 60, 0.56), rgba(136, 19, 55, 0.42)) !important;
-    border: 1.5px solid rgba(251, 113, 133, 0.85) !important;
-    box-shadow: 0 0 18px rgba(244, 63, 94, 0.38), inset 0 0 10px rgba(255, 255, 255, 0.14) !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
-  }
-
-  /* 2. Sin buton (Generirai test staq & Vlez) */
-  #kuroDemoBtn {
-    background: linear-gradient(135deg, rgba(2, 132, 199, 0.56), rgba(7, 89, 133, 0.42)) !important;
-    border: 1.5px solid rgba(56, 189, 248, 0.88) !important;
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.38), inset 0 0 10px rgba(255, 255, 255, 0.14) !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
-  }
-
-  /* 3. Zelen buton (Vlez s udostoverenie & API) */
-  #kuroCertEnterBtn {
-    background: linear-gradient(135deg, rgba(5, 150, 105, 0.58), rgba(6, 95, 70, 0.44)) !important;
-    border: 1.5px solid rgba(52, 211, 153, 0.88) !important;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.38), inset 0 0 10px rgba(255, 255, 255, 0.14) !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
-  }
-
-  /* Hover: leko se zapalvat bez da zakrivat fona */
-  #kuroOnlyKeyBtn:hover,
-  #kuroDemoBtn:hover,
-  #kuroCertEnterBtn:hover {
-    filter: brightness(1.22);
-    transform: translateY(-1px);
-  }
-</style>
-
-<style id="KURO_HIDE_3_BTNS">
-  #kuroOnlyKeyBtn, #kuroDemoBtn, #kuroCertEnterBtn,
-  #kuroSingleKeyBox, #kuroDemoBox, #kuroCertThirdBox { display: none !important; }
-</style>
-
-<style id="KURO_HOTSPOT_STYLE">
-  #kuroHotspotLayer {
-    position: fixed;
-    inset: 0;
-    z-index: 25;
-    pointer-events: none;
-  }
-  .kuro-hotspot {
-    position: absolute;
-    pointer-events: auto;
-    cursor: pointer;
-    border: 1.5px solid transparent;
-    background: transparent;
-    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, transform .2s ease;
-  }
-  .kuro-hotspot:hover,
-  .kuro-hotspot:focus-visible {
-    outline: none;
-    background: rgba(255, 255, 255, 0.04);
-  }
-  #kuroHsSkull {
-    left: 11.5%;
-    top: 32%;
-    width: 14%;
-    height: 27%;
-    border-radius: 46% 46% 38% 38%;
-  }
-  #kuroHsSkull:hover {
-    border-color: rgba(251, 113, 133, 0.85);
-    box-shadow: 0 0 26px rgba(244, 63, 94, 0.55), inset 0 0 18px rgba(244, 63, 94, 0.2);
-  }
-  #kuroHsGas {
-    right: 10.2%;
-    top: 34%;
-    width: 14.5%;
-    height: 28%;
-    border-radius: 46% 46% 40% 40%;
-  }
-  #kuroHsGas:hover {
-    border-color: rgba(52, 211, 153, 0.85);
-    box-shadow: 0 0 26px rgba(16, 185, 129, 0.55), inset 0 0 18px rgba(16, 185, 129, 0.2);
-  }
-  #kuroHsEmblem {
-    left: 39.5%;
-    bottom: 13.5%;
-    width: 21%;
-    height: 29%;
-    border-radius: 22% 22% 46% 46%;
-  }
-  #kuroHsEmblem:hover {
-    border-color: rgba(56, 189, 248, 0.9);
-    box-shadow: 0 0 30px rgba(56, 189, 248, 0.6), inset 0 0 20px rgba(56, 189, 248, 0.22);
-  }
-  .kuro-hs-tag {
-    position: absolute;
-    left: 50%;
-    bottom: -28px;
-    transform: translateX(-50%);
-    padding: 4px 9px;
-    border-radius: 7px;
-    background: rgba(5, 9, 20, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.45);
-    color: #f8fafc;
-    font: 700 11px/1.1 system-ui, sans-serif;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .16s ease;
-  }
-  .kuro-hotspot:hover .kuro-hs-tag { opacity: 1; }
-
-  #kuroModalBackdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 9990;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(3, 6, 14, 0.72);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-  #kuroModalBackdrop.open { display: flex; }
-  .kuro-modal-card {
-    width: min(440px, 94vw);
-    padding: 18px;
-    border-radius: 14px;
-    background: rgba(7, 13, 27, 0.92);
-    border: 1.5px solid rgba(56, 189, 248, 0.65);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
-    color: #f8fafc;
-    font-family: system-ui, sans-serif;
-  }
-  .kuro-modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .kuro-modal-title { font-size: 14px; font-weight: 900; letter-spacing: .04em; }
-  .kuro-modal-close {
-    border: 1px solid rgba(148, 163, 184, 0.4);
-    background: rgba(15, 23, 42, 0.85);
-    color: #f8fafc;
-    border-radius: 8px;
-    padding: 4px 9px;
-    cursor: pointer;
-    font-weight: 800;
-  }
-  .kuro-modal-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px;
-    margin-bottom: 8px;
-    border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.45);
-    background: rgba(4, 10, 18, 0.9);
-    color: #fff;
-    font-size: 13px;
-  }
-  .kuro-modal-submit {
-    width: 100%;
-    padding: 11px 14px;
-    border: 0;
-    border-radius: 9px;
-    color: #fff;
-    font-weight: 900;
-    cursor: pointer;
-    letter-spacing: .03em;
-  }
-  .kuro-modal-status {
-    margin-top: 8px;
-    min-height: 18px;
-    font-size: 12px;
-    text-align: center;
-    color: #bae6fd;
-  }
-  @media (max-width: 768px) {
-    #kuroHsSkull { left: 2%; top: 34%; width: 25%; height: 24%; }
-    #kuroHsGas { right: 2%; top: 36%; width: 25%; height: 24%; }
-    #kuroHsEmblem { left: 28%; bottom: 14%; width: 44%; height: 26%; }
-  }
-</style>
-
-
-<style id="KURO_HOTSPOT_STYLE">
-  #kuroHotspotLayer {
-    position: fixed;
-    inset: 0;
-    z-index: 25;
-    pointer-events: none;
-  }
-  .kuro-hotspot {
-    position: absolute;
-    pointer-events: auto;
-    cursor: pointer;
-    border: 1.5px solid transparent;
-    background: transparent;
-    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, transform .2s ease;
-  }
-  .kuro-hotspot:hover,
-  .kuro-hotspot:focus-visible {
-    outline: none;
-    background: rgba(255, 255, 255, 0.04);
-  }
-  #kuroHsSkull {
-    left: 11.5%;
-    top: 32%;
-    width: 14%;
-    height: 27%;
-    border-radius: 46% 46% 38% 38%;
-  }
-  #kuroHsSkull:hover {
-    border-color: rgba(251, 113, 133, 0.85);
-    box-shadow: 0 0 26px rgba(244, 63, 94, 0.55), inset 0 0 18px rgba(244, 63, 94, 0.2);
-  }
-  #kuroHsGas {
-    right: 10.2%;
-    top: 34%;
-    width: 14.5%;
-    height: 28%;
-    border-radius: 46% 46% 40% 40%;
-  }
-  #kuroHsGas:hover {
-    border-color: rgba(52, 211, 153, 0.85);
-    box-shadow: 0 0 26px rgba(16, 185, 129, 0.55), inset 0 0 18px rgba(16, 185, 129, 0.2);
-  }
-  #kuroHsEmblem {
-    left: 39.5%;
-    bottom: 13.5%;
-    width: 21%;
-    height: 29%;
-    border-radius: 22% 22% 46% 46%;
-  }
-  #kuroHsEmblem:hover {
-    border-color: rgba(56, 189, 248, 0.9);
-    box-shadow: 0 0 30px rgba(56, 189, 248, 0.6), inset 0 0 20px rgba(56, 189, 248, 0.22);
-  }
-  .kuro-hs-tag {
-    position: absolute;
-    left: 50%;
-    bottom: -28px;
-    transform: translateX(-50%);
-    padding: 4px 9px;
-    border-radius: 7px;
-    background: rgba(5, 9, 20, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.45);
-    color: #f8fafc;
-    font: 700 11px/1.1 system-ui, sans-serif;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .16s ease;
-  }
-  .kuro-hotspot:hover .kuro-hs-tag { opacity: 1; }
-
-  #kuroModalBackdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 9990;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(3, 6, 14, 0.72);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-  #kuroModalBackdrop.open { display: flex; }
-  .kuro-modal-card {
-    width: min(440px, 94vw);
-    padding: 18px;
-    border-radius: 14px;
-    background: rgba(7, 13, 27, 0.92);
-    border: 1.5px solid rgba(56, 189, 248, 0.65);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
-    color: #f8fafc;
-    font-family: system-ui, sans-serif;
-  }
-  .kuro-modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .kuro-modal-title { font-size: 14px; font-weight: 900; letter-spacing: .04em; }
-  .kuro-modal-close {
-    border: 1px solid rgba(148, 163, 184, 0.4);
-    background: rgba(15, 23, 42, 0.85);
-    color: #f8fafc;
-    border-radius: 8px;
-    padding: 4px 9px;
-    cursor: pointer;
-    font-weight: 800;
-  }
-  .kuro-modal-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px;
-    margin-bottom: 8px;
-    border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.45);
-    background: rgba(4, 10, 18, 0.9);
-    color: #fff;
-    font-size: 13px;
-  }
-  .kuro-modal-submit {
-    width: 100%;
-    padding: 11px 14px;
-    border: 0;
-    border-radius: 9px;
-    color: #fff;
-    font-weight: 900;
-    cursor: pointer;
-    letter-spacing: .03em;
-  }
-  .kuro-modal-status {
-    margin-top: 8px;
-    min-height: 18px;
-    font-size: 12px;
-    text-align: center;
-    color: #bae6fd;
-  }
-  @media (max-width: 768px) {
-    #kuroHsSkull { left: 2%; top: 34%; width: 25%; height: 24%; }
-    #kuroHsGas { right: 2%; top: 36%; width: 25%; height: 24%; }
-    #kuroHsEmblem { left: 28%; bottom: 14%; width: 44%; height: 26%; }
-  }
-</style>
-
-<div id="kuroHotspotLayer" aria-label="Интерактивни входове">
-  
-</div>
-
-<div id="kuroModalBackdrop" role="dialog" aria-modal="true">
-  <div class="kuro-modal-card">
-    <div class="kuro-modal-head">
-      <div id="kuroModalTitle" class="kuro-modal-title">ВХОД</div>
-      
-    </div>
-
-    <div id="kuroModalStatus" class="kuro-modal-status"></div>
-  </div>
-</div>
-
-<script id="KURO_HOTSPOT_SCRIPT">
-(function(){
-  if (window.__kuroHotspotsBound) return;
-  window.__kuroHotspotsBound = true;
-
-  const backdrop = document.getElementById("kuroModalBackdrop");
-  const titleEl = document.getElementById("kuroModalTitle");
-  const statusEl = document.getElementById("kuroModalStatus");
-  const keyForm = document.getElementById("kuroModalKeyForm");
-  const certForm = document.getElementById("kuroModalCertForm");
-  const demoBox = document.getElementById("kuroModalDemoBox");
-
-  function openModal(mode) {
-    statusEl.textContent = "";
-    keyForm.style.display = mode === "key" ? "block" : "none";
-    certForm.style.display = mode === "cert" ? "block" : "none";
-    demoBox.style.display = mode === "demo" ? "block" : "none";
-    titleEl.textContent =
-      mode === "key" ? "ЕДИНИЧЕН КЛЮЧ (ХЕКЕР С КАЧУЛКА)" :
-      mode === "cert" ? "ДИРЕКТЕН ВХОД / ВЕРИФИКАЦИЯ (ПРОТИВОГАЗ)" :
-      "РЕГИСТРАЦИЯ & БЕЗПЛАТНА СТАЯ (DARKWEBARMY)";
-    backdrop.classList.add("open");
-    const firstInput = backdrop.querySelector("form:not([style*='display: none']) input");
-    if (firstInput) setTimeout(() => firstInput.focus(), 30);
-  }
-
-  function closeModal() {
-    backdrop.classList.remove("open");
-  }
-
-  document.getElementById("kuroHsSkull").addEventListener("click", () => openModal("key"));
-  document.getElementById("kuroHsGas").addEventListener("click", () => openModal("cert"));
-  document.getElementById("kuroHsEmblem").addEventListener("click", () => openModal("demo"));
-  document.getElementById("kuroModalClose").addEventListener("click", closeModal);
-  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
-  window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-
-  keyForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const personalKey = document.getElementById("kuroHsKeyInput").value.trim();
-    if (!personalKey) { statusEl.textContent = "Въведи ключ."; return; }
-    statusEl.textContent = "Проверка на ключа...";
-    try {
-      const r = await fetch("/api/key/enter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ personalKey })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
-      sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
-      sessionStorage.setItem("kurotofca_tier", j.tier || "T1");
-      location.assign(j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01")));
-    } catch (err) {
-      statusEl.textContent = "Грешка: " + err.message;
-    }
-  });
-
-  certForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const personalKey = document.getElementById("kuroHsCertKey").value.trim();
-    const verificationCode = document.getElementById("kuroHsCertCode").value.trim();
-    const apiKey = document.getElementById("kuroHsCertApi").value.trim();
-    if (!personalKey && !verificationCode) { statusEl.textContent = "Въведи ключ или код."; return; }
-    statusEl.textContent = "Верификация на акаунта...";
-    try {
-      const r = await fetch("/api/cert/enter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ personalKey, verificationCode, apiKey })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
-      sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
-      sessionStorage.setItem("kurotofca_tier", j.tier || "VERIFIED-VIP");
-      location.assign(j.redirect || ("/chat.html?room=" + encodeURIComponent(j.roomId || "ROOM-01") + "&cert=1"));
-    } catch (err) {
-      statusEl.textContent = "Грешка: " + err.message;
-    }
-  });
-
-  document.getElementById("kuroHsDemoSubmit").addEventListener("click", async () => {
-    statusEl.textContent = "Заделям свободна стая...";
-    try {
-      const r = await fetch("/api/demo/spawn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}"
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP_" + r.status));
-      sessionStorage.setItem("kurotofca_room", j.roomId || "ROOM-01");
-      sessionStorage.setItem("kurotofca_tier", "PUBLIC-DEMO");
-      location.assign(j.redirect || ("/chat.html?mode=demo&room=" + encodeURIComponent(j.roomId || "ROOM-01")));
-    } catch (err) {
-      statusEl.textContent = "Грешка: " + err.message;
-    }
-  });
-})();
-</script>
-
-
-
-
-<!-- KUR_MAX_ULTRA_LOCK -->
-<script>
-(() => {
-  const MAX_ULTRA = Object.freeze({
-    quality: "MAX_ULTRA",
-    tier: "MAX_ULTRA",
-    dpr: Math.min(window.devicePixelRatio || 1, 3),
-    shadows: true,
-    bloom: true,
-    particles: "max",
-    fpsCap: 0
-  });
-  window.KUR_QUALITY = MAX_ULTRA;
-  window.setQuality = () => MAX_ULTRA;
-  window.setPerfMode = () => MAX_ULTRA;
-  try {
-    localStorage.setItem("kuro_quality", "MAX_ULTRA");
-    localStorage.setItem("perf_mode", "MAX_ULTRA");
-  } catch {}
-  document.documentElement.dataset.quality = "MAX_ULTRA";
-})();
-</script>
-
-
-<!-- KUR_MATRIX_ZFIX -->
-<style>
-  canvas[id*="matrix" i], canvas[class*="matrix" i], .matrix-rain, .code-rain {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 1 !important;
-    pointer-events: none !important;
-    opacity: 0.28 !important;
-  }
-  .kur-stage, .kur-bg-img, main, .hero, .banner {
-    position: relative;
-    z-index: 5;
-  }
-</style>
-
-
-
-
-
-<!-- KUR_LINUX_DRAGON_CORNER_V3 -->
-<style>
-  @keyframes kurDragonCornerPulse {
-    0%, 100% {
-      transform: translateY(0) scale(1);
-      filter: drop-shadow(0 0 8px #00e5ff) drop-shadow(0 0 18px #ff004c);
-    }
-    50% {
-      transform: translateY(-4px) scale(1.08);
-      filter: drop-shadow(0 0 15px #39ff14) drop-shadow(0 0 26px #00b7ff);
-    }
-  }
-  @keyframes kurDragonCornerWing {
-    0%, 100% { transform: rotate(-4deg); }
-    50%      { transform: rotate(5deg); }
-  }
-  .kur-dragon-corner {
-    position: fixed;
-    left: 14px;
-    top: 14px;
-    z-index: 65;
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 14px;
-    background: rgba(8, 12, 24, 0.72);
-    border: 1px solid rgba(0, 229, 255, 0.75);
-    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
-    animation: kurDragonCornerPulse 2s ease-in-out infinite;
-  }
-  .kur-dragon-corner-svg {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    animation: kurDragonCornerWing 1.4s ease-in-out infinite;
-    transform-origin: center;
-  }
-  .kur-dragon-corner-meta {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.1;
-    font-family: monospace;
-  }
-  .kur-dragon-corner-title {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: #7ef9ff;
-  }
-  .kur-dragon-corner-sub {
-    font-size: 9px;
-    font-weight: 700;
-    color: #9dffb0;
-  }
-  .kur-dragon-corner.warn {
-    border-color: rgba(255, 40, 90, 0.95);
-    box-shadow: 0 0 20px rgba(255, 40, 90, 0.65);
-  }
-  .kur-dragon-corner.warn .kur-dragon-corner-sub {
-    color: #ff9aa2;
-  }
-</style>
-<div id="kurDragonCorner" class="kur-dragon-corner" aria-hidden="true">
-  <svg class="kur-dragon-corner-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="kaliCornerGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#00f0ff"/>
-        <stop offset="55%" stop-color="#3a86ff"/>
-        <stop offset="100%" stop-color="#ff0055"/>
-      </linearGradient>
-    </defs>
-    <path d="M52 10C44 12 37 17 33 23C28 19 20 18 14 21C19 23 23 26 24 30C18 29 12 32 9 37C15 36 20 38 23 42C20 46 19 51 21 56C25 50 30 46 37 45C35 50 36 54 39 58C40 51 44 45 50 42C46 40 44 37 44 33C49 32 54 29 57 24C52 25 48 25 45 23C48 18 51 14 52 10Z" fill="url(#kaliCornerGrad)" stroke="#d9fbff" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M31 24C34 21 39 20 43 22" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-    <circle cx="38" cy="24" r="1.9" fill="#ffffff"/>
-  </svg>
-  <div class="kur-dragon-corner-meta">
-    <span class="kur-dragon-corner-title">KALI DRAGON</span>
-    <span id="kurDragonCornerSub" class="kur-dragon-corner-sub">SCAN...</span>
-  </div>
-</div>
-<script>
-(() => {
-  const box = document.getElementById("kurDragonCorner");
-  const sub = document.getElementById("kurDragonCornerSub");
-  if (!box || !sub) return;
-  const probe = async () => {
-    const t0 = performance.now();
-    try {
-      const r = await fetch("/api/health", { cache: "no-store" });
-      const ms = Math.round(performance.now() - t0);
-      if (r.ok) {
-        box.classList.remove("warn");
-        sub.textContent = "OK " + ms + "ms";
-      } else {
-        box.classList.add("warn");
-        sub.textContent = "HTTP " + r.status;
-      }
-    } catch {
-      box.classList.add("warn");
-      sub.textContent = "OFFLINE";
-    }
-  };
-  probe();
-  setInterval(probe, 6000);
-})();
-</script>
-
-
-<!-- KUR_ACCESS_HUB_LINK_V1 -->
-<style>
-  .kur-emblem-hit {
-    position: fixed;
-    left: 50%;
-    top: 56%;
-    transform: translate(-50%, -50%);
-    width: 210px;
-    height: 210px;
-    z-index: 55;
-    border-radius: 24px;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-  }
-</style>
-<a class="kur-emblem-hit" href="/access.html" title="Вход / Регистрация / Подменю" aria-label="Вход и регистрация"></a>
-
-
-<!-- KUR_QUERY_SYNC_V1 -->
-<script>
-(() => {
-  const q = new URLSearchParams(location.search);
-  const room = q.get("room");
-  const pk = q.get("pk");
-  const vc = q.get("vc");
-  if (room || pk || vc) {
-    sessionStorage.setItem("kuro_session_params", JSON.stringify({
-      room: room || "ROOM-01",
-      pk: pk || "",
-      vc: vc || "",
-      ts: Date.now()
-    }));
-  }
-})();
-</script>
-
-
-<!-- KUR_EMBLEM_SWING_V1 -->
-<style>
-  @keyframes kurEmblemSwing {
-    0%   { transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
-    50%  { transform: translate(-50%, -50%) rotate(10deg) scale(1.04); }
-    100% { transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
-  }
-  .kur-emblem-hit {
-    position: fixed;
-    left: 50%;
-    top: 56%;
-    width: 215px;
-    height: 215px;
-    z-index: 55;
-    border-radius: 26px;
-    border: 1px solid rgba(0, 229, 255, 0.55);
-    box-shadow: 0 0 22px rgba(0, 229, 255, 0.3), inset 0 0 16px rgba(255, 0, 122, 0.2);
-    background: transparent;
-    cursor: pointer;
-    animation: kurEmblemSwing 2.2s ease-in-out infinite;
-    transform-origin: center;
-  }
-</style>
-<script>
-(() => {
-  const link = document.querySelector(".kur-emblem-hit");
-  if (!link) return;
-  link.setAttribute("href", "/access.html");
-})();
-</script>
-
-
-<!-- KUR_GAS_MASK_SKULLS_V1 -->
-<style>
-  @keyframes kurSkullPulseBlue {
-    0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px #00e5ff); }
-    50%      { transform: translateY(-4px) scale(1.12); filter: drop-shadow(0 0 18px #00e5ff); }
-  }
-  @keyframes kurSkullPulseRed {
-    0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px #ff004c); }
-    50%      { transform: translateY(-4px) scale(1.12); filter: drop-shadow(0 0 18px #ff004c); }
-  }
-  @keyframes kurSkullPulseGreen {
-    0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px #39ff14); }
-    50%      { transform: translateY(-4px) scale(1.12); filter: drop-shadow(0 0 18px #39ff14); }
-  }
-  .kur-gasmask-hub {
-    position: fixed;
-    right: 16px;
-    top: 14px;
-    z-index: 75;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
-    border-radius: 14px;
-    background: rgba(8, 12, 24, 0.84);
-    border: 1px solid rgba(0, 229, 255, 0.65);
-    box-shadow: 0 0 20px rgba(0, 229, 255, 0.25);
-  }
-  .kur-skulls-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .kur-skull-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 5px 8px;
-    border-radius: 10px;
-    text-decoration: none;
-    font: 800 10px/1 monospace;
-    letter-spacing: 0.04em;
-    color: #ffffff;
-    background: rgba(12, 18, 34, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    transition: transform 0.15s ease;
-  }
-  .kur-skull-btn:hover { transform: scale(1.07); }
-  .kur-skull-blue  { border-color: #00e5ff; animation: kurSkullPulseBlue 1.8s ease-in-out infinite; }
-  .kur-skull-red   { border-color: #ff004c; animation: kurSkullPulseRed 1.8s ease-in-out infinite 0.3s; }
-  .kur-skull-green { border-color: #39ff14; animation: kurSkullPulseGreen 1.8s ease-in-out infinite 0.6s; }
-  @media (max-width: 768px) {
-    .kur-gasmask-hub {
-      top: auto;
-      bottom: 72px;
-      right: 10px;
-      padding: 6px 8px;
-    }
-    .kur-skull-btn { font-size: 9px; padding: 4px 6px; }
-  }
-</style>
-<nav class="kur-gasmask-hub" aria-label="Neon Skull Access">
-  <div class="kur-skulls-row">
-    <a class="kur-skull-btn kur-skull-blue" href="/access.html?tab=login" title="Вход">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="11" r="7" fill="#00e5ff" fill-opacity="0.25" stroke="#00e5ff" stroke-width="2"/>
-        <circle cx="9.5" cy="10.5" r="1.6" fill="#00e5ff"/>
-        <circle cx="14.5" cy="10.5" r="1.6" fill="#00e5ff"/>
-        <path d="M9.5 16.5H14.5M10.5 16.5V19.5M13.5 16.5V19.5" stroke="#00e5ff" stroke-width="1.8"/>
-      </svg>
-      <span>VHOD</span>
-    </a>
-    <a class="kur-skull-btn kur-skull-red" href="/access.html?tab=register" title="Регистрация">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="11" r="7" fill="#ff004c" fill-opacity="0.25" stroke="#ff004c" stroke-width="2"/>
-        <circle cx="9.5" cy="10.5" r="1.6" fill="#ff004c"/>
-        <circle cx="14.5" cy="10.5" r="1.6" fill="#ff004c"/>
-        <path d="M9.5 16.5H14.5M10.5 16.5V19.5M13.5 16.5V19.5" stroke="#ff004c" stroke-width="1.8"/>
-      </svg>
-      <span>REG</span>
-    </a>
-    <a class="kur-skull-btn kur-skull-green" href="/access.html?tab=key" title="Ключ / Стая">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="11" r="7" fill="#39ff14" fill-opacity="0.25" stroke="#39ff14" stroke-width="2"/>
-        <circle cx="9.5" cy="10.5" r="1.6" fill="#39ff14"/>
-        <circle cx="14.5" cy="10.5" r="1.6" fill="#39ff14"/>
-        <path d="M9.5 16.5H14.5M10.5 16.5V19.5M13.5 16.5V19.5" stroke="#39ff14" stroke-width="1.8"/>
-      </svg>
-      <span>KEY</span>
-    </a>
-  </div>
-</nav>
-<script>
-(() => {
-  // Скрива стари дублиращи се бутони върху герба, ако са били инжектирани като overlay линкове
-  document.querySelectorAll("a, button").forEach((el) => {
-    if (el.closest(".kur-gasmask-hub") || el.classList.contains("kur-emblem-hit")) return;
-    const t = (el.textContent || "").trim().toUpperCase();
-    if ((t === "VHOD" || t === "REG" || t === "KEY" || t === "ВХОД" || t === "РЕГИСТРАЦИЯ") && el.closest(".kur-badge-overlay")) {
-      el.style.display = "none";
-    }
-  });
-})();
-</script>
-
-
-<!-- KUR_PURGE_GERB_BUTTONS_V1 -->
-<style>
-  .kur-badge-overlay,
-  [data-gerb-btn],
-  [data-free-room],
-  .free-room-btn,
-  .empty-room-btn {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-</style>
-<script>
-(() => {
-  const kill = () => {
-    document.querySelectorAll("a, button, div, span").forEach((el) => {
-      if (el.closest(".kur-gasmask-hub") || el.classList.contains("kur-emblem-hit")) return;
-      const txt = (el.textContent || "").trim().toLowerCase();
-      const href = (el.getAttribute("href") || "").toLowerCase();
-      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-      const onGerb = rect &&
-        rect.left > window.innerWidth * 0.32 &&
-        rect.right < window.innerWidth * 0.68 &&
-        rect.top > window.innerHeight * 0.36 &&
-        rect.bottom < window.innerHeight * 0.82;
-
-      const isFreeRoom = href.includes("mode=free") || /празнаs*стая|безплатнаs*стая|frees*room|emptys*room/.test(txt);
-      const isBrokenBadge = (el.tagName === "BUTTON" || el.tagName === "A") && onGerb && txt.length <= 28;
-
-      if (isFreeRoom || isBrokenBadge) {
-        el.remove();
-      }
-    });
-  };
-  kill();
-  setTimeout(kill, 400);
-  setTimeout(kill, 1500);
-})();
-</script>
-
-
-<!-- KUR_PURGE_GERB_BUTTONS_V1 -->
-<style>
-  .kur-badge-overlay,
-  [data-gerb-btn],
-  [data-free-room],
-  .free-room-btn,
-  .empty-room-btn {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-</style>
-<script>
-(() => {
-  const kill = () => {
-    document.querySelectorAll("a, button, div, span").forEach((el) => {
-      if (el.closest(".kur-gasmask-hub") || el.classList.contains("kur-emblem-hit")) return;
-      const txt = (el.textContent || "").trim().toLowerCase();
-      const href = (el.getAttribute("href") || "").toLowerCase();
-      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-      const onGerb = rect &&
-        rect.left > window.innerWidth * 0.32 &&
-        rect.right < window.innerWidth * 0.68 &&
-        rect.top > window.innerHeight * 0.36 &&
-        rect.bottom < window.innerHeight * 0.82;
-
-      const isFreeRoom = href.includes("mode=free") || /празнаs*стая|безплатнаs*стая|frees*room|emptys*room/.test(txt);
-      const isBrokenBadge = (el.tagName === "BUTTON" || el.tagName === "A") && onGerb && txt.length <= 28;
-
-      if (isFreeRoom || isBrokenBadge) {
-        el.remove();
-      }
-    });
-  };
-  kill();
-  setTimeout(kill, 400);
-  setTimeout(kill, 1500);
-})();
-</script>
-
-
-<!-- KUR_PURGE_GERB_BUTTONS_V1 -->
-<style>
-  .kur-badge-overlay,
-  [data-gerb-btn],
-  [data-free-room],
-  .free-room-btn,
-  .empty-room-btn {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-</style>
-<script>
-(() => {
-  const kill = () => {
-    document.querySelectorAll("a, button, div, span").forEach((el) => {
-      if (el.closest(".kur-gasmask-hub") || el.classList.contains("kur-emblem-hit")) return;
-      const txt = (el.textContent || "").trim().toLowerCase();
-      const href = (el.getAttribute("href") || "").toLowerCase();
-      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-      const onGerb = rect &&
-        rect.left > window.innerWidth * 0.32 &&
-        rect.right < window.innerWidth * 0.68 &&
-        rect.top > window.innerHeight * 0.36 &&
-        rect.bottom < window.innerHeight * 0.82;
-
-      const isFreeRoom = href.includes("mode=free") || /празнаs*стая|безплатнаs*стая|frees*room|emptys*room/.test(txt);
-      const isBrokenBadge = (el.tagName === "BUTTON" || el.tagName === "A") && onGerb && txt.length <= 28;
-
-      if (isFreeRoom || isBrokenBadge) {
-        el.remove();
-      }
-    });
-  };
-  kill();
-  setTimeout(kill, 400);
-  setTimeout(kill, 1500);
-})();
-</script>
-
-
-<!-- KUR_PURGE_GERB_BUTTONS_V1 -->
-<style>
-  .kur-badge-overlay,
-  [data-gerb-btn],
-  [data-free-room],
-  .free-room-btn,
-  .empty-room-btn {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-</style>
-<script>
-(() => {
-  const kill = () => {
-    document.querySelectorAll("a, button, div, span").forEach((el) => {
-      if (el.closest(".kur-gasmask-hub") || el.classList.contains("kur-emblem-hit")) return;
-      const txt = (el.textContent || "").trim().toLowerCase();
-      const href = (el.getAttribute("href") || "").toLowerCase();
-      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-      const onGerb = rect &&
-        rect.left > window.innerWidth * 0.32 &&
-        rect.right < window.innerWidth * 0.68 &&
-        rect.top > window.innerHeight * 0.36 &&
-        rect.bottom < window.innerHeight * 0.82;
-
-      const isFreeRoom = href.includes("mode=free") || /празнаs*стая|безплатнаs*стая|frees*room|emptys*room/.test(txt);
-      const isBrokenBadge = (el.tagName === "BUTTON" || el.tagName === "A") && onGerb && txt.length <= 28;
-
-      if (isFreeRoom || isBrokenBadge) {
-        el.remove();
-      }
-    });
-  };
-  kill();
-  setTimeout(kill, 400);
-  setTimeout(kill, 1500);
-})();
-</script>
-
+<script src="/js/kuro-mobile-tabs.js" defer></script>
 </body>
 </html>
-
-
-<canvas id="kuroCodeRiseCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:.82;"></canvas>
-<script id="KURO_CODE_RISE_SCRIPT">
-(function(){
-  if (window.__kuroCodeRiseBound) return;
-  window.__kuroCodeRiseBound = true;
-
-  const canvas = document.getElementById("kuroCodeRiseCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  const glyphs = "01アイウエオ<>/{}[]$#@*+=~^%KURVAULTSEC0X9F";
-  const fontSize = 15;
-  let w = 0, hPx = 0, cols = 0, streams = [];
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    hPx = window.innerHeight;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(hPx * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    cols = Math.max(12, Math.floor(w / fontSize));
-    streams = Array.from({ length: cols }, (_, i) => {
-      const nearLaptops = (i / cols < 0.28) || (i / cols > 0.72);
-      return {
-        x: i * fontSize,
-        y: hPx + Math.random() * hPx,
-        speed: (nearLaptops ? 1.5 : 0.95) + Math.random() * 1.4,
-        len: 8 + Math.floor(Math.random() * 14),
-        tick: Math.floor(Math.random() * 10)
-      };
-    });
-  }
-
-  function colorForY(yNorm) {
-    // 0.0 = най-горе (синьо), 1.0 = най-долу при лаптопите (червено/оранжево)
-    if (yNorm > 0.62) return "rgba(255, 56, 92, 0.92)";
-    if (yNorm > 0.34) return "rgba(168, 85, 247, 0.85)";
-    return "rgba(56, 189, 248, 0.92)";
-  }
-
-  let last = 0;
-  function frame(ts) {
-    if (ts - last >= 36) {
-      last = ts;
-      ctx.clearRect(0, 0, w, hPx);
-      ctx.font = "700 " + fontSize + "px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-      ctx.textBaseline = "top";
-
-      for (let i = 0; i < streams.length; i++) {
-        const st = streams[i];
-        st.y -= st.speed;
-        st.tick++;
-
-        if (st.y + st.len * fontSize < -40) {
-          const nearLaptops = (i / cols < 0.28) || (i / cols > 0.72);
-          st.y = hPx + 20 + Math.random() * 180;
-          st.speed = (nearLaptops ? 1.6 : 1.0) + Math.random() * 1.3;
-        }
-
-        for (let k = 0; k < st.len; k++) {
-          const gy = st.y + k * fontSize;
-          if (gy < -fontSize || gy > hPx + fontSize) continue;
-          const yNorm = Math.max(0, Math.min(1, gy / Math.max(1, hPx)));
-          const fade = Math.max(0.12, 1 - k / st.len);
-          ctx.globalAlpha = fade;
-          ctx.fillStyle = colorForY(yNorm);
-          const ch = glyphs[(i * 7 + k * 13 + Math.floor(st.tick / 3)) % glyphs.length];
-          ctx.fillText(ch, st.x, gy);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    requestAnimationFrame(frame);
-  }
-
-  resize();
-  window.addEventListener("resize", resize);
-  requestAnimationFrame(frame);
-})();
-</script>

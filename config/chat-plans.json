@@ -1,0 +1,61 @@
+{
+  "currency": "EUR",
+  "plans": {
+    "FREE": {
+      "price": 0,
+      "billing": "free",
+      "invitesPerDay": 1,
+      "photosPer24h": 1,
+      "videosPer24h": 0,
+      "filesPer24h": 0,
+      "messagesPer24h": 18,
+      "lockHours": 24
+    },
+    "PUBLIC_SECRET": {
+      "price": 19,
+      "billing": "lifetime",
+      "maxInvites": 3,
+      "messagesPerUserPer24h": 30,
+      "photosPer24h": 3,
+      "videosPer24h": 1,
+      "filesPer24h": 1
+    },
+    "SECRET_LEVEL_2": {
+      "price": 240,
+      "billing": "lifetime",
+      "maxInvites": null,
+      "messagesPer24h": null,
+      "photosPer24h": null,
+      "videosPer24h": null,
+      "filesPer24h": null
+    },
+    "SECRET_RENTAL": {
+      "price": 32,
+      "billing": "monthly",
+      "maxInvites": 4,
+      "messagesPer24h": null,
+      "photosPer24h": null,
+      "videosPer24h": null,
+      "filesPer24h": null
+    },
+    "TOP_SECRET_PURCHASE": {
+      "price": 550,
+      "billing": "lifetime",
+      "maxInvites": null,
+      "messagesPer24h": null,
+      "photosPer24h": null,
+      "videosPer24h": null,
+      "filesPer24h": null
+    },
+    "TOP_SECRET_FULL": {
+      "price": 64,
+      "billing": "monthly",
+      "invitesPerDay": 1500,
+      "messagesPer24h": null,
+      "photosPer24h": null,
+      "videosPer24h": null,
+      "filesPer24h": null,
+      "maxFileSizeMB": 100
+    }
+  }
+}
