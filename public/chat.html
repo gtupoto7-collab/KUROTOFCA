@@ -478,7 +478,8 @@
         msgInput.focus();
       } else if (data.type === 'auth_fail') {
         console.warn("[CHAT] auth_fail for room", roomCtx);
-        addNote("AUTH_FAIL: провери ключа или сесията за " + roomCtx); else if (data.type === 'cleared') {
+        addNote("AUTH_FAIL: провери ключа или сесията за " + roomCtx); 
+      }else if (data.type === 'cleared') {
         resetStream();
         addNote('CLEARED');
       } else if (data.type === 'admin_stats') {
