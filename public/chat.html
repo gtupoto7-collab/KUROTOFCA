@@ -560,63 +560,12 @@
     r.readAsDataURL(file);
   });
 
-  async function sendFiles(fileList) {
-    const files = Array.from(fileList || []);
-    for (const f of files) {
-      if (f.size > 25 * 1024 * 1024) {
-        if (statusEl) statusEl.textContent = "Prekaleno golqm (>25MB): " + f.name;
-        continue;
-      }
-      if (statusEl) statusEl.textContent = "Prashtam v RAM: " + f.name;
-      const dataB64 = await fileToB64(f);
-      await fetch("/api/ram/xfer/offer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          room,
-          name: f.name,
-          relPath: f.webkitRelativePath || f.name,
-          mime: f.type || "application/octet-stream",
-          size: f.size,
-          senderId: clientId,
-          dataB64
-        })
-      });
-    }
-    if (statusEl) statusEl.textContent = "Gotovo (izchezva sled poluchavane)";
-    pollTransfers();
-  }
+  async function sendFiles(fileList) { if (window.__kurSendRamFiles) return window.__kurSendRamFiles(fileList); }
 
   fileInput?.addEventListener("change", (e) => { sendFiles(e.target.files); e.target.value = ""; });
   folderInput?.addEventListener("change", (e) => { sendFiles(e.target.files); e.target.value = ""; });
 
-  async function saveAndWipe(transferId, fallbackName) {
-    const res = await fetch("/api/ram/xfer/pull?room=" + encodeURIComponent(room) + "&id=" + encodeURIComponent(transferId), { cache: "no-store" });
-    if (!res.ok) return;
-    const { item } = await res.json();
-    if (!item || !item.dataB64) return;
-
-    const bin = atob(item.dataB64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const blob = new Blob([bytes], { type: item.mime || "application/octet-stream" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = (item.relPath || item.name || fallbackName).replace(/[\/]/g, "_");
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-
-    ackedLocal.add(transferId);
-    await fetch("/api/ram/xfer/ack", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ room, id: transferId })
-    });
-    pollTransfers();
-  }
+  async function saveAndWipe(transferId, fallbackName) { if (window.__kurPullAndWipeWithRetry) return window.__kurPullAndWipeWithRetry(transferId, fallbackName); }
 
   async function pollTransfers() {
     if (!queueEl) return;
@@ -644,5 +593,253 @@
 
   pollTransfers();
   setInterval(pollTransfers, 2500);
+})();
+</script>
+
+<!-- KUR_CHAT_XFER_PROGRESS_RETRY_V1 -->
+<style id="kurXferProgressStyle">
+  .kur-xfer-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(4, 8, 18, 0.92);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+  }
+  .kur-xfer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .kur-xfer-meter {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .kur-xfer-meter > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00e5ff, #00ffa3);
+    transition: width 0.15s ease;
+  }
+  .kur-xfer-meta {
+    font-size: 11px;
+    opacity: 0.85;
+  }
+</style>
+
+<script>
+(() => {
+  const room = (new URLSearchParams(location.search).get("room") || "ADMIN-DASHBOARD").toUpperCase();
+  const clientId = "c-" + Math.random().toString(36).slice(2, 10);
+  const queueEl = document.getElementById("kurXferQueue");
+  const statusEl = document.getElementById("kurXferStatus");
+  if (!queueEl) return;
+
+  const MAX_RETRIES = 4;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function ensureRow(key, label) {
+    let row = queueEl.querySelector('[data-xfer-key="' + CSS.escape(key) + '"]');
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "kur-xfer-item";
+      row.dataset.xferKey = key;
+      row.innerHTML = `
+        <div class="kur-xfer-top">
+          <span class="kur-xfer-title"></span>
+          <span class="kur-xfer-actions-inline" style="display:flex;gap:6px;align-items:center;"></span>
+        </div>
+        <div class="kur-xfer-meter"><i></i></div>
+        <div class="kur-xfer-meta">Чака...</div>
+      `;
+      queueEl.prepend(row);
+    }
+    row.querySelector(".kur-xfer-title").textContent = label;
+    return row;
+  }
+
+  function setProgress(row, pct, meta, retryFn) {
+    const bar = row.querySelector(".kur-xfer-meter > i");
+    const metaEl = row.querySelector(".kur-xfer-meta");
+    const actEl = row.querySelector(".kur-xfer-actions-inline");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    if (metaEl) metaEl.textContent = meta;
+    if (actEl) {
+      actEl.innerHTML = "";
+      if (typeof retryFn === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kur-pill";
+        btn.textContent = "RETRY";
+        btn.addEventListener("click", retryFn);
+        actEl.appendChild(btn);
+      }
+    }
+  }
+
+  async function fetchWithRetry(url, opts = {}, onRetry) {
+    let lastErr;
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs || 20000);
+        const res = await fetch(url, { ...opts, cache: "no-store", signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.status === 429 || res.status >= 500) {
+          throw new Error("HTTP_" + res.status);
+        }
+        return res;
+      } catch (err) {
+        lastErr = err;
+        if (attempt === MAX_RETRIES) break;
+        const delay = Math.min(8000, 1000 * Math.pow(2, attempt));
+        if (onRetry) onRetry(attempt + 1, delay, err);
+        await sleep(delay);
+      }
+    }
+    throw lastErr || new Error("NETWORK_ERROR");
+  }
+
+  function fileToB64WithProgress(file, onPct) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onprogress = (e) => {
+        if (e.lengthComputable && onPct) onPct(Math.round((e.loaded / e.total) * 35));
+      };
+      reader.onload = () => {
+        if (onPct) onPct(35);
+        resolve(String(reader.result || "").split(",")[1] || "");
+      };
+      reader.onerror = () => reject(reader.error || new Error("READ_ERROR"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function uploadOfferXhr(payload, row, label) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/ram/xfer/offer", true);
+      xhr.timeout = 30000;
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const pct = 35 + Math.round((e.loaded / e.total) * 65);
+          setProgress(row, pct, "Качване в RAM: " + pct + "% · " + label);
+        }
+      };
+      xhr.onload = () => {
+        if (xhr.status === 429 || xhr.status >= 500) return reject(new Error("HTTP_" + xhr.status));
+        if (xhr.status < 200 || xhr.status >= 300) return reject(new Error("UPLOAD_" + xhr.status));
+        resolve(xhr.responseText);
+      };
+      xhr.onerror = () => reject(new Error("XHR_NETWORK_ERROR"));
+      xhr.ontimeout = () => reject(new Error("XHR_TIMEOUT"));
+      xhr.send(JSON.stringify(payload));
+    });
+  }
+
+  async function sendFileWithRetry(file, attempt = 0) {
+    const label = file.webkitRelativePath || file.name;
+    const key = "up:" + label + ":" + file.size + ":" + file.lastModified;
+    const row = ensureRow(key, "↑ " + label + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB)");
+
+    try {
+      if (file.size > 25 * 1024 * 1024) {
+        setProgress(row, 0, "Пропуснат: над 25 MB лимит");
+        return;
+      }
+      setProgress(row, 5, "Четене на файла...");
+      const dataB64 = await fileToB64WithProgress(file, (pct) => setProgress(row, pct, "Четене: " + pct + "%"));
+      const payload = {
+        room,
+        name: file.name,
+        relPath: label,
+        mime: file.type || "application/octet-stream",
+        size: file.size,
+        senderId: clientId,
+        dataB64
+      };
+
+      let tries = attempt;
+      while (true) {
+        try {
+          await uploadOfferXhr(payload, row, label);
+          setProgress(row, 100, "Качено в RAM (чака получател и wipe)");
+          if (statusEl) statusEl.textContent = "Готово в RAM: " + file.name;
+          return;
+        } catch (err) {
+          if (tries >= MAX_RETRIES) {
+            setProgress(row, 100, "Провал след " + (tries + 1) + " опита (" + err.message + ")", () => sendFileWithRetry(file, 0));
+            return;
+          }
+          const delay = Math.min(8000, 1000 * Math.pow(2, tries));
+          tries += 1;
+          setProgress(row, 40, "Прекъсване — retry " + tries + "/" + MAX_RETRIES + " след " + (delay / 1000) + "s");
+          await sleep(delay);
+        }
+      }
+    } catch (err) {
+      setProgress(row, 0, "Грешка: " + err.message, () => sendFileWithRetry(file, 0));
+    }
+  }
+
+  window.__kurSendRamFiles = async (fileList) => {
+    for (const f of Array.from(fileList || [])) {
+      await sendFileWithRetry(f, 0);
+    }
+  };
+
+  window.__kurPullAndWipeWithRetry = async (transferId, fallbackName) => {
+    const row = ensureRow("dl:" + transferId, "↓ " + (fallbackName || transferId));
+    try {
+      setProgress(row, 20, "Теглене от RAM...");
+      const res = await fetchWithRetry(
+        "/api/ram/xfer/pull?room=" + encodeURIComponent(room) + "&id=" + encodeURIComponent(transferId),
+        { timeoutMs: 25000 },
+        (n, delay) => setProgress(row, 20, "Retry pull " + n + "/" + MAX_RETRIES + " след " + (delay / 1000) + "s")
+      );
+      if (!res.ok) throw new Error("PULL_" + res.status);
+      const { item } = await res.json();
+      if (!item || !item.dataB64) throw new Error("EMPTY_PAYLOAD");
+
+      setProgress(row, 70, "Декодиране и запазване...");
+      const bin = atob(item.dataB64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: item.mime || "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (item.relPath || item.name || fallbackName).replace(/[\/]/g, "_");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      setProgress(row, 90, "Изтриване от RAM (ACK)...");
+      await fetchWithRetry(
+        "/api/ram/xfer/ack",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ room, id: transferId }),
+          timeoutMs: 12000
+        },
+        (n, delay) => setProgress(row, 90, "Retry ACK " + n + "/" + MAX_RETRIES + " след " + (delay / 1000) + "s")
+      );
+
+      setProgress(row, 100, "Запазено и изтрито от RAM");
+      setTimeout(() => row.remove(), 3500);
+    } catch (err) {
+      setProgress(row, 30, "Прекъснато (" + err.message + ")", () => window.__kurPullAndWipeWithRetry(transferId, fallbackName));
+    }
+  };
 })();
 </script>
