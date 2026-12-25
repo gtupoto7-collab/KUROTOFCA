@@ -1374,6 +1374,22 @@ app.post("/api/rooms/autobuild-claim", (req, res) => {
   if (!paymentRef || !accessKey || !verifyKey || !secretCode) {
     return res.status(400).json({ ok: false, error: "MISSING_PAYMENT_OR_KEYS" });
   }
+  // KUR_AUTOBUILD_PAYGATE_V1
+  if (typeof ADMIN_PAYMENT_QUEUE === "undefined") {
+    return res.status(503).json({ ok: false, error: "PAYMENT_QUEUE_UNAVAILABLE" });
+  }
+  const payEntry = Array.from(ADMIN_PAYMENT_QUEUE.values()).find(
+    (it) => it && String(it.id || it.paymentRef || "").trim() === paymentRef
+  );
+  if (!payEntry) {
+    return res.status(402).json({ ok: false, error: "PAYMENT_NOT_FOUND", paymentRef });
+  }
+  if (payEntry.approved !== true && payEntry.status !== "APPROVED") {
+    return res.status(402).json({ ok: false, error: "PAYMENT_NOT_APPROVED", paymentRef });
+  }
+  if (tier === "T3" && payEntry.verified !== true) {
+    return res.status(402).json({ ok: false, error: "VERIFY_DOC_FIRST_FOR_TOPSEC", paymentRef });
+  }
   if (tier !== "T2" && tier !== "T3") {
     return res.status(400).json({ ok: false, error: "AUTOBUILD_ONLY_T2_T3" });
   }
