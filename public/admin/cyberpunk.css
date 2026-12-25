@@ -1,0 +1,147 @@
+/* KUROTOVCA ADMIN CYBERPUNK MATRIX V3 */
+
+#kuroCyberBackground {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 20% 20%,
+      rgba(255, 0, 70, .14),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 80% 80%,
+      rgba(140, 0, 255, .18),
+      transparent 52%
+    );
+}
+
+#kuroMatrixCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .38;
+}
+
+.kuro-cyber-grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -80%;
+  height: 150%;
+  background-image:
+    linear-gradient(
+      rgba(255, 0, 70, .17) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(168, 85, 247, .18) 1px,
+      transparent 1px
+    );
+  background-size: 55px 55px;
+  transform: perspective(650px) rotateX(65deg);
+  transform-origin: center top;
+  animation: kuroGridMove 12s linear infinite;
+  opacity: .6;
+}
+
+@keyframes kuroGridMove {
+  from { background-position: 0 0; }
+  to { background-position: 0 55px; }
+}
+
+.kuro-cyber-aura {
+  position: absolute;
+  width: 60vw;
+  height: 60vw;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .15;
+  animation: kuroAuraPulse 9s ease-in-out infinite alternate;
+}
+
+.kuro-cyber-aura.red {
+  left: -20%;
+  top: -20%;
+  background: #ff003c;
+}
+
+.kuro-cyber-aura.purple {
+  right: -20%;
+  bottom: -20%;
+  background: #8b00ff;
+  animation-delay: -4s;
+}
+
+@keyframes kuroAuraPulse {
+  from {
+    transform: scale(.8);
+    opacity: .1;
+  }
+  to {
+    transform: scale(1.3);
+    opacity: .24;
+  }
+}
+
+.admin-layout {
+  position: relative;
+  z-index: 2;
+}
+
+.sidebar {
+  position: relative;
+  z-index: 3;
+}
+
+.main-content {
+  position: relative;
+  z-index: 2;
+}
+
+#kuroFxToggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 999;
+  padding: 11px 15px;
+  border-radius: 12px;
+  border: 1px solid #a855f7;
+  background: rgba(10, 5, 25, .94);
+  color: white;
+  font: 800 12px system-ui, sans-serif;
+  box-shadow:
+    0 0 18px rgba(168, 85, 247, .4),
+    0 0 25px rgba(255, 0, 70, .2);
+  cursor: pointer;
+}
+
+body.kuro-fx-off #kuroCyberBackground {
+  display: none;
+}
+
+@media (max-width: 750px) {
+  #kuroMatrixCanvas {
+    opacity: .18;
+  }
+
+  .kuro-cyber-grid {
+    opacity: .25;
+  }
+
+  .kuro-cyber-aura {
+    filter: blur(55px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kuro-cyber-grid,
+  .kuro-cyber-aura {
+    animation: none !important;
+  }
+}

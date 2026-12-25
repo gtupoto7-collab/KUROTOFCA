@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>KUROTOVCA | ADMIN CONTROL CENTER</title>
 <link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/admin/cyberpunk.css">
+<link rel="stylesheet" href="/admin/admin-chat.css">
+<link rel="stylesheet" href="/admin/room-create.css">
 </head>
 <body>
 
@@ -28,7 +31,13 @@
       <button data-view="security">⬡ Security Center</button>
       <button data-view="design">✦ Design Studio</button>
       <button data-view="system">◉ System Monitor</button>
-    </nav>
+
+<button data-view="adminChat">
+  ADMIN SECRET CHAT
+</button>
+
+<button data-view="createRoom">CREATE ROOM</button>
+</nav>
 
     <div class="sidebar-bottom">
       <span class="status-dot"></span>
@@ -160,9 +169,154 @@
       </div>
     </section>
 
-  </main>
+
+<section id="adminChat" class="view">
+  <div class="panel kuro-admin-chat">
+
+    <h2>ADMIN SECRET CHAT</h2>
+
+    <p>
+      Административен преглед на чат стаите.
+      Достъпът изисква удостоверена сесия.
+    </p>
+
+    <div class="kuro-chat-toolbar">
+      <label for="adminRoomSelect">Стая</label>
+      <select id="adminRoomSelect">
+        <option value="">Избери стая</option>
+      </select>
+
+      <button id="adminChatConnect" type="button">
+        СВЪРЖИ
+      </button>
+    </div>
+
+    <div class="kuro-chat-stats">
+      <div>
+        <span>ONLINE</span>
+        <strong id="adminOnlineCount">—</strong>
+      </div>
+
+      <div>
+        <span>ROOM STATUS</span>
+        <strong id="adminRoomStatus">Непроверен</strong>
+      </div>
+    </div>
+
+    <div id="adminChatEvents"
+         class="kuro-chat-events"
+         role="log"
+         aria-live="polite">
+      Няма заредени събития.
+    </div>
+
+    <form id="adminChatForm">
+      <label for="adminChatMessage">
+        Административно съобщение
+      </label>
+
+      <textarea
+        id="adminChatMessage"
+        maxlength="1000"
+        placeholder="Напиши съобщение..."
+        required
+      ></textarea>
+
+      <button type="submit" id="adminChatSend">
+        ИЗПРАТИ
+      </button>
+    </form>
+
+    <p id="adminChatStatus" role="status">
+      Изисква защитен ADMIN CHAT API.
+    </p>
+
+  </div>
+</section>
+
+<section id="createRoom" class="view">
+<section class="kuro-create-room">
+  <h2>CREATE SECRET ROOM</h2>
+
+  <p>
+    Създай частна стая със собствено име,
+    двойна парола и уникални кодове.
+  </p>
+
+  <form id="createRoomForm">
+
+    <label for="roomName">Име на стаята</label>
+    <input
+      id="roomName"
+      name="roomName"
+      maxlength="50"
+      autocomplete="off"
+      placeholder="Например: DARKWEBARMY PRIVATE"
+      required
+    >
+
+    <label for="roomPassword">Парола</label>
+    <input
+      id="roomPassword"
+      name="password"
+      type="password"
+      minlength="12"
+      maxlength="128"
+      autocomplete="new-password"
+      required
+    >
+
+    <label for="roomPasswordConfirm">Повтори паролата</label>
+    <input
+      id="roomPasswordConfirm"
+      name="passwordConfirm"
+      type="password"
+      minlength="12"
+      maxlength="128"
+      autocomplete="new-password"
+      required
+    >
+
+    <button type="submit" id="createRoomBtn">
+      CREATE SECRET ROOM
+    </button>
+
+    <p id="createRoomStatus" role="status"></p>
+
+  </form>
+
+  <div id="createdRoomResult" hidden>
+    <h3>СТАЯТА Е СЪЗДАДЕНА</h3>
+
+    <div class="generated-code">
+      <span>PERSONAL KEY</span>
+      <output id="createdPersonalKey"></output>
+    </div>
+
+    <div class="generated-code">
+      <span>VERIFICATION CODE</span>
+      <output id="createdVerificationCode"></output>
+    </div>
+
+    <div class="generated-code">
+      <span>10-CHAR PIN</span>
+      <output id="createdPin"></output>
+    </div>
+
+    <p>
+      Запази кодовете на сигурно място.
+      Те няма да бъдат показвани повторно.
+    </p>
+  </div>
+</section>
+
+</section>
+</main>
 </div>
 
 <script src="/admin/admin.js" defer></script>
+<script src="/admin/cyberpunk.js" defer></script>
+<script src="/admin/admin-chat.js" defer></script>
+<script src="/admin/room-create.js" defer></script>
 </body>
 </html>

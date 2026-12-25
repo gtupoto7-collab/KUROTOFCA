@@ -1,0 +1,74 @@
+<section class="kuro-create-room">
+  <h2>CREATE SECRET ROOM</h2>
+
+  <p>
+    Създай частна стая със собствено име,
+    двойна парола и уникални кодове.
+  </p>
+
+  <form id="createRoomForm">
+
+    <label for="roomName">Име на стаята</label>
+    <input
+      id="roomName"
+      name="roomName"
+      maxlength="50"
+      autocomplete="off"
+      placeholder="Например: DARKWEBARMY PRIVATE"
+      required
+    >
+
+    <label for="roomPassword">Парола</label>
+    <input
+      id="roomPassword"
+      name="password"
+      type="password"
+      minlength="12"
+      maxlength="128"
+      autocomplete="new-password"
+      required
+    >
+
+    <label for="roomPasswordConfirm">Повтори паролата</label>
+    <input
+      id="roomPasswordConfirm"
+      name="passwordConfirm"
+      type="password"
+      minlength="12"
+      maxlength="128"
+      autocomplete="new-password"
+      required
+    >
+
+    <button type="submit" id="createRoomBtn">
+      CREATE SECRET ROOM
+    </button>
+
+    <p id="createRoomStatus" role="status"></p>
+
+  </form>
+
+  <div id="createdRoomResult" hidden>
+    <h3>СТАЯТА Е СЪЗДАДЕНА</h3>
+
+    <div class="generated-code">
+      <span>PERSONAL KEY</span>
+      <output id="createdPersonalKey"></output>
+    </div>
+
+    <div class="generated-code">
+      <span>VERIFICATION CODE</span>
+      <output id="createdVerificationCode"></output>
+    </div>
+
+    <div class="generated-code">
+      <span>10-CHAR PIN</span>
+      <output id="createdPin"></output>
+    </div>
+
+    <p>
+      Запази кодовете на сигурно място.
+      Те няма да бъдат показвани повторно.
+    </p>
+  </div>
+</section>
