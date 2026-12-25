@@ -856,3 +856,7 @@ app.post("/api/session/bind", (req, res) => {
     ts: Date.now()
   });
 });
+
+app.post("/api/admin/logout", (req, res) => {
+  res.status(200).json({ ok: true, ts: Date.now() });
+});

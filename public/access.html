@@ -131,5 +131,35 @@
 })();
 </script>
 
+
+<!-- KUR_ACCESS_FORWARD_V2 -->
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  let p = {};
+  try { p = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
+  const sess = {
+    room: (q.get("room") || p.room || "ADMIN-DASHBOARD").trim().toUpperCase(),
+    pk:   (q.get("pk")   || p.pk   || "KUR-B98BB4D6").trim().toUpperCase(),
+    vc:   (q.get("vc")   || p.vc   || "VERIFIKATION-57ADF2B4").trim().toUpperCase()
+  };
+  sessionStorage.setItem("kuro_session_params", JSON.stringify({ ...sess, ts: Date.now() }));
+
+  const origSet = sessionStorage.setItem.bind(sessionStorage);
+  window.addEventListener("beforeunload", () => {
+    origSet("kuro_session_params", JSON.stringify({ ...sess, ts: Date.now() }));
+  });
+
+  // Обновяваме линковете към chat.html да носят активните параметри
+  document.querySelectorAll('a[href*="/chat.html"]').forEach((a) => {
+    const u = new URL(a.getAttribute("href"), location.origin);
+    if (!u.searchParams.get("room")) u.searchParams.set("room", sess.room);
+    if (!u.searchParams.get("pk") && sess.pk) u.searchParams.set("pk", sess.pk);
+    if (!u.searchParams.get("vc") && sess.vc) u.searchParams.set("vc", sess.vc);
+    a.setAttribute("href", u.pathname + u.search);
+  });
+})();
+</script>
+
 </body>
 </html>
