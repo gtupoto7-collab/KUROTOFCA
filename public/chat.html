@@ -1113,3 +1113,56 @@
   setInterval(checkSession, 20000);
 })();
 </script>
+
+
+<!-- KUR_CHAT_INVITE_GATE_V1 -->
+<div id="kurGateModal" style="position:fixed;inset:0;background:rgba(4,8,14,.92);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px;">
+  <div style="background:#0f1622;border:1px solid #35507a;border-radius:14px;max-width:420px;width:100%;padding:18px;display:grid;gap:10px;color:#e6edf3;">
+    <strong>ВХОД В СТАЯТА · ПРОВЕРКА</strong>
+    <div style="font-size:12px;opacity:.8;">Въведи ключа, верификационния код и паролата, за да станеш ONLINE.</div>
+    <input id="kurGateKey" placeholder="Ключ за достъп" style="background:#090e16;color:#e6edf3;border:1px solid #2e415e;border-radius:8px;padding:9px 10px;" />
+    <input id="kurGateVerify" placeholder="Верификационен код" style="background:#090e16;color:#e6edf3;border:1px solid #2e415e;border-radius:8px;padding:9px 10px;" />
+    <input id="kurGatePass" type="password" placeholder="Парола" style="background:#090e16;color:#e6edf3;border:1px solid #2e415e;border-radius:8px;padding:9px 10px;" />
+    <button type="button" class="kur-pill" id="kurGateSubmit">ПОТВЪРДИ &amp; ВЛЕЗ ONLINE</button>
+    <div id="kurGateStatus" style="font-size:12px;color:#7ef9ff;"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const qs = new URLSearchParams(window.location.search);
+  const invite = qs.get("invite") || "";
+  const gate = qs.get("gate") === "1";
+  const room = (qs.getAll("room").pop() || "ROOM-01").toUpperCase();
+  const cid = sessionStorage.getItem("kur_ram_client_id") || ("c-" + Math.random().toString(36).slice(2, 10));
+  sessionStorage.setItem("kur_ram_client_id", cid);
+
+  if (!invite && !gate) return;
+  const modal = document.getElementById("kurGateModal");
+  if (modal) modal.style.display = "flex";
+
+  document.getElementById("kurGateSubmit")?.addEventListener("click", async () => {
+    const st = document.getElementById("kurGateStatus");
+    const r = await fetch("/api/rooms/invite-unlock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: invite,
+        roomId: room,
+        clientId: cid,
+        accessKey: document.getElementById("kurGateKey")?.value?.trim() || "",
+        verifyCode: document.getElementById("kurGateVerify")?.value?.trim() || "",
+        password: document.getElementById("kurGatePass")?.value || ""
+      })
+    });
+    const d = await r.json();
+    if (!d.ok) {
+      if (st) st.textContent = "Грешка: " + (d.error || "DENIED");
+      return;
+    }
+    sessionStorage.setItem("kur_room_online_" + room, "1");
+    const peerEl = document.getElementById("kurPeerBadge");
+    if (peerEl) peerEl.textContent = "СТАЯ " + room + " · ONLINE (" + d.mode + ")";
+    if (modal) modal.style.display = "none";
+  });
+})();
+</script>

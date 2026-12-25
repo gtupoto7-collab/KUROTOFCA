@@ -1553,3 +1553,110 @@ app.get("/api/rooms/session-check", (req, res) => {
     approvedKeyMatch
   });
 });
+
+
+// KUR_INVITE_GATE_FREE_V1
+const KUR_INVITE_TOKENS = new Map(); // token -> { roomId, mode, key, verifyCode, passHash, expiresAt, used }
+const KUR_FREE_COOLDOWNS = new Map(); // keyOrRoom -> { lastClaimAt, resetAt }
+
+function hashSecret(v) {
+  return crypto.createHash("sha256").update(String(v || "")).digest("hex");
+}
+
+app.post("/api/admin/invites/create", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const b = req.body || {};
+  const roomId = String(b.roomId || "ROOM-01").trim().toUpperCase();
+  const mode = String(b.mode || "PAID").trim().toUpperCase(); // FREE | PAID | VAULT | TOPSEC
+  const ttlMinutes = Math.max(5, Math.min(10080, Number(b.ttlMinutes || 1440)));
+  const accessKey = String(b.accessKey || "").trim();
+  const verifyCode = String(b.verifyCode || "").trim();
+  const password = String(b.password || "").trim();
+
+  if (!accessKey || !verifyCode || !password) {
+    return res.status(400).json({ ok: false, error: "KEY_VERIFY_PASS_REQUIRED" });
+  }
+
+  const token = crypto.randomBytes(12).toString("hex");
+  const expiresAt = Date.now() + ttlMinutes * 60000;
+  KUR_INVITE_TOKENS.set(token, {
+    roomId,
+    mode,
+    accessKey,
+    verifyCode,
+    passHash: hashSecret(password),
+    expiresAt,
+    used: false
+  });
+
+  return res.json({
+    ok: true,
+    token,
+    roomId,
+    mode,
+    expiresAt,
+    invitePath: "/chat.html?room=" + encodeURIComponent(roomId) + "&invite=" + encodeURIComponent(token) + "&gate=1"
+  });
+});
+
+app.post("/api/rooms/invite-unlock", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const b = req.body || {};
+  const token = String(b.token || "").trim();
+  const roomId = String(b.roomId || "").trim().toUpperCase();
+  const accessKey = String(b.accessKey || "").trim();
+  const verifyCode = String(b.verifyCode || "").trim();
+  const password = String(b.password || "").trim();
+  const clientId = String(b.clientId || "").trim();
+
+  const inv = KUR_INVITE_TOKENS.get(token);
+  if (!inv) return res.status(404).json({ ok: false, error: "INVITE_NOT_FOUND" });
+  if (Date.now() > inv.expiresAt) {
+    KUR_INVITE_TOKENS.delete(token);
+    return res.status(410).json({ ok: false, error: "INVITE_EXPIRED" });
+  }
+  if (roomId && inv.roomId !== roomId) {
+    return res.status(400).json({ ok: false, error: "ROOM_MISMATCH" });
+  }
+  if (accessKey !== inv.accessKey || verifyCode !== inv.verifyCode || hashSecret(password) !== inv.passHash) {
+    return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+  }
+
+  // FREE: 1 claim na 24h, sled 72h reset na free cikala
+  let freeInfo = null;
+  if (inv.mode === "FREE") {
+    const now = Date.now();
+    const dayMs = 24 * 3600 * 1000;
+    const resetMs = 72 * 3600 * 1000;
+    const bucketKey = inv.roomId + ":" + accessKey;
+    const prev = KUR_FREE_COOLDOWNS.get(bucketKey);
+
+    if (prev && now - prev.lastClaimAt < dayMs) {
+      const retryAt = prev.lastClaimAt + dayMs;
+      return res.status(429).json({
+        ok: false,
+        error: "FREE_24H_LIMIT",
+        retryAt,
+        resetAt: prev.resetAt
+      });
+    }
+
+    const resetAt = (!prev || now >= prev.resetAt) ? (now + resetMs) : prev.resetAt;
+    KUR_FREE_COOLDOWNS.set(bucketKey, { lastClaimAt: now, resetAt });
+    freeInfo = { claimedAt: now, nextFreeAt: now + dayMs, resetAt };
+  }
+
+  if (clientId && typeof touchPresence === "function") {
+    touchPresence(inv.roomId, clientId);
+  }
+
+  const sessionKey = crypto.randomBytes(16).toString("hex");
+  return res.json({
+    ok: true,
+    roomId: inv.roomId,
+    mode: inv.mode,
+    sessionKey,
+    online: true,
+    free: freeInfo
+  });
+});

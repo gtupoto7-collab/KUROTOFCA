@@ -333,4 +333,65 @@
   setTimeout(ensurePruneBtn, 700);
 })();
 
+
+// KUR_ADMIN_INVITE_GEN_V1
+(() => {
+  function mountInviteBox() {
+    if (document.getElementById("kurInviteGenBox")) return;
+    const host = document.getElementById("paymentsData") || document.body;
+    const box = document.createElement("div");
+    box.id = "kurInviteGenBox";
+    box.className = "room";
+    box.style.cssText = "display:grid;gap:8px;margin-bottom:12px;";
+    box.innerHTML = `
+      <strong>ГЕНЕРАТОР НА INVITE ЛИНК (FREE 24h/72h RESET &amp; PAID)</strong>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;">
+        <input id="kurInvRoom" value="ROOM-01" placeholder="Стая (ROOM-01 / VAULT-01)" />
+        <select id="kurInvMode">
+          <option value="FREE">FREE (1/24h · reset 72h)</option>
+          <option value="PAID">PAID</option>
+          <option value="VAULT">VAULT (T2)</option>
+          <option value="TOPSEC">TOPSEC (T3)</option>
+        </select>
+        <input id="kurInvKey" placeholder="Ключ за достъп" />
+        <input id="kurInvVerify" placeholder="Верификационен код" />
+        <input id="kurInvPass" type="password" placeholder="Парола за вход" />
+        <input id="kurInvTtl" type="number" value="1440" placeholder="TTL (мин)" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="action-btn" id="kurInvCreateBtn">ГЕНЕРИРАЙ &amp; КОПИРАЙ ЛИНК</button>
+        <input id="kurInvOut" readonly style="flex:1;min-width:240px;" placeholder="Тук ще излезе готовият линк..." />
+      </div>
+    `;
+    host.prepend(box);
+
+    document.getElementById("kurInvCreateBtn")?.addEventListener("click", async () => {
+      const payload = {
+        roomId: document.getElementById("kurInvRoom")?.value?.trim() || "ROOM-01",
+        mode: document.getElementById("kurInvMode")?.value || "FREE",
+        accessKey: document.getElementById("kurInvKey")?.value?.trim() || "",
+        verifyCode: document.getElementById("kurInvVerify")?.value?.trim() || "",
+        password: document.getElementById("kurInvPass")?.value || "",
+        ttlMinutes: Number(document.getElementById("kurInvTtl")?.value || 1440)
+      };
+      const r = await fetch("/api/admin/invites/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+      const outBox = document.getElementById("ecoOut");
+      if (outBox) outBox.textContent = JSON.stringify(d, null, 2);
+      if (!d.ok) return;
+      const fullUrl = new URL(d.invitePath, window.location.origin).toString();
+      const outInp = document.getElementById("kurInvOut");
+      if (outInp) outInp.value = fullUrl;
+      try { await navigator.clipboard.writeText(fullUrl); } catch {}
+    });
+  }
+  document.addEventListener("DOMContentLoaded", () => setTimeout(mountInviteBox, 300));
+  setTimeout(mountInviteBox, 700);
+})();
+
 })();
