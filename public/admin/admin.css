@@ -563,3 +563,44 @@ h1 {
     animation: none !important;
   }
 }
+
+/* KUR_ADMIN_FULL_VIEW_V1 */
+html, body {
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+.admin-layout {
+  width: 100%;
+  min-height: 100dvh;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+.main-content {
+  width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
+}
+.view {
+  display: none;
+  width: 100%;
+}
+.view.active {
+  display: block !important;
+  width: 100% !important;
+  min-height: 60dvh;
+}
+.stats {
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rooms-grid {
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1050px) {
+  .stats, .rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 750px) {
+  .admin-layout { grid-template-columns: 1fr !important; }
+  .stats, .rooms-grid { grid-template-columns: 1fr !important; }
+}
