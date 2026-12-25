@@ -961,3 +961,64 @@ app.post("/api/rooms/rent", (req, res) => {
   ROOM_RENTALS.set(id, rental);
   res.json({ ok: true, roomId: id, tier, rental });
 });
+
+// KUR_RAM_ONLY_CHAT_V1 — 0 disk writes, volatile in-memory rooms only
+const RAM_CHAT_ROOMS = new Map();
+const RAM_TTL_MS = 30 * 60 * 1000;
+const RAM_MAX_MSGS = 120;
+
+function ramGetRoom(roomId) {
+  const id = String(roomId || "ADMIN-DASHBOARD").trim().toUpperCase().slice(0, 40);
+  const now = Date.now();
+  let bucket = RAM_CHAT_ROOMS.get(id);
+  if (!bucket || now - bucket.lastTouch > RAM_TTL_MS) {
+    bucket = { messages: [], lastTouch: now };
+    RAM_CHAT_ROOMS.set(id, bucket);
+  }
+  return { id, bucket };
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of RAM_CHAT_ROOMS.entries()) {
+    if (now - v.lastTouch > RAM_TTL_MS) RAM_CHAT_ROOMS.delete(k);
+  }
+}, 60 * 1000).unref?.();
+
+app.get("/api/ram/chat", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  const { id, bucket } = ramGetRoom(req.query.room);
+  bucket.lastTouch = Date.now();
+  res.json({ ok: true, mode: "RAM_ONLY", room: id, messages: bucket.messages });
+});
+
+app.post("/api/ram/chat", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  const body = req.body || {};
+  const { id, bucket } = ramGetRoom(body.room);
+  const text = String(body.text || "").trim().slice(0, 1000);
+  const nick = String(body.nick || "ANON").trim().slice(0, 24);
+  if (!text) return res.status(400).json({ ok: false, error: "EMPTY_MESSAGE" });
+  bucket.messages.push({
+    id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+    nick,
+    text,
+    ts: Date.now()
+  });
+  if (bucket.messages.length > RAM_MAX_MSGS) {
+    bucket.messages.splice(0, bucket.messages.length - RAM_MAX_MSGS);
+  }
+  bucket.lastTouch = Date.now();
+  res.json({ ok: true, mode: "RAM_ONLY", room: id, count: bucket.messages.length });
+});
+
+app.post("/api/ram/chat/wipe", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  const room = req.body && req.body.room;
+  if (room) {
+    RAM_CHAT_ROOMS.delete(String(room).trim().toUpperCase());
+  } else {
+    RAM_CHAT_ROOMS.clear();
+  }
+  res.json({ ok: true, wiped: room ? String(room).toUpperCase() : "ALL_RAM" });
+});

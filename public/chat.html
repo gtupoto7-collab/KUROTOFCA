@@ -364,3 +364,27 @@
     margin-right: auto !important;
   }
 </style>
+
+<!-- KUR_CHAT_RAM_ONLY_V1 -->
+<script>
+(() => {
+  // Chistim eventualni stari chat kluchove ot localStorage (ostavqme samo seiyjniq handoff na sessionStorage dokato e otvoren tabut)
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && /chat|msg|history|kuro_msg/i.test(k)) localStorage.removeItem(k);
+    }
+  } catch {}
+
+  const room = (new URLSearchParams(location.search).get("room") || "ADMIN-DASHBOARD").toUpperCase();
+  const exitBtn = document.querySelector(".kur-pill-exit");
+  if (exitBtn) {
+    exitBtn.addEventListener("click", () => {
+      try {
+        navigator.sendBeacon?.("/api/ram/chat/wipe", new Blob([JSON.stringify({ room })], { type: "application/json" }));
+        sessionStorage.removeItem("kuro_session_params");
+      } catch {}
+    });
+  }
+})();
+</script>
