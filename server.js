@@ -1447,3 +1447,32 @@ app.post("/api/admin/rentals/simulate-expire", requireAdminExpress, (req, res) =
     ramXferCleared: typeof RAM_XFER_ROOMS === "undefined" ? null : !RAM_XFER_ROOMS.has(roomId)
   });
 });
+
+
+// KUR_ADMIN_PRUNE_PAYMENTS_V1
+app.post("/api/admin/payments/prune-approved", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (typeof ADMIN_PAYMENT_QUEUE === "undefined") {
+    return res.status(400).json({ ok: false, error: "PAYMENT_QUEUE_MISSING" });
+  }
+  const before = ADMIN_PAYMENT_QUEUE.size;
+  let removed = 0;
+  for (const [id, item] of ADMIN_PAYMENT_QUEUE.entries()) {
+    if (item && (item.approved === true || item.status === "APPROVED" || item.status === "REVOKED")) {
+      ADMIN_PAYMENT_QUEUE.delete(id);
+      removed += 1;
+    }
+  }
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  return res.json({ ok: true, before, removed, remaining: ADMIN_PAYMENT_QUEUE.size });
+});
+
+
+// KUR_ATOMIC_ECONOMY_REG_V1
+function writeEconomyRegistryAtomic(filePath, payload) {
+  const dir = require("path").dirname(filePath);
+  require("fs").mkdirSync(dir, { recursive: true });
+  const tmp = filePath + ".tmp." + process.pid;
+  require("fs").writeFileSync(tmp, JSON.stringify(payload, null, 2), "utf8");
+  require("fs").renameSync(tmp, filePath);
+}

@@ -1035,3 +1035,23 @@
   }
 })();
 </script>
+
+
+<!-- KUR_CHAT_VPN_LINK_V1 -->
+<script>
+(() => {
+  function inject() {
+    if (document.getElementById("kurVpnQuickBtn")) return;
+    const a = document.createElement("a");
+    a.id = "kurVpnQuickBtn";
+    a.href = "/vpn.html";
+    a.className = "kur-pill";
+    a.textContent = "VPN / ORBOT";
+    const catBtn = document.getElementById("kurOpenCatalogBtn");
+    if (catBtn && catBtn.parentElement) catBtn.insertAdjacentElement("afterend", a);
+    else document.body.prepend(a);
+  }
+  document.addEventListener("DOMContentLoaded", inject);
+  setTimeout(inject, 500);
+})();
+</script>

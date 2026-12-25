@@ -304,4 +304,33 @@
   setTimeout(loadActiveRentals, 750);
 })();
 
+
+// KUR_ADMIN_PRUNE_PAYMENTS_UI_V1
+(() => {
+  function ensurePruneBtn() {
+    const payBox = document.getElementById("paymentsData");
+    if (!payBox || document.getElementById("kurPruneApprovedBtn")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "kurPruneApprovedBtn";
+    btn.className = "action-btn";
+    btn.style.marginBottom = "8px";
+    btn.textContent = "ИЗЧИСТИ ОДОБРЕНИТЕ ОТ ОПАШКАТА";
+    btn.addEventListener("click", async () => {
+      const res = await fetch("/api/admin/payments/prune-approved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin"
+      });
+      const out = await res.json();
+      const outBox = document.getElementById("ecoOut");
+      if (outBox) outBox.textContent = JSON.stringify(out, null, 2);
+      if (typeof loadPayments === "function") loadPayments();
+    });
+    payBox.prepend(btn);
+  }
+  document.addEventListener("DOMContentLoaded", () => setTimeout(ensurePruneBtn, 300));
+  setTimeout(ensurePruneBtn, 700);
+})();
+
 })();
