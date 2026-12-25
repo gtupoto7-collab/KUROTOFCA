@@ -174,1259 +174,173 @@
 </head>
 <body>
 
-<!-- KUR_CHAT_CLEAN_MOBILE_V3 -->
-<style id="kurChatCleanStyle">
+<!-- KUR_CHAT_SINGLE_LAYER_V4 -->
+<style id="kurSingleLayerStyle">
   *, *::before, *::after { box-sizing: border-box; }
   html, body {
     width: 100%;
     max-width: 100vw;
     min-height: 100dvh;
     margin: 0;
-    padding: 0;
     overflow-x: hidden !important;
-    background: #060811;
-    color: #eef6ff;
-    font-family: "Segoe UI", system-ui, monospace, sans-serif;
   }
-
-  /* Skrivame starite dvosmisleni PIN/banner blokove vutre v chata, za da ne chupqt Android */
-  [data-inner-pin],
-  .gen-pin-row,
-  .pin-generator,
-  .side-key-drawer,
-  .legacy-cert-bar {
-    display: none !important;
+  .kur-dragon-badge {
+    position: fixed;
+    top: 8px;
+    left: 10px;
+    z-index: 95;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(6, 12, 24, 0.92);
+    border: 1px solid rgba(0, 229, 255, 0.7);
+    color: #7ef9ff;
+    font: 800 11px/1 monospace;
+    text-decoration: none;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.3);
   }
-
-  .kur-chat-top {
+  .kur-top-bar {
     position: sticky;
     top: 0;
     z-index: 80;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 8px;
-    padding: 10px 12px;
-    background: rgba(8, 12, 24, 0.96);
-    border-bottom: 1px solid rgba(0, 229, 255, 0.35);
+    padding: 8px 12px 8px 140px;
+    background: rgba(7, 10, 20, 0.92);
+    border-bottom: 1px solid rgba(0, 229, 255, 0.28);
     backdrop-filter: blur(8px);
   }
-  .kur-chat-brand {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: #7ef9ff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .kur-chat-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .kur-btn {
-    padding: 7px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 229, 255, 0.55);
-    background: rgba(16, 26, 48, 0.95);
-    color: #e9fbff;
-    font-size: 11px;
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .kur-btn-danger {
-    border-color: rgba(255, 23, 79, 0.75);
-    background: rgba(65, 10, 26, 0.9);
-  }
-
-  .kur-center-stage {
-    width: 100%;
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-height: calc(100dvh - 54px);
-  }
-
-  .kur-center-stage img,
-  .kur-center-stage canvas,
-  .kur-center-stage video {
-    max-width: 100% !important;
-    height: auto !important;
-  }
-
-  /* Ako originalniqt konteyner e s grid/flex i pravi horizontalen overflow na telefon */
-  .chat-shell, .chat-wrap, .room-panel, #chatContainer, #roomBox, main {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
-
-  .kur-cert-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 120;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(2, 4, 10, 0.78);
-  }
-  .kur-cert-modal.open { display: flex; }
-  .kur-cert-card {
-    width: 100%;
-    max-width: 420px;
-    padding: 18px;
-    border-radius: 14px;
-    background: #0d1426;
-    border: 1px solid #00e5ff;
-    box-shadow: 0 0 28px rgba(0, 229, 255, 0.25);
-    font-size: 12px;
-    line-height: 1.6;
-  }
-  .kur-cert-card pre {
-    margin: 10px 0 14px;
-    padding: 10px;
-    border-radius: 8px;
-    background: #050812;
-    color: #9efaff;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-</style>
-
-<div class="kur-chat-top" id="kurChatTop">
-  <div class="kur-chat-brand" id="kurChatRoomLabel">ROOM: ADMIN-DASHBOARD</div>
-  <div class="kur-chat-actions">
-    <a class="kur-btn" href="/access.html">STR. 2 / KLYUCH</a>
-    <button type="button" class="kur-btn" id="kurOpenCert">UDOSTOVERENIE</button>
-    <a class="kur-btn kur-btn-danger" href="/">EXIT</a>
-  </div>
-</div>
-
-<div class="kur-cert-modal" id="kurCertModal" aria-hidden="true">
-  <div class="kur-cert-card">
-    <strong>UDOSTOVERENIE ZA VHOD</strong>
-    <pre id="kurCertText"></pre>
-    <div style="display:flex;gap:8px;justify-content:flex-end;">
-      <button type="button" class="kur-btn" id="kurCopyCert">KOPIRAY</button>
-      <button type="button" class="kur-btn kur-btn-danger" id="kurCloseCert">ZATVORI</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(() => {
-  const q = new URLSearchParams(location.search);
-  let saved = {};
-  try { saved = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
-
-  const session = {
-    room: (q.get("room") || saved.room || "ADMIN-DASHBOARD").trim().toUpperCase(),
-    pk: (q.get("pk") || saved.pk || "KUR-B98BB4D6").trim().toUpperCase(),
-    vc: (q.get("vc") || saved.vc || "VERIFIKATION-57ADF2B4").trim().toUpperCase()
-  };
-  sessionStorage.setItem("kuro_session_params", JSON.stringify({ ...session, ts: Date.now() }));
-  window.__KURO_LOCKED_VC = session.vc;
-
-  const lbl = document.getElementById("kurChatRoomLabel");
-  if (lbl) lbl.textContent = "ROOM: " + session.room;
-
-  const modal = document.getElementById("kurCertModal");
-  const certText = document.getElementById("kurCertText");
-  const formatted = [
-    "ROOM: " + session.room,
-    "PERSONAL KEY: " + session.pk,
-    "VERIFICATION CODE: " + session.vc
-  ].join("\n");
-
-  document.getElementById("kurOpenCert")?.addEventListener("click", () => {
-    if (certText) certText.textContent = formatted;
-    modal?.classList.add("open");
-  });
-  document.getElementById("kurCloseCert")?.addEventListener("click", () => {
-    modal?.classList.remove("open");
-  });
-  document.getElementById("kurCopyCert")?.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(formatted); } catch {}
-  });
-  modal?.addEventListener("click", (e) => {
-    if (e.target === modal) modal.classList.remove("open");
-  });
-
-  // Premahvame fixirani dqsni/dolni paneli koito rejat ekrana na Android
-  const scrubOverflow = () => {
-    document.querySelectorAll("*").forEach((el) => {
-      if (el.closest("#kurChatTop") || el.closest("#kurCertModal")) return;
-      const cs = getComputedStyle(el);
-      if (cs.position === "fixed" && (parseFloat(cs.right) === 0 || cs.width === "100vw") && el.offsetWidth > window.innerWidth * 0.92) {
-        if (el.tagName !== "CANVAS") el.style.maxWidth = "100vw";
-      }
-    });
-  };
-  scrubOverflow();
-  window.addEventListener("resize", scrubOverflow);
-})();
-</script>
-
-
-<!-- KUR_CHAT_CLEAN_MOBILE_V3 -->
-<style id="kurChatCleanStyle">
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body {
-    width: 100%;
-    max-width: 100vw;
-    min-height: 100dvh;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden !important;
-    background: #060811;
-    color: #eef6ff;
-    font-family: "Segoe UI", system-ui, monospace, sans-serif;
-  }
-
-  /* Skrivame starite dvosmisleni PIN/banner blokove vutre v chata, za da ne chupqt Android */
-  [data-inner-pin],
-  .gen-pin-row,
-  .pin-generator,
-  .side-key-drawer,
-  .legacy-cert-bar {
-    display: none !important;
-  }
-
-  .kur-chat-top {
-    position: sticky;
-    top: 0;
-    z-index: 80;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    background: rgba(8, 12, 24, 0.96);
-    border-bottom: 1px solid rgba(0, 229, 255, 0.35);
-    backdrop-filter: blur(8px);
-  }
-  .kur-chat-brand {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: #7ef9ff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .kur-chat-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .kur-btn {
-    padding: 7px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 229, 255, 0.55);
-    background: rgba(16, 26, 48, 0.95);
-    color: #e9fbff;
-    font-size: 11px;
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .kur-btn-danger {
-    border-color: rgba(255, 23, 79, 0.75);
-    background: rgba(65, 10, 26, 0.9);
-  }
-
-  .kur-center-stage {
-    width: 100%;
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-height: calc(100dvh - 54px);
-  }
-
-  .kur-center-stage img,
-  .kur-center-stage canvas,
-  .kur-center-stage video {
-    max-width: 100% !important;
-    height: auto !important;
-  }
-
-  /* Ako originalniqt konteyner e s grid/flex i pravi horizontalen overflow na telefon */
-  .chat-shell, .chat-wrap, .room-panel, #chatContainer, #roomBox, main {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
-
-  .kur-cert-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 120;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(2, 4, 10, 0.78);
-  }
-  .kur-cert-modal.open { display: flex; }
-  .kur-cert-card {
-    width: 100%;
-    max-width: 420px;
-    padding: 18px;
-    border-radius: 14px;
-    background: #0d1426;
-    border: 1px solid #00e5ff;
-    box-shadow: 0 0 28px rgba(0, 229, 255, 0.25);
-    font-size: 12px;
-    line-height: 1.6;
-  }
-  .kur-cert-card pre {
-    margin: 10px 0 14px;
-    padding: 10px;
-    border-radius: 8px;
-    background: #050812;
-    color: #9efaff;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-</style>
-
-<div class="kur-chat-top" id="kurChatTop">
-  <div class="kur-chat-brand" id="kurChatRoomLabel">ROOM: ADMIN-DASHBOARD</div>
-  <div class="kur-chat-actions">
-    <a class="kur-btn" href="/access.html">STR. 2 / KLYUCH</a>
-    <button type="button" class="kur-btn" id="kurOpenCert">UDOSTOVERENIE</button>
-    <a class="kur-btn kur-btn-danger" href="/">EXIT</a>
-  </div>
-</div>
-
-<div class="kur-cert-modal" id="kurCertModal" aria-hidden="true">
-  <div class="kur-cert-card">
-    <strong>UDOSTOVERENIE ZA VHOD</strong>
-    <pre id="kurCertText"></pre>
-    <div style="display:flex;gap:8px;justify-content:flex-end;">
-      <button type="button" class="kur-btn" id="kurCopyCert">KOPIRAY</button>
-      <button type="button" class="kur-btn kur-btn-danger" id="kurCloseCert">ZATVORI</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(() => {
-  const q = new URLSearchParams(location.search);
-  let saved = {};
-  try { saved = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
-
-  const session = {
-    room: (q.get("room") || saved.room || "ADMIN-DASHBOARD").trim().toUpperCase(),
-    pk: (q.get("pk") || saved.pk || "KUR-B98BB4D6").trim().toUpperCase(),
-    vc: (q.get("vc") || saved.vc || "VERIFIKATION-57ADF2B4").trim().toUpperCase()
-  };
-  sessionStorage.setItem("kuro_session_params", JSON.stringify({ ...session, ts: Date.now() }));
-  window.__KURO_LOCKED_VC = session.vc;
-
-  const lbl = document.getElementById("kurChatRoomLabel");
-  if (lbl) lbl.textContent = "ROOM: " + session.room;
-
-  const modal = document.getElementById("kurCertModal");
-  const certText = document.getElementById("kurCertText");
-  const formatted = [
-    "ROOM: " + session.room,
-    "PERSONAL KEY: " + session.pk,
-    "VERIFICATION CODE: " + session.vc
-  ].join("\n");
-
-  document.getElementById("kurOpenCert")?.addEventListener("click", () => {
-    if (certText) certText.textContent = formatted;
-    modal?.classList.add("open");
-  });
-  document.getElementById("kurCloseCert")?.addEventListener("click", () => {
-    modal?.classList.remove("open");
-  });
-  document.getElementById("kurCopyCert")?.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(formatted); } catch {}
-  });
-  modal?.addEventListener("click", (e) => {
-    if (e.target === modal) modal.classList.remove("open");
-  });
-
-  // Premahvame fixirani dqsni/dolni paneli koito rejat ekrana na Android
-  const scrubOverflow = () => {
-    document.querySelectorAll("*").forEach((el) => {
-      if (el.closest("#kurChatTop") || el.closest("#kurCertModal")) return;
-      const cs = getComputedStyle(el);
-      if (cs.position === "fixed" && (parseFloat(cs.right) === 0 || cs.width === "100vw") && el.offsetWidth > window.innerWidth * 0.92) {
-        if (el.tagName !== "CANVAS") el.style.maxWidth = "100vw";
-      }
-    });
-  };
-  scrubOverflow();
-  window.addEventListener("resize", scrubOverflow);
-})();
-</script>
-
-
-<!-- KUR_COPY_LINK_ONLY -->
-<style>
-  .kur-link-bar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background: rgba(8, 8, 12, 0.92);
-    border-bottom: 1px solid rgba(255, 8, 74, 0.35);
-    backdrop-filter: blur(6px);
-  }
-  .kur-link-input {
-    flex: 1;
-    min-width: 0;
+  .kur-pill {
     padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: #07070b;
-    color: #f8fafc;
-    font: 12px/1.3 monospace;
-  }
-  .kur-link-btn {
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 8, 74, 0.65);
-    background: rgba(255, 8, 74, 0.18);
-    color: #fff;
-    font: 600 12px/1.2 sans-serif;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    background: rgba(14, 24, 44, 0.95);
+    color: #e8fbff;
+    font: 700 11px/1 monospace;
+    text-decoration: none;
     cursor: pointer;
     white-space: nowrap;
   }
-  .kur-link-btn:hover { background: rgba(255, 8, 74, 0.35); }
-</style>
-<div class="kur-link-bar" id="kurLinkBar">
-  <input id="kurRoomLinkInput" class="kur-link-input" type="text" readonly />
-  
-    <span id="kuroCopyFriendStatus" style="font-size:11px;color:#86efac;min-width:68px;"></span>
-  </div>
-</div>
-<script id="KURO_FRIEND_LINK_SCRIPT">
-(function(){
-  const qs = new URLSearchParams(location.search);
-  const room = qs.get("room") || sessionStorage.getItem("kurotofca_room") || "ROOM-01";
-  const tier = qs.get("tier") || (qs.get("mode") === "demo" ? "PUBLIC-20" : (sessionStorage.getItem("kurotofca_tier") || "T1"));
-  const invite = qs.get("invite") || "";
-
-  const shareUrl = new URL(location.href);
-  shareUrl.searchParams.set("room", room);
-  if (invite) shareUrl.searchParams.set("invite", invite);
-
-  const badge = document.getElementById("kuroRoomBadge");
-  const txt   = document.getElementById("kuroFriendLinkText");
-  const btn   = document.getElementById("kuroCopyFriendBtn");
-  const st    = document.getElementById("kuroCopyFriendStatus");
-
-  if (badge) badge.textContent = room + " · " + tier;
-  if (txt)   txt.textContent = shareUrl.toString();
-
-  function fallbackCopy(val) {
-    const ta = document.createElement("textarea");
-    ta.value = val;
-    ta.style.cssText = "position:fixed;left:-9999px;top:0;";
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    try { document.execCommand("copy"); } catch (_) {}
-    document.body.removeChild(ta);
+  .kur-pill-exit {
+    border-color: rgba(255, 23, 79, 0.8);
+    background: rgba(65, 10, 26, 0.92);
   }
-
-  if (btn) {
-    btn.addEventListener("click", async () => {
-      const val = shareUrl.toString();
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(val);
-        } else {
-          fallbackCopy(val);
-        }
-        if (st) st.textContent = "Копирано!";
-      } catch (_) {
-        fallbackCopy(val);
-        if (st) st.textContent = "Копирано!";
-      }
-      setTimeout(() => { if (st) st.textContent = ""; }, 2200);
-    });
+  .kur-chat-center-dock {
+    width: min(880px, 100vw - 20px);
+    margin: 12px auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
-})();
-</script>
-
-<script id="KURO_CHAT_SAFE_GUARD">
-(function(){
-  const qs = new URLSearchParams(location.search);
-  const room = qs.get("room") || sessionStorage.getItem("kurotofca_room") || "ROOM-01";
-  const tier = qs.get("tier") || sessionStorage.getItem("kurotofca_tier") || "T1";
-  sessionStorage.setItem("kurotofca_room", room);
-  sessionStorage.setItem("kurotofca_tier", tier);
-
-  // Spirame nekontroliran auto-redirect nazad kum / pri purvi load
-  const origAssign = location.assign.bind(location);
-  const origReplace = location.replace.bind(location);
-  let allowNav = false;
-  setTimeout(() => { allowNav = true; }, 1200);
-
-  window.addEventListener("error", (e) => {
-    console.warn("[CHAT ERR]", e.message || e);
-    const box = document.getElementById("kuroChatErrBanner") || (() => {
-      const d = document.createElement("div");
-      d.id = "kuroChatErrBanner";
-      d.style.cssText = "position:fixed;left:10px;right:10px;top:10px;z-index:99999;padding:10px;border-radius:8px;background:#450a0a;color:#fecaca;border:1px solid #f87171;font:12px/1.4 monospace;";
-      document.body.appendChild(d);
-      return d;
-    })();
-    box.textContent = "CHAT GUARD: " + (e.message || "runtime error") + " | room=" + room;
-  });
-
-  window.addEventListener("unhandledrejection", (e) => {
-    console.warn("[CHAT PROMISE ERR]", e.reason);
-  });
-
-  // Ako nqkoy star skript vika fetch na lipsvashto API i hvurlq, ne go ostavqme da gasi chata
-  window.__KURO_ROOM__ = room;
-  window.__KURO_TIER__ = tier;
-  window.__kuroAllowNav = () => { allowNav = true; };
-  window.kuroSafeRedirect = (url) => { if (allowNav) origAssign(url); };
-  window.kuroSafeReplace = (url) => { if (allowNav) origReplace(url); };
-})();
-</script>
-
-<script>
-(function() {
-  if (window.__kuroWsHooked) return;
-  window.__kuroWsHooked = true;
-  const OrigWS = window.WebSocket;
-  window.WebSocket = function(url, protocols) {
-    const sock = protocols ? new OrigWS(url, protocols) : new OrigWS(url);
-    window.ws = sock;
-    window.dispatchEvent(new CustomEvent("kuro:ws", { detail: sock }));
-    return sock;
-  };
-  window.WebSocket.prototype = OrigWS.prototype;
-  Object.assign(window.WebSocket, OrigWS);
-})();
-</script>
-
-  <div class="bg-3d-wrap"><div class="bg-3d-card"></div></div>
-
-  <div id="chat">
-    <div id="topBar">
-      <div class="brand">КУР ОТ ОВЦА</div>
-      <div class="top-actions">
-        <input id="nickInput" class="field" value="ADMIRAL" maxlength="20" />
-        <button id="clearBtn">CLEAR</button>
-        <button id="exitBtn">EXIT</button>
-      </div>
-    </div>
-    <div id="adminBar" style="display:none;padding:8px 18px;border-bottom:1px solid rgba(255,8,74,0.45);background:rgba(25,4,14,0.9);font-size:0.75rem;gap:8px;flex-wrap:wrap;align-items:center;"></div>
-    <div id="tsKeyBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid rgba(52,211,153,0.35);background:rgba(6,16,14,0.92);">
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span style="font-size:0.7rem;font-weight:900;letter-spacing:1px;color:#6ef7b8;">🔒 PERSONAL KEY:</span>
-    <code id="tsKeyVal" style="padding:3px 8px;border-radius:6px;background:#090d11;border:1px solid rgba(52,211,153,0.4);color:#fff;font-size:0.78rem;letter-spacing:1px;">GENERATING...</code>
-  </div>
-  <div style="display:flex;gap:6px;">
-    <button id="tsCopyBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #34d399;background:rgba(16,185,129,0.2);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">COPY</button>
-    <button id="tsSaveBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #60a5fa;background:rgba(59,130,246,0.2);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">DOWNLOAD</button>
-  </div>
-</div>
-  <div id="verifBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid rgba(188,82,255,0.4);background:rgba(16,6,26,0.92);">
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span style="font-size:0.72rem;font-weight:900;letter-spacing:1px;color:#e879f9;">VERIFIKATION:</span>
-    <code id="verifCodeVal" style="padding:3px 8px;border-radius:6px;background:#090412;border:1px solid rgba(188,82,255,0.55);color:#fff;font-size:0.8rem;letter-spacing:1.5px;">LOADING...</code>
-    <span style="font-size:0.72rem;color:#cbd5e1;">(samo ti go znaesh — prati go na koito iskash)</span>
-  </div>
-  <div style="display:flex;gap:6px;">
-    <button id="verifCopyBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #c084fc;background:rgba(168,85,247,0.22);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">COPY</button>
-    <button id="verifSaveBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #38bdf8;background:rgba(56,189,248,0.2);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">DOWNLOAD</button>
-    <button id="verifRotateBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #fb7185;background:rgba(244,63,94,0.2);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">NEW CODE</button>
-  </div>
-</div>
-<div id="pin6Bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid rgba(255,8,74,0.45);background:rgba(14,4,18,0.94);">
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span style="font-size:0.72rem;font-weight:900;letter-spacing:1px;color:#ff6b8b;">10-CHAR PIN:</span>
-    <span id="pin6Status" style="font-size:0.78rem;font-weight:800;color:#ffd166;">Формат: 2 цифри + 2 букви + 2 цифри + 2 букви + 2 от W/E/S (напр. 47AB92CDWE)</span>
-  </div>
-  <div style="display:flex;gap:6px;align-items:center;">
-    <input id="pin6Input" inputmode="numeric" pattern="[0-9]{6}" maxlength="10" placeholder="000000" autocomplete="off" style="width:96px;padding:6px 8px;border-radius:8px;border:1px solid #ff084a;background:#090311;color:#fff;font-weight:900;letter-spacing:3px;text-align:center;" />
-    <button id="pin6LinkBtn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid #ff084a;background:rgba(255,8,74,0.28);color:#fff;font-weight:900;cursor:pointer;">LINK 6</button>
-  </div>
-</div>
-  <div id="stream">
-      <div class="skull-layer" aria-hidden="true">
-        <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <pattern id="neonSkulls" width="160" height="160" patternUnits="userSpaceOnUse">
-              <g transform="translate(80,80)" fill="none" stroke-width="2.2">
-                <path d="M-26,-8 C-26,-32 26,-32 26,-8 C26,6 18,14 14,18 L14,32 L-14,32 L-14,18 C-18,14 -26,6 -26,-8 Z"
-                      stroke="#ff1b5b" style="filter:drop-shadow(0 0 6px #ff084a)"/>
-                <circle cx="-10" cy="-6" r="6" stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
-                <circle cx="10" cy="-6" r="6" stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
-                <path d="M0,1 L-4,11 L4,11 Z" stroke="#ff1b5b"/>
-                <path d="M-8,23 L-8,32 M0,23 L0,32 M8,23 L8,32" stroke="#ffffff"/>
-              </g>
-              <g transform="translate(24,26) scale(0.55)" fill="none" stroke-width="2.4">
-                <path d="M-26,-8 C-26,-32 26,-32 26,-8 C26,6 18,14 14,18 L14,32 L-14,32 L-14,18 C-18,14 -26,6 -26,-8 Z"
-                      stroke="#ffffff" style="filter:drop-shadow(0 0 5px #ffffff)"/>
-                <circle cx="-10" cy="-6" r="6" stroke="#ff1b5b"/>
-                <circle cx="10" cy="-6" r="6" stroke="#ff1b5b"/>
-                <path d="M-8,24 L8,24" stroke="#ff1b5b"/>
-              </g>
-            </pattern>
-          </defs>
-          <rect width="800" height="500" fill="url(#neonSkulls)"/>
-        </svg>
-      </div>
-    </div>
-    <div id="dock">
-      <input id="msgInput" class="field" placeholder="Write message..." autocomplete="off" />
-      <button id="sendBtn">SEND</button>
-    </div>
-  </div>
-
-<script>
-  const qsAuth = new URLSearchParams(location.search);
-  const roomCtx = (qsAuth.get("room") || sessionStorage.getItem("kurotofca_room") || "ROOM-01").toUpperCase();
-  const modeCtx = qsAuth.get("mode") || "";
-  const certCtx = qsAuth.get("cert") || "";
-  const passKey = sessionStorage.getItem("kurotofca_key") || (modeCtx === "demo" || certCtx === "1" ? ("GUEST-" + roomCtx) : roomCtx);
-
-  const stream = document.getElementById('stream');
-  const skullLayer = stream.querySelector('.skull-layer');
-  const msgInput = document.getElementById('msgInput');
-  const sendBtn = document.getElementById('sendBtn');
-  const nickInput = document.getElementById('nickInput');
-  const clearBtn = document.getElementById('clearBtn');
-  const exitBtn = document.getElementById('exitBtn');
-
-  let ws;
-  let reconnectTimer = null;
-
-  const esc = (s) => String(s).replace(/[&<>"']/g, m => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[m]));
-
-  function resetStream() {
-    [...stream.children].forEach(el => { if (el !== skullLayer) el.remove(); });
+  .kur-chat-center-dock > * {
+    width: 100%;
+    max-width: 100%;
   }
-  function addNote(text) {
-    const d = document.createElement('div');
-    d.className = 'note';
-    d.textContent = text;
-    stream.appendChild(d);
-    stream.scrollTop = stream.scrollHeight;
-  }
-  function addBubble(data) {
-    const mine = data.user === (nickInput.value.trim() || 'ADMIRAL');
-    const d = document.createElement('div');
-    d.className = 'bubble' + (mine ? ' mine' : '');
-    d.innerHTML = `<div class="who">${esc(data.user)} · ${esc(data.time)}</div><div class="txt">${esc(data.text)}</div>`;
-    stream.appendChild(d);
-    stream.scrollTop = stream.scrollHeight;
-  }
-
-  const adminBar = document.getElementById('adminBar');
-  function renderAdminRooms(rooms) {
-    if (!Array.isArray(rooms)) return;
-    adminBar.style.display = 'flex';
-    adminBar.innerHTML = '<strong style="color:#ff82a8;letter-spacing:1.5px;">ADMIN ROOMS:</strong> ' +
-      rooms.map(r => `<span style="padding:3px 8px;border:1px solid rgba(255,8,74,0.4);border-radius:6px;">${esc(r.label)} [${r.tier}] · ${r.online} online · ${r.messages} msg <button onclick="wipeRoom('${esc(r.id)}')" style="margin-left:4px;cursor:pointer;">WIPE</button></span>`).join('');
-  }
-  window.wipeRoom = (targetRoomId) => {
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'admin_wipe', targetRoomId }));
-  };
-  
-
-  function connect() {
-    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(`${proto}//${location.host}`);
-
-    ws.onopen = () => {
-      ws.send(JSON.stringify({ type: 'auth', pass: passKey, room: roomCtx, mode: modeCtx, user: nickInput.value.trim() || 'ADMIRAL' }));
-    };
-    ws.onclose = () => {
-      clearTimeout(reconnectTimer);
-      reconnectTimer = setTimeout(connect, 2000);
-    };
-    ws.onmessage = (e) => {
-      const data = JSON.parse(e.data);
-      if (data.type === 'auth_ok') {
-        if (data.isAdmin && data.rooms) renderAdminRooms(data.rooms);
-        resetStream();
-        (data.history || []).forEach(addBubble);
-        msgInput.focus();
-      } else if (data.type === 'auth_fail') {
-        console.warn("[CHAT] auth_fail for room", roomCtx);
-        if (!window.__kurAuthFailShown) { window.__kurAuthFailShown = true; if (!window.__kurAuthFailShown) { window.__kurAuthFailShown = true; addNote("AUTH_FAIL: провери ключа или сесията за " + roomCtx); } } 
-      }else if (data.type === 'cleared') {
-        resetStream();
-        addNote('CLEARED');
-      } else if (data.type === 'admin_stats') {
-        renderAdminRooms(data.rooms);
-      } else if (data.type === 'msg') {
-        addBubble(data);
-      }
-    };
-  }
-
-  function sendMsg() {
-    const text = msgInput.value.trim();
-    if (!text || !ws || ws.readyState !== 1) return;
-    ws.send(JSON.stringify({ type: 'msg', text }));
-    msgInput.value = '';
-  }
-
-  sendBtn.onclick = sendMsg;
-  msgInput.onkeydown = (e) => { if (e.key === 'Enter') sendMsg(); };
-  clearBtn.onclick = () => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'clear_all' })); };
-  exitBtn.onclick = () => { sessionStorage.removeItem('kurotofca_key'); location.replace('/'); };
-  nickInput.onchange = () => {
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'nick', user: nickInput.value.trim() || 'ADMIRAL' }));
-  };
-
-  // HUD-HOP-START (samo vizualen indikator, ne e istinski VPN)
-  const relays = ['US-OREGON', 'US-OHIO', 'EU-RELAY'];
-  let hop = 0;
-  const hopEl = document.createElement('span');
-  hopEl.id = 'hopHud';
-  hopEl.title = 'Visual relay HUD (not a real VPN)';
-  hopEl.style.cssText = 'font-size:0.68rem;font-weight:700;letter-spacing:1.4px;color:#ff82a8;padding:6px 10px;border:1px solid rgba(255,8,74,0.45);border-radius:8px;background:rgba(255,8,74,0.1);white-space:nowrap;';
-  document.querySelector('.top-actions')?.prepend(hopEl);
-
-  function tickHop() {
-    hop += 1;
-    const node = relays[hop % relays.length];
-    hopEl.textContent = `HUD HOP #${hop} · ${node}`;
-  }
-  tickHop();
-  setInterval(tickHop, 20000);
-  // HUD-HOP-END
-
-
-  connect();
-</script>
-
-<script>
-(function() {
-  const KEY_STORE = 'kurotofca_personal_secret_v1';
-  const valEl = document.getElementById('tsKeyVal');
-  const copyBtn = document.getElementById('tsCopyBtn');
-  const saveBtn = document.getElementById('tsSaveBtn');
-
-  function makeSecret() {
-    const arr = new Uint8Array(16);
-    crypto.getRandomValues(arr);
-    const hex = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    return 'KUR-' + hex.slice(0, 8) + '-' + hex.slice(8, 16) + '-' + hex.slice(16, 24);
-  }
-
-  let myKey = '';
-  try {
-    myKey = localStorage.getItem(KEY_STORE) || '';
-    if (!myKey) {
-      myKey = makeSecret();
-      localStorage.setItem(KEY_STORE, myKey);
-    }
-  } catch (_) {
-    myKey = makeSecret();
-  }
-
-  if (valEl) valEl.textContent = myKey;
-
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(myKey);
-        copyBtn.textContent = 'COPIED!';
-        setTimeout(() => copyBtn.textContent = 'COPY', 1400);
-      } catch (_) {}
-    });
-  }
-
-  if (saveBtn) {
-    saveBtn.addEventListener('click', () => {
-      const text = [
-        'KUROTOFCA — TOP-SECRET PERSONAL KEY',
-        '===================================',
-        'KEY: ' + myKey,
-        'SAVED: ' + new Date().toISOString(),
-        '',
-        'Този ключ е генериран ЛОКАЛНО на твоето устройство.',
-        'Не се пази на сървъра и не може да бъде видян от администратор.'
-      ].join('\n');
-      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'KUROTOFCA-PERSONAL-KEY.txt';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-  }
-})();
-</script>
-
-
-<script>
-(function() {
-  const STORAGE_KEY = 'kurotofca_room_verif_v1';
-  const valEl = document.getElementById('verifCodeVal');
-  const copyBtn = document.getElementById('verifCopyBtn');
-  const saveBtn = document.getElementById('verifSaveBtn');
-  const rotateBtn = document.getElementById('verifRotateBtn');
-  const code6Input = document.getElementById('code6Input');
-
-  function genVerifCode() {
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const arr = new Uint8Array(6);
-    crypto.getRandomValues(arr);
-    let body = '';
-    for (let i = 0; i < 6; i++) body += alphabet[arr[i] % alphabet.length];
-    return 'VERIFIKATION-' + body;
-  }
-
-  function applyVerif(code, syncInput) {
-    if (valEl) valEl.textContent = code;
-    const short6 = code.replace('VERIFIKATION-', '').slice(0, 6);
-    if (syncInput && code6Input && !code6Input.value.trim()) {
-      code6Input.value = short6;
-    }
-    const sock = window.ws;
-    if (sock && sock.readyState === 1) {
-      sock.send(JSON.stringify({ type: 'set_code6', code6: short6, verifCode: code }));
-    }
-  }
-
-  let verifCode = '';
-  try {
-    verifCode = localStorage.getItem(STORAGE_KEY) || '';
-    if (!verifCode) {
-      verifCode = genVerifCode();
-      localStorage.setItem(STORAGE_KEY, verifCode);
-    }
-  } catch (_) {
-    verifCode = genVerifCode();
-  }
-
-  applyVerif(verifCode, true);
-
-  if (rotateBtn) {
-    rotateBtn.addEventListener('click', () => {
-      verifCode = genVerifCode();
-      try { localStorage.setItem(STORAGE_KEY, verifCode); } catch (_) {}
-      if (code6Input) code6Input.value = verifCode.replace('VERIFIKATION-', '').slice(0, 6);
-      applyVerif(verifCode, false);
-      rotateBtn.textContent = 'UPDATED!';
-      setTimeout(() => rotateBtn.textContent = 'NEW CODE', 1200);
-    });
-  }
-
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(verifCode);
-        copyBtn.textContent = 'COPIED!';
-        setTimeout(() => copyBtn.textContent = 'COPY', 1400);
-      } catch (_) {}
-    });
-  }
-
-  if (saveBtn) {
-    saveBtn.addEventListener('click', () => {
-      const content = [
-        'KUROTOFCA — ROOM VERIFIKATION CODE',
-        '==================================',
-        'CODE: ' + verifCode,
-        'SAVED: ' + new Date().toISOString(),
-        'Prati go samo na choveka, s kogoto iskash da se svurzesh v obiknovenata staq.'
-      ].join('\n');
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'KUROTOFCA-VERIFIKATION.txt';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-  }
-})();
-</script>
-
-
-
-
-
-<script>
-(function() {
-  const pinInp = document.getElementById('pin6Input');
-  const pinBtn = document.getElementById('pin6LinkBtn');
-  const pinSt  = document.getElementById('pin6Status');
-  const nameInp = document.querySelector('input[placeholder*="NAME"], input[value="ADMIRAL"]') || null;
-
-  let pinMatched = false;
-
-  function getSock() {
-    return window.ws && window.ws.readyState === 1 ? window.ws : null;
-  }
-
-  function bindSocket(sock) {
-    if (!sock || sock._kuroBound) return;
-    sock._kuroBound = true;
-    sock.addEventListener('message', (ev) => {
-      let d;
-      try { d = JSON.parse(ev.data); } catch (_) { return; }
-      if (d.type === 'pin6_status' && pinSt) {
-        pinMatched = !!d.matched;
-        if (d.matched) {
-          pinSt.textContent = 'PIN ' + d.pin6 + ' · 2/2 VERIFIKIRANO';
-          pinSt.style.color = '#6ef7b8';
-        } else if (d.error === 'PIN_MUST_BE_6_DIGITS') {
-          pinSt.textContent = 'TRQBVA TOCHNO 6 CIFRI (0-9)';
-          pinSt.style.color = '#ff6b8b';
-        } else {
-          pinSt.textContent = 'PIN ' + (d.pin6 || '------') + ' · ' + (d.count || 0) + '/2 (CHAKA VTORIQ)';
-          pinSt.style.color = '#ffd166';
-        }
-      }
-    });
-  }
-
-  window.addEventListener('kuro:ws', (e) => bindSocket(e.detail));
-  if (window.ws) bindSocket(window.ws);
-
-  function sendPin6() {
-    if (!pinInp) return;
-    const v = pinInp.value.replace(/\D/g, '').slice(0, 6);
-    pinInp.value = v;
-    if (v.length !== 6) {
-      pinMatched = false;
-      if (pinSt) { pinSt.textContent = 'TRQBVA TOCHNO 6 CIFRI (0-9)'; pinSt.style.color = '#ff6b8b'; }
-      return;
-    }
-    const sock = getSock();
-    if (!sock) {
-      if (pinSt) { pinSt.textContent = 'NQMA WS VRUZKA — PREZAREDI'; pinSt.style.color = '#ff6b8b'; }
-      return;
-    }
-    sock.send(JSON.stringify({
-      type: 'set_pin6',
-      pin6: v,
-      user: (nameInp && nameInp.value.trim()) || 'ADMIRAL'
-    }));
-    if (pinSt) { pinSt.textContent = 'PIN ' + v + ' · IZPRATEN, CHAKA 2/2...'; pinSt.style.color = '#ffd166'; }
-  }
-
-  if (pinInp) pinInp.addEventListener('input', () => { pinInp.value = pinInp.value.replace(/\D/g, '').slice(0, 6); });
-  if (pinBtn) pinBtn.addEventListener('click', sendPin6);
-
-  // Ако SEND е блокиран само заради pinMatched, даваме ясен статус вместо тихо да умира
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const txt = (b.textContent || '').trim().toUpperCase();
-    if (txt === 'SEND') {
-      const sock = getSock();
-      if (!sock && pinSt) {
-        pinSt.textContent = 'WS NE E SVURZAN (CHECK CONSOLE)';
-        pinSt.style.color = '#ff6b8b';
-      }
-    }
-  }, true);
-})();
-</script>
-
-
-<script id="kuroBindPairCodes">
-(function() {
-  async function syncPair() {
-    const pass = sessionStorage.getItem("kurotofca_pass") || "";
-    const texts = Array.from(document.querySelectorAll("code, input, span, div")).map((el) => (el.value || el.textContent || "").trim());
-    const pk = texts.find((t) => /^(KUR-|PK-)[A-Z0-9-]{6,}$/i.test(t)) || "";
-    const vk = texts.find((t) => /^VERIFIKATION-[A-Z0-9-]{4,}$/i.test(t)) || "";
-    if (!pk && !vk) return;
-    await fetch("/api/pair/bind", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pass, personalKey: pk, verifCode: vk })
-    }).catch(() => {});
-  }
-
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    const t = (b.textContent || "").trim().toUpperCase();
-    if (t === "COPY" || t === "NEW CODE") {
-      setTimeout(syncPair, 120);
-    }
-  }, true);
-
-  setTimeout(syncPair, 800);
-})();
-</script>
-
-
-<script>
-(function() {
-  const genPin = () => {
-    const d = "0123456789";
-    const l = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-    const s = "WES";
-    const pick = (pool, n) => Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]).join("");
-    return pick(d, 2) + pick(l, 2) + pick(d, 2) + pick(l, 2) + pick(s, 2);
-  };
-
-  function upgradePinInputs() {
-    const inputs = Array.from(document.querySelectorAll("input")).filter((el) => {
-      const ph = (el.placeholder || "").toLowerCase();
-      const id = (el.id || "").toLowerCase();
-      const cls = (el.className || "").toLowerCase();
-      const near = (el.parentElement && el.parentElement.textContent || "").toLowerCase();
-      return el.type === "number" || /pin|link|code6|47ab92cdwe/.test(ph + " " + id + " " + cls) || near.includes("10-char pin") || near.includes("6-digit pin");
-    });
-
-    inputs.forEach((el) => {
-      el.type = "text";
-      el.inputMode = "text";
-      el.autocomplete = "off";
-      el.spellcheck = false;
-      el.removeAttribute("pattern");
-      el.removeAttribute("min");
-      el.removeAttribute("max");
-      el.maxLength = 12;
-      el.style.textTransform = "uppercase";
-      el.style.letterSpacing = "1px";
-      el.style.fontWeight = "800";
-
-      // Премахваме стари listeners чрез клонинг само веднъж
-      if (!el.dataset.kuroPinReady) {
-        el.dataset.kuroPinReady = "1";
-        const clone = el.cloneNode(true);
-        el.replaceWith(clone);
-
-        if (!clone.value || /^\d+$/.test(clone.value.trim()) || clone.value.trim().length < 6) {
-          clone.value = genPin();
-        }
-
-        clone.addEventListener("input", () => {
-          const clean = clone.value.toUpperCase().replace(/[^0-9A-Z_-]/g, "").slice(0, 12);
-          if (clone.value !== clean) clone.value = clean;
-        });
-
-        // Добавяме GEN PIN бутон до полето, ако няма
-        const nextBtn = clone.nextElementSibling;
-        if (!nextBtn || !nextBtn.dataset.kuroGenBtn) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.textContent = "GEN PIN";
-          btn.dataset.kuroGenBtn = "1";
-          btn.style.cssText = "margin-left:6px;padding:6px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0b1324;color:#e0f2fe;font-weight:800;cursor:pointer;";
-          btn.addEventListener("click", () => {
-            clone.value = genPin();
-            clone.dispatchEvent(new Event("input", { bubbles: true }));
-            clone.dispatchEvent(new Event("change", { bubbles: true }));
-          });
-          clone.insertAdjacentElement("afterend", btn);
-        }
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", upgradePinInputs);
-  } else {
-    upgradePinInputs();
-  }
-  setTimeout(upgradePinInputs, 400);
-})();
-</script>
-
-
-<script>
-(function(){
-  const qs = new URLSearchParams(location.search);
-  if (qs.get("mode") !== "demo") return;
-  const inv = qs.get("invite") || sessionStorage.getItem("kurotofca_demo_invite") || "";
-  const bar = document.createElement("div");
-  bar.id = "kuroDemoBanner";
-  bar.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:8px;border:1px solid #f59e0b;background:#2a1905;color:#fde68a;font-size:12px;font-weight:700;";
-  bar.textContent = "ПУБЛИЧЕН ТЕСТ (не е пълна изолация). Код за приятел: " + inv + " — за реална защита ползвай код от Ниво 2 (VAULT-01..14) или Ниво 3 (TOPSEC-01..15).";
-  document.body.prepend(bar);
-})();
-</script>
-
-
-<div id="kuroCertPanel" style="position:fixed;right:14px;bottom:14px;z-index:9999;width:min(360px,92vw);padding:12px;border-radius:10px;border:1px solid #f43f5e;background:rgba(15,8,22,.95);color:#f8fafc;font-family:system-ui,sans-serif;box-shadow:0 0 24px rgba(0,0,0,.65);">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <strong style="font-size:12px;color:#fda4af;">УДОСТОВЕРЕНИЕ ЗА ВХОД</strong>
-    <button id="kuroIssueCertBtn" type="button" style="padding:6px 10px;border-radius:7px;border:0;background:#e11d48;color:#fff;font-weight:800;cursor:pointer;font-size:11px;">
-      ГЕНЕРИРАЙ УДОСТОВЕРЕНИЕ
-    </button>
-  </div>
-  <pre id="kuroCertOut" style="margin:8px 0 0;padding:8px;border-radius:7px;background:#090611;color:#e2e8f0;font-size:11px;white-space:pre-wrap;display:none;"></pre>
-</div>
-<script>
-(function(){
-  const btn = document.getElementById("kuroIssueCertBtn");
-  const out = document.getElementById("kuroCertOut");
-  if (!btn || btn.dataset.bound) return;
-  btn.dataset.bound = "1";
-  btn.addEventListener("click", async () => {
-    const qs = new URLSearchParams(location.search);
-    const roomId = qs.get("room") || sessionStorage.getItem("kurotofca_room") || "ROOM-01";
-    btn.disabled = true;
-    try {
-      const r = await fetch("/api/cert/issue", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomId })
-      });
-      const j = await r.json();
-      if (!r.ok || !j.ok) throw new Error(j.error || "ISSUE_FAIL");
-      const text = [
-        "ROOM: " + j.roomId,
-        "PERSONAL KEY: " + j.personalKey,
-        "VERIFIKATION CODE: " + j.verificationCode,
-        "LINK: " + location.origin + j.joinUrl
-      ].join("\n");
-      out.style.display = "block";
-      out.textContent = text;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-    } catch (e) {
-      out.style.display = "block";
-      out.textContent = "Грешка: " + e.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-})();
-</script>
-
-
-<!-- KUR_MAX_ULTRA_LOCK -->
-<script>
-(() => {
-  const MAX_ULTRA = Object.freeze({
-    quality: "MAX_ULTRA",
-    tier: "MAX_ULTRA",
-    dpr: Math.min(window.devicePixelRatio || 1, 3),
-    shadows: true,
-    bloom: true,
-    particles: "max",
-    fpsCap: 0
-  });
-  window.KUR_QUALITY = MAX_ULTRA;
-  window.setQuality = () => MAX_ULTRA;
-  window.setPerfMode = () => MAX_ULTRA;
-  try {
-    localStorage.setItem("kuro_quality", "MAX_ULTRA");
-    localStorage.setItem("perf_mode", "MAX_ULTRA");
-  } catch {}
-  document.documentElement.dataset.quality = "MAX_ULTRA";
-})();
-</script>
-
-
-<!-- KUR_CENTER_SPIN_V1 -->
-<style>
-  .kur-center-rotor {
+  .kur-code-modal {
     position: fixed;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 12;
-    pointer-events: none;
-    opacity: 0.22;
-    font: 900 28px/1 monospace;
-    letter-spacing: 6px;
-    color: #ff1e56;
-    text-shadow: 0 0 18px rgba(255, 30, 86, 0.85);
-    animation: kurSpinOnly 14s linear infinite;
+    inset: 0;
+    z-index: 130;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(2, 4, 10, 0.78);
   }
-  @keyframes kurSpinOnly {
-    from { transform: translate(-50%, -50%) rotate(0deg); }
-    to   { transform: translate(-50%, -50%) rotate(360deg); }
+  .kur-code-modal.open { display: flex; }
+  .kur-code-box {
+    width: 100%;
+    max-width: 420px;
+    padding: 18px;
+    border-radius: 14px;
+    background: #0c1324;
+    border: 1px solid #00e5ff;
+    color: #e8fbff;
+    font: 12px/1.6 monospace;
   }
-</style>
-<div class="kur-center-rotor" aria-hidden="true">KUR</div>
-
-
-<!-- KUR_CERT_TOP_DOCK_V1 -->
-<style>
-  /* Premestva dolniya cert/verify panel gore v lqvo/centur */
-  [id*="cert" i][class*="box" i],
-  [id*="cert" i][class*="panel" i],
-  [class*="cert-box" i],
-  [class*="cert-card" i],
-  [class*="verify-box" i] {
-    position: fixed !important;
-    top: 46px !important;
-    left: 12px !important;
-    bottom: auto !important;
-    right: auto !important;
-    z-index: 45 !important;
-    max-width: 340px !important;
+  .kur-code-box pre {
+    margin: 10px 0 14px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #050812;
+    color: #8ef9ff;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
-  /* Osvobozhdavame dolniya desen ugul za NEXT / SEND */
-  #dock, .dock, .chat-dock, [class*="next-btn" i], [id*="next" i] {
-    z-index: 60 !important;
+  @media (max-width: 768px) {
+    .kur-top-bar { padding-left: 124px; gap: 5px; }
+    .kur-pill { padding: 6px 7px; font-size: 10px; }
   }
 </style>
+
+<a class="kur-dragon-badge" href="/" title="Начална страница">🐉 KALI DRAGON</a>
+<div class="kur-top-bar" id="kurTopBar">
+  <span class="kur-pill" id="kurRoomPill">ADMIN-DASHBOARD</span>
+  <a class="kur-pill" href="/access.html">СТР. 2</a>
+  <button type="button" class="kur-pill" id="kurCodesBtn">КОДОВЕ</button>
+  <a class="kur-pill kur-pill-exit" href="/">EXIT</a>
+</div>
+
+<div class="kur-code-modal" id="kurCodeModal">
+  <div class="kur-code-box">
+    <strong>УДОСТОВЕРЕНИЕ / КОДОВЕ</strong>
+    <pre id="kurCodePre"></pre>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="kur-pill" id="kurCopyCodes">КОПИРАЙ</button>
+      <button type="button" class="kur-pill kur-pill-exit" id="kurCloseCodes">ЗАТВОРИ</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
-  const moveCertToTop = () => {
-    const all = [...document.querySelectorAll("div, section, aside")];
-    const target = all.find((el) => {
-      if (el.id === "kurLinkBar" || el.closest("#kurLinkBar")) return false;
-      const t = (el.textContent || "").toUpperCase();
-      return t.includes("УДОСТОРЕНИЕ ЗА ВХОД") && t.includes("ГЕНЕРИРАЙ УДОСТОВЕРЕНИЕ");
-    });
-    if (!target || target.dataset.kurMoved) return;
-    target.dataset.kurMoved = "1";
-
-    const bar = document.getElementById("kurLinkBar");
-    if (bar && bar.parentNode) {
-      bar.insertAdjacentElement("afterend", target);
-    }
-    target.style.position = "static";
-    target.style.inset = "auto";
-    target.style.margin = "6px 12px";
-    target.style.maxWidth = "none";
-    target.style.display = "flex";
-    target.style.alignItems = "center";
-    target.style.justifyContent = "space-between";
-    target.style.gap = "10px";
-    target.style.zIndex = "35";
+  const q = new URLSearchParams(location.search);
+  let saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
+  const sess = {
+    room: (q.get("room") || saved.room || "ADMIN-DASHBOARD").trim().toUpperCase(),
+    pk:   (q.get("pk")   || saved.pk   || "KUR-B98BB4D6").trim().toUpperCase(),
+    vc:   (q.get("vc")   || saved.vc   || "VERIFIKATION-57ADF2B4").trim().toUpperCase()
   };
+  sessionStorage.setItem("kuro_session_params", JSON.stringify({ ...sess, ts: Date.now() }));
+  window.__KURO_LOCKED_VC = sess.vc;
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moveCertToTop);
-  else moveCertToTop();
-  setTimeout(moveCertToTop, 400);
+  const pill = document.getElementById("kurRoomPill");
+  if (pill) pill.textContent = sess.room;
+
+  const text = [
+    "ROOM: " + sess.room,
+    "PERSONAL KEY: " + sess.pk,
+    "VERIFICATION CODE: " + sess.vc
+  ].join("\n");
+
+  const modal = document.getElementById("kurCodeModal");
+  const pre = document.getElementById("kurCodePre");
+  document.getElementById("kurCodesBtn")?.addEventListener("click", () => {
+    if (pre) pre.textContent = text;
+    modal?.classList.add("open");
+  });
+  document.getElementById("kurCloseCodes")?.addEventListener("click", () => modal?.classList.remove("open"));
+  document.getElementById("kurCopyCodes")?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); } catch {}
+  });
+  modal?.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+  // Скриваме дублирания ляв GEN PIN блок и центрираме основния чат контейнер
+  document.querySelectorAll("button").forEach((b) => {
+    if ((b.textContent || "").trim() === "GEN PIN" && !b.closest("#kurTopBar")) {
+      const box = b.closest("div");
+      if (box && box.children.length <= 4) box.style.display = "none";
+    }
+  });
+  const chatMain = document.querySelector("#chatContainer, .chat-shell, .chat-wrap, main");
+  if (chatMain && !chatMain.closest(".kur-chat-center-dock")) {
+    chatMain.classList.add("kur-chat-center-dock");
+  }
 })();
 </script>
 
 
-<script src="/js/kuro-chat-layout.js" defer></script>
-<script src="/js/kuro-fullscreen.js" defer></script>
-</body>
-</html>
