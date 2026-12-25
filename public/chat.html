@@ -209,43 +209,7 @@
 </style>
 <div class="kur-link-bar" id="kurLinkBar">
   <input id="kurRoomLinkInput" class="kur-link-input" type="text" readonly />
-  <button id="kurCopyLinkBtn" class="kur-link-btn" type="button">COPY LINK</button>
-</div>
-<script>
-(() => {
-  const inp = document.getElementById("kurRoomLinkInput");
-  const btn = document.getElementById("kurCopyLinkBtn");
-  if (!inp || !btn) return;
-  const sync = () => { inp.value = location.href; };
-  sync();
-  window.addEventListener("popstate", sync);
-  btn.addEventListener("click", async () => {
-    sync();
-    try {
-      await navigator.clipboard.writeText(inp.value);
-    } catch {
-      inp.select();
-      document.execCommand("copy");
-    }
-    const prev = btn.textContent;
-    btn.textContent = "COPIED";
-    setTimeout(() => { btn.textContent = prev; }, 1200);
-  });
-})();
-</script>
-
-
-<div id="kuroVipBanner" style="position:fixed;left:10px;right:10px;top:56px;z-index:9997;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(245,158,11,.7);background:rgba(28,17,8,.92);color:#fef3c7;font:12px/1.35 system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.45);box-sizing:border-box;">
   
-  <a id="kuroVipUpgradeBtn" href="/?focus=vip" style="padding:5px 10px;border-radius:7px;background:#d97706;color:#fff;font-weight:800;text-decoration:none;white-space:nowrap;">
-    ОТКЛЮЧИ VIP / RAM СТАЯ
-  </a>
-</div>
-
-  <div style="display:flex;align-items:center;gap:6px;">
-    <button id="kuroCopyFriendBtn" type="button" style="padding:6px 11px;border-radius:7px;border:0;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap;">
-      КОПИРАЙ ЛИНК ЗА ПРИЯТЕЛ
-    </button>
     <span id="kuroCopyFriendStatus" style="font-size:11px;color:#86efac;min-width:68px;"></span>
   </div>
 </div>
@@ -994,6 +958,61 @@
   }
 </style>
 <div class="kur-center-rotor" aria-hidden="true">KUR</div>
+
+
+<!-- KUR_CERT_TOP_DOCK_V1 -->
+<style>
+  /* Premestva dolniya cert/verify panel gore v lqvo/centur */
+  [id*="cert" i][class*="box" i],
+  [id*="cert" i][class*="panel" i],
+  [class*="cert-box" i],
+  [class*="cert-card" i],
+  [class*="verify-box" i] {
+    position: fixed !important;
+    top: 46px !important;
+    left: 12px !important;
+    bottom: auto !important;
+    right: auto !important;
+    z-index: 45 !important;
+    max-width: 340px !important;
+  }
+  /* Osvobozhdavame dolniya desen ugul za NEXT / SEND */
+  #dock, .dock, .chat-dock, [class*="next-btn" i], [id*="next" i] {
+    z-index: 60 !important;
+  }
+</style>
+<script>
+(() => {
+  const moveCertToTop = () => {
+    const all = [...document.querySelectorAll("div, section, aside")];
+    const target = all.find((el) => {
+      if (el.id === "kurLinkBar" || el.closest("#kurLinkBar")) return false;
+      const t = (el.textContent || "").toUpperCase();
+      return t.includes("УДОСТОРЕНИЕ ЗА ВХОД") && t.includes("ГЕНЕРИРАЙ УДОСТОВЕРЕНИЕ");
+    });
+    if (!target || target.dataset.kurMoved) return;
+    target.dataset.kurMoved = "1";
+
+    const bar = document.getElementById("kurLinkBar");
+    if (bar && bar.parentNode) {
+      bar.insertAdjacentElement("afterend", target);
+    }
+    target.style.position = "static";
+    target.style.inset = "auto";
+    target.style.margin = "6px 12px";
+    target.style.maxWidth = "none";
+    target.style.display = "flex";
+    target.style.alignItems = "center";
+    target.style.justifyContent = "space-between";
+    target.style.gap = "10px";
+    target.style.zIndex = "35";
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moveCertToTop);
+  else moveCertToTop();
+  setTimeout(moveCertToTop, 400);
+})();
+</script>
 
 </body>
 </html>
