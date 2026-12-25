@@ -1765,6 +1765,47 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+
+<!-- KUR_PURGE_GERB_BUTTONS_V1 -->
+<style>
+  .kur-badge-overlay,
+  [data-gerb-btn],
+  [data-free-room],
+  .free-room-btn,
+  .empty-room-btn {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+<script>
+(() => {
+  const kill = () => {
+    document.querySelectorAll("a, button, div, span").forEach((el) => {
+      if (el.closest(".kur-gasmask-hub") || el.classList.contains("kur-emblem-hit")) return;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      const href = (el.getAttribute("href") || "").toLowerCase();
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      const onGerb = rect &&
+        rect.left > window.innerWidth * 0.32 &&
+        rect.right < window.innerWidth * 0.68 &&
+        rect.top > window.innerHeight * 0.36 &&
+        rect.bottom < window.innerHeight * 0.82;
+
+      const isFreeRoom = href.includes("mode=free") || /празнаs*стая|безплатнаs*стая|frees*room|emptys*room/.test(txt);
+      const isBrokenBadge = (el.tagName === "BUTTON" || el.tagName === "A") && onGerb && txt.length <= 28;
+
+      if (isFreeRoom || isBrokenBadge) {
+        el.remove();
+      }
+    });
+  };
+  kill();
+  setTimeout(kill, 400);
+  setTimeout(kill, 1500);
+})();
+</script>
+
 </body>
 </html>
 
