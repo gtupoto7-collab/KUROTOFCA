@@ -213,4 +213,77 @@
   } catch {}
 })();
 
+
+// KUR_ADMIN_REVOKE_RENTAL_UI_V1
+(() => {
+  async function loadActiveRentals() {
+    const payBox = document.getElementById("paymentsData");
+    if (!payBox) return;
+    try {
+      const r = await fetch("/api/rooms/economy", { credentials: "same-origin", cache: "no-store" });
+      if (!r.ok) return;
+      const data = await r.json();
+      const active = (data.items || []).filter((it) => it.rentalActive);
+
+      let host = document.getElementById("kurActiveRentalsWrap");
+      if (!host) {
+        host = document.createElement("div");
+        host.id = "kurActiveRentalsWrap";
+        host.style.marginTop = "14px";
+        payBox.appendChild(host);
+      }
+
+      host.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <strong>АКТИВНИ НАЕМИ (${active.length})</strong>
+        </div>
+        <div id="kurActiveRentalsList" style="display:grid;gap:8px;"></div>
+      `;
+
+      const listEl = document.getElementById("kurActiveRentalsList");
+      if (!active.length) {
+        listEl.innerHTML = '<div style="font-size:12px;opacity:.7;">Няма активни наеми.</div>';
+        return;
+      }
+
+      for (const it of active) {
+        const card = document.createElement("div");
+        card.className = "room";
+        card.style.display = "flex";
+        card.style.justifyContent = "space-between";
+        card.style.alignItems = "center";
+        card.style.flexWrap = "wrap";
+        card.style.gap = "8px";
+
+        const expTxt = it.rentalExpiresAt ? new Date(it.rentalExpiresAt).toLocaleString("bg-BG") : "-";
+        card.innerHTML = `
+          <div>
+            <strong>${it.roomId} (${it.tier})</strong>
+            <div style="font-size:12px;opacity:.85;">Изтича: ${expTxt}</div>
+          </div>
+          <button type="button" class="action-btn" data-revoke-room="${it.roomId}">СПРИ НАЕМ</button>
+        `;
+
+        card.querySelector("[data-revoke-room]")?.addEventListener("click", async () => {
+          const res = await fetch("/api/admin/rentals/revoke", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ roomId: it.roomId })
+          });
+          const out = await res.json();
+          const outBox = document.getElementById("ecoOut");
+          if (outBox) outBox.textContent = JSON.stringify(out, null, 2);
+          loadActiveRentals();
+        });
+
+        listEl.appendChild(card);
+      }
+    } catch {}
+  }
+
+  document.addEventListener("DOMContentLoaded", () => setTimeout(loadActiveRentals, 350));
+  setTimeout(loadActiveRentals, 750);
+})();
+
 })();

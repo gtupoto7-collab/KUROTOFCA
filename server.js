@@ -1275,3 +1275,16 @@ if (fsNode.existsSync(ECONOMY_REG_DIR) && !fsNode.existsSync(ECONOMY_REG_FILE)) 
 } else if (!fsNode.existsSync(ECONOMY_REG_FILE)) {
   saveEconomyRegistry();
 }
+
+
+// KUR_ADMIN_REVOKE_RENTAL_V1
+app.post("/api/admin/rentals/revoke", requireAdminExpress, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const roomId = String((req.body && req.body.roomId) || "").trim().toUpperCase();
+  if (!roomId) {
+    return res.status(400).json({ ok: false, error: "ROOM_ID_REQUIRED" });
+  }
+  const existed = typeof ROOM_RENTALS !== "undefined" ? ROOM_RENTALS.delete(roomId) : false;
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
+  return res.json({ ok: true, roomId, revoked: existed });
+});
