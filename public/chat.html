@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="bg">
 <head>
+
+<!-- KUR_FRESH_QUERY_SYNC_V1 -->
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const freshRoom = qs.get("room");
+  const freshPk = qs.get("pk");
+  const freshVc = qs.get("vc");
+  if (freshRoom && qs.get("fresh") === "1") {
+    try {
+      sessionStorage.removeItem("kurotofca_room");
+      sessionStorage.removeItem("kurotofca_key");
+      sessionStorage.removeItem("kurotofca_tier");
+      sessionStorage.setItem("kurotofca_room", freshRoom.toUpperCase());
+      if (freshPk) sessionStorage.setItem("kurotofca_key", freshPk.toUpperCase());
+      if (freshVc) sessionStorage.setItem("kurotofca_vc", freshVc.toUpperCase());
+    } catch {}
+  }
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>КУР ОТ ОВЦА — CHAT</title>

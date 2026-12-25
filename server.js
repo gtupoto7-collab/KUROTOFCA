@@ -724,6 +724,56 @@ const DEMO_LEASES = new Map(); // token -> { roomId, inviteCode, expiresAt }
 let __kuroPublicCursor = 0;
 const KURO_PUBLIC_ROOMS = Array.from({ length: 20 }, (_, i) => "ROOM-" + String(i + 1).padStart(2, "0"));
 
+
+// KURO_FRESH_ROOM_GEN_V1
+const crypto = require("crypto");
+const KURO_ISSUED_ROOMS = new Map(); // roomId -> { personalKey, verificationCode, invite, createdAt, expiresAt, members: Set, locked: boolean, ownerId: null, daily: Map }
+
+function kuroIssueFreshRoom(mode = "free") {
+  const roomId = "KUR-" + crypto.randomBytes(4).toString("hex").toUpperCase()
+    + "-" + crypto.randomBytes(4).toString("hex").toUpperCase()
+    + "-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+  const personalKey = "KUR-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+  const verificationCode = "VERIFIKATION-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+  const invite = (mode === "demo" ? "DEMO-" : "INV-") + crypto.randomBytes(3).toString("hex").toUpperCase();
+  const now = Date.now();
+  const entry = {
+    roomId,
+    personalKey,
+    verificationCode,
+    invite,
+    mode,
+    createdAt: now,
+    expiresAt: now + 24 * 60 * 60 * 1000,
+    ownerId: null,
+    members: new Set(),
+    locked: false,
+    daily: new Map()
+  };
+  KURO_ISSUED_ROOMS.set(roomId, entry);
+  return entry;
+}
+
+app.post("/api/room/fresh", (req, res) => {
+  const mode = (req.body && req.body.mode) === "demo" ? "demo" : "free";
+  const entry = kuroIssueFreshRoom(mode);
+  const qs = new URLSearchParams({
+    room: entry.roomId,
+    pk: entry.personalKey,
+    vc: entry.verificationCode,
+    invite: entry.invite,
+    fresh: "1"
+  });
+  res.json({
+    ok: true,
+    roomId: entry.roomId,
+    personalKey: entry.personalKey,
+    verificationCode: entry.verificationCode,
+    invite: entry.invite,
+    redirect: "/chat.html?" + qs.toString()
+  });
+});
+
 app.post("/api/demo/spawn", (req, res) => {
   try {
     const idx = (__kuroPublicCursor++) % KURO_PUBLIC_ROOMS.length;
