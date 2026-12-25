@@ -2100,6 +2100,11 @@ app.get("/api/admin/stars/summary", requireAdminExpress, (req, res) => {
   });
 });
 
+app.get("/api/telegram/webhook", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, method: "POST_ONLY", endpoint: "/api/telegram/webhook" });
+});
+
 app.post("/api/telegram/webhook", async (req, res) => {
   if (KUR_TG_WEBHOOK_SECRET) {
     const hdr = String(req.headers["x-telegram-bot-api-secret-token"] || "");
