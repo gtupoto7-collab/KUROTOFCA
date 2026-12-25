@@ -169,69 +169,214 @@
   }
 </style>
 
-<!-- KUR_CHAT_CENTER_MOBILE_V1 -->
-<style>
+<link rel="stylesheet" href="/css/kuro-chat-layout.css">
+<link rel="stylesheet" href="/css/kuro-fullscreen.css">
+</head>
+<body>
+
+<!-- KUR_CHAT_CLEAN_MOBILE_V3 -->
+<style id="kurChatCleanStyle">
+  *, *::before, *::after { box-sizing: border-box; }
   html, body {
+    width: 100%;
+    max-width: 100vw;
     min-height: 100dvh;
     margin: 0;
-    overflow-x: hidden;
+    padding: 0;
+    overflow-x: hidden !important;
+    background: #060811;
+    color: #eef6ff;
+    font-family: "Segoe UI", system-ui, monospace, sans-serif;
   }
-  .chat-shell, .chat-wrap, .room-panel, main, #chatContainer, #roomBox {
+
+  /* Skrivame starite dvosmisleni PIN/banner blokove vutre v chata, za da ne chupqt Android */
+  [data-inner-pin],
+  .gen-pin-row,
+  .pin-generator,
+  .side-key-drawer,
+  .legacy-cert-bar {
+    display: none !important;
+  }
+
+  .kur-chat-top {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: rgba(8, 12, 24, 0.96);
+    border-bottom: 1px solid rgba(0, 229, 255, 0.35);
+    backdrop-filter: blur(8px);
+  }
+  .kur-chat-brand {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #7ef9ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kur-chat-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .kur-btn {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    background: rgba(16, 26, 48, 0.95);
+    color: #e9fbff;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .kur-btn-danger {
+    border-color: rgba(255, 23, 79, 0.75);
+    background: rgba(65, 10, 26, 0.9);
+  }
+
+  .kur-center-stage {
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: calc(100dvh - 54px);
+  }
+
+  .kur-center-stage img,
+  .kur-center-stage canvas,
+  .kur-center-stage video {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Ako originalniqt konteyner e s grid/flex i pravi horizontalen overflow na telefon */
+  .chat-shell, .chat-wrap, .room-panel, #chatContainer, #roomBox, main {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     margin-left: auto !important;
     margin-right: auto !important;
   }
-  .chat-shell, .chat-wrap, #chatContainer {
-    width: min(960px, 100vw - 24px) !important;
-    max-width: 960px !important;
-    min-height: calc(100dvh - 88px);
-    display: flex;
-    flex-direction: column;
+
+  .kur-cert-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    align-items: center;
     justify-content: center;
+    padding: 16px;
+    background: rgba(2, 4, 10, 0.78);
   }
-  @media (max-width: 768px) {
-    .chat-shell, .chat-wrap, #chatContainer {
-      width: calc(100vw - 12px) !important;
-      min-height: calc(100dvh - 76px);
-      padding: 8px !important;
-    }
-    .kur-top-actions {
-      top: 6px !important;
-      right: 6px !important;
-      gap: 4px !important;
-      flex-wrap: wrap;
-      max-width: 72vw;
-    }
-    .kur-hdr-btn {
-      font-size: 9px !important;
-      padding: 5px 7px !important;
-    }
+  .kur-cert-modal.open { display: flex; }
+  .kur-cert-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 18px;
+    border-radius: 14px;
+    background: #0d1426;
+    border: 1px solid #00e5ff;
+    box-shadow: 0 0 28px rgba(0, 229, 255, 0.25);
+    font-size: 12px;
+    line-height: 1.6;
   }
-</style>
-
-
-<!-- KUR_CHAT_MOBILE_POLISH_V2 -->
-<style>
-  body {
-    padding-bottom: env(safe-area-inset-bottom, 12px);
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-  .chat-messages, .messages, #messages, [data-chat-messages] {
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-  .chat-input-row, .composer, #composer, form[data-chat-form] {
-    position: sticky;
-    bottom: 0;
-    z-index: 40;
-    background: rgba(8, 12, 24, 0.94);
-    backdrop-filter: blur(8px);
+  .kur-cert-card pre {
+    margin: 10px 0 14px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #050812;
+    color: #9efaff;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 </style>
 
-</head>
-<body>
+<div class="kur-chat-top" id="kurChatTop">
+  <div class="kur-chat-brand" id="kurChatRoomLabel">ROOM: ADMIN-DASHBOARD</div>
+  <div class="kur-chat-actions">
+    <a class="kur-btn" href="/access.html">STR. 2 / KLYUCH</a>
+    <button type="button" class="kur-btn" id="kurOpenCert">UDOSTOVERENIE</button>
+    <a class="kur-btn kur-btn-danger" href="/">EXIT</a>
+  </div>
+</div>
+
+<div class="kur-cert-modal" id="kurCertModal" aria-hidden="true">
+  <div class="kur-cert-card">
+    <strong>UDOSTOVERENIE ZA VHOD</strong>
+    <pre id="kurCertText"></pre>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="kur-btn" id="kurCopyCert">KOPIRAY</button>
+      <button type="button" class="kur-btn kur-btn-danger" id="kurCloseCert">ZATVORI</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  let saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
+
+  const session = {
+    room: (q.get("room") || saved.room || "ADMIN-DASHBOARD").trim().toUpperCase(),
+    pk: (q.get("pk") || saved.pk || "KUR-B98BB4D6").trim().toUpperCase(),
+    vc: (q.get("vc") || saved.vc || "VERIFIKATION-57ADF2B4").trim().toUpperCase()
+  };
+  sessionStorage.setItem("kuro_session_params", JSON.stringify({ ...session, ts: Date.now() }));
+  window.__KURO_LOCKED_VC = session.vc;
+
+  const lbl = document.getElementById("kurChatRoomLabel");
+  if (lbl) lbl.textContent = "ROOM: " + session.room;
+
+  const modal = document.getElementById("kurCertModal");
+  const certText = document.getElementById("kurCertText");
+  const formatted = [
+    "ROOM: " + session.room,
+    "PERSONAL KEY: " + session.pk,
+    "VERIFICATION CODE: " + session.vc
+  ].join("\n");
+
+  document.getElementById("kurOpenCert")?.addEventListener("click", () => {
+    if (certText) certText.textContent = formatted;
+    modal?.classList.add("open");
+  });
+  document.getElementById("kurCloseCert")?.addEventListener("click", () => {
+    modal?.classList.remove("open");
+  });
+  document.getElementById("kurCopyCert")?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(formatted); } catch {}
+  });
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+
+  // Premahvame fixirani dqsni/dolni paneli koito rejat ekrana na Android
+  const scrubOverflow = () => {
+    document.querySelectorAll("*").forEach((el) => {
+      if (el.closest("#kurChatTop") || el.closest("#kurCertModal")) return;
+      const cs = getComputedStyle(el);
+      if (cs.position === "fixed" && (parseFloat(cs.right) === 0 || cs.width === "100vw") && el.offsetWidth > window.innerWidth * 0.92) {
+        if (el.tagName !== "CANVAS") el.style.maxWidth = "100vw";
+      }
+    });
+  };
+  scrubOverflow();
+  window.addEventListener("resize", scrubOverflow);
+})();
+</script>
+
 
 <!-- KUR_COPY_LINK_ONLY -->
 <style>
@@ -1077,97 +1222,7 @@
 </script>
 
 
-<!-- KUR_CHAT_CLEANUP_V1 -->
-<style>
-  .kur-cert-popover {
-    position: fixed;
-    right: 18px;
-    bottom: 78px;
-    z-index: 80;
-    max-width: 340px;
-    border-radius: 12px;
-  }
-</style>
-<script>
-(() => {
-  let p = {};
-  try { p = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
-  const q = new URLSearchParams(location.search);
-  const room = q.get("room") || p.room;
-  const pk = q.get("pk") || p.pk;
-  const vc = q.get("vc") || p.vc;
-  if (room || pk || vc) {
-    sessionStorage.setItem("kuro_session_params", JSON.stringify({
-      room: room || "ROOM-01",
-      pk: pk || "",
-      vc: vc || "",
-      ts: Date.now()
-    }));
-  }
-  // Скрива страничния дублиращ PIN блок, ако съществува извън основния панел
-  document.querySelectorAll("button, div").forEach((el) => {
-    const txt = (el.textContent || "").trim();
-    if (txt === "GEN PIN" && el.closest("body") && !el.closest("[data-inner-pin]")) {
-      const wrap = el.parentElement;
-      if (wrap && wrap.children.length <= 3 && wrap.getBoundingClientRect().left < window.innerWidth * 0.45) {
-        wrap.style.display = "none";
-      }
-    }
-  });
-})();
-</script>
-
-
-<!-- KUR_CHAT_HEADER_LOCK_V2 -->
-<style>
-  .kur-top-actions {
-    position: fixed;
-    top: 10px;
-    right: 12px;
-    z-index: 90;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .kur-hdr-btn {
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 229, 255, 0.65);
-    background: rgba(10, 16, 30, 0.9);
-    color: #dffaff;
-    font: 700 11px/1 monospace;
-    cursor: pointer;
-  }
-</style>
-<script>
-(() => {
-  let saved = {};
-  try { saved = JSON.parse(sessionStorage.getItem("kuro_session_params") || "{}"); } catch {}
-  if (!saved.vc) return;
-
-  // Пази подадения VERIFIKATION код да не се заменя от стар локален генератор
-  window.__KURO_LOCKED_VC = saved.vc;
-
-  const exitBtn = Array.from(document.querySelectorAll("button,a")).find((el) =>
-    /exit/i.test((el.textContent || "").trim())
-  );
-  if (exitBtn && !document.getElementById("kurHdrCertBtn")) {
-    const certBtn = document.createElement("button");
-    certBtn.id = "kurHdrCertBtn";
-    certBtn.type = "button";
-    certBtn.className = "kur-hdr-btn";
-    certBtn.textContent = "УДОСТОВЕРЕНИЕ ЗА ВХОД";
-    certBtn.onclick = () => {
-      alert(
-        "ROOM: " + (saved.room || "ROOM-01") +
-        "\nPERSONAL KEY: " + (saved.pk || "-") +
-        "\nVERIFICATION CODE: " + saved.vc
-      );
-    };
-    exitBtn.parentElement.insertBefore(certBtn, exitBtn);
-  }
-})();
-</script>
-
+<script src="/js/kuro-chat-layout.js" defer></script>
+<script src="/js/kuro-fullscreen.js" defer></script>
 </body>
 </html>
