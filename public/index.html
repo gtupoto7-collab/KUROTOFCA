@@ -1236,41 +1236,14 @@ document.addEventListener("DOMContentLoaded", () => {
 </style>
 
 <div id="kuroHotspotLayer" aria-label="Интерактивни входове">
-  <button id="kuroHsSkull" class="kuro-hotspot" type="button" aria-label="Единичен ключ">
-    <span class="kuro-hs-tag">ЕДИНИЧЕН КЛЮЧ</span>
-  </button>
-  <button id="kuroHsGas" class="kuro-hotspot" type="button" aria-label="Вход с удостоверение и API">
-    <span class="kuro-hs-tag">ЧАТ + ВЕРИФИКАЦИЯ</span>
-  </button>
-  <button id="kuroHsEmblem" class="kuro-hotspot" type="button" aria-label="Безплатна стая">
-    <span class="kuro-hs-tag">БЕЗПЛАТНА СТАЯ</span>
-  </button>
+  
 </div>
 
 <div id="kuroModalBackdrop" role="dialog" aria-modal="true">
   <div class="kuro-modal-card">
     <div class="kuro-modal-head">
       <div id="kuroModalTitle" class="kuro-modal-title">ВХОД</div>
-      <button id="kuroModalClose" class="kuro-modal-close" type="button">✕</button>
-    </div>
-
-    <form id="kuroModalKeyForm" style="display:none;">
-      <input id="kuroHsKeyInput" class="kuro-modal-input" type="text" autocomplete="off" placeholder="Персонален ключ (ROOM-01..20, VAULT-01..14, TOPSEC-01..15)" />
-      <button class="kuro-modal-submit" type="submit" style="background:#be123c;">ВЕРИФИЦИРАЙ &amp; СТАРТИРАЙ</button>
-    </form>
-
-    <form id="kuroModalCertForm" style="display:none;">
-      <input id="kuroHsCertKey" class="kuro-modal-input" type="text" autocomplete="off" placeholder="PERSONAL KEY (KUR-... / ROOM-01..20 / VAULT-01..14)" />
-      <input id="kuroHsCertCode" class="kuro-modal-input" type="text" autocomplete="off" placeholder="VERIFIKATION CODE / готов акаунт" />
-      <input id="kuroHsCertApi" class="kuro-modal-input" type="password" autocomplete="off" placeholder="API KEY (опционално)" />
-      <button class="kuro-modal-submit" type="submit" style="background:#059669;">ДИРЕКТЕН ВХОД В ЧАТА</button>
-    </form>
-
-    <div id="kuroModalDemoBox" style="display:none;">
-      <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.45;">
-        Създава се свободна стая от пула <strong>ROOM-01..20</strong> за бърз тест и покана на приятел.
-      </div>
-      <button id="kuroHsDemoSubmit" class="kuro-modal-submit" type="button" style="background:#0284c7;">ГЕНЕРИРАЙ БЕЗПЛАТНА СТАЯ &amp; ВЛЕЗ</button>
+      
     </div>
 
     <div id="kuroModalStatus" class="kuro-modal-status"></div>
@@ -1707,6 +1680,47 @@ document.addEventListener("DOMContentLoaded", () => {
       el.style.display = "none";
     }
   });
+})();
+</script>
+
+
+<!-- KUR_PURGE_GERB_BUTTONS_V1 -->
+<style>
+  .kur-badge-overlay,
+  [data-gerb-btn],
+  [data-free-room],
+  .free-room-btn,
+  .empty-room-btn {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+<script>
+(() => {
+  const kill = () => {
+    document.querySelectorAll("a, button, div, span").forEach((el) => {
+      if (el.closest(".kur-gasmask-hub") || el.classList.contains("kur-emblem-hit")) return;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      const href = (el.getAttribute("href") || "").toLowerCase();
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      const onGerb = rect &&
+        rect.left > window.innerWidth * 0.32 &&
+        rect.right < window.innerWidth * 0.68 &&
+        rect.top > window.innerHeight * 0.36 &&
+        rect.bottom < window.innerHeight * 0.82;
+
+      const isFreeRoom = href.includes("mode=free") || /празнаs*стая|безплатнаs*стая|frees*room|emptys*room/.test(txt);
+      const isBrokenBadge = (el.tagName === "BUTTON" || el.tagName === "A") && onGerb && txt.length <= 28;
+
+      if (isFreeRoom || isBrokenBadge) {
+        el.remove();
+      }
+    });
+  };
+  kill();
+  setTimeout(kill, 400);
+  setTimeout(kill, 1500);
 })();
 </script>
 
