@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KUROTOVCA | ADMIN CONTROL CENTER</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">⬡</span>
+      <div>
+        <strong>KUROTOVCA</strong>
+        <small>ADMIN CONTROL CENTER</small>
+      </div>
+    </div>
+
+    <nav class="navigation">
+      <button data-view="dashboard" class="active">◈ Dashboard</button>
+      <button data-view="rooms">▣ Room Manager</button>
+      <button data-view="access">◇ Access Manager</button>
+      <button data-view="payments">€ Payments</button>
+      <button data-view="security">⬡ Security Center</button>
+      <button data-view="design">✦ Design Studio</button>
+      <button data-view="system">◉ System Monitor</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span class="status-dot"></span>
+      <span id="connectionStatus">Не е свързан</span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">RED SOFTWARE TEAM LTD</span>
+        <h1 id="pageTitle">COMMAND DASHBOARD</h1>
+      </div>
+
+      <div class="admin-profile">
+        <span>ADMIRALERROR</span>
+        <button id="refreshBtn" type="button">↻ Обнови</button>
+        <button id="logoutBtn" type="button">Изход</button>
+      </div>
+    </header>
+
+    <div id="notice" class="notice" role="status">
+      Очаква се връзка със защитения административен API.
+    </div>
+
+    <section id="dashboard" class="view active">
+      <div class="stats">
+        <article class="stat-card red">
+          <span>ROOM СТАИ</span>
+          <strong>20</strong>
+          <small>Конфигурирани в плана</small>
+        </article>
+
+        <article class="stat-card purple">
+          <span>VAULT СТАИ</span>
+          <strong>14</strong>
+          <small>Конфигурирани в плана</small>
+        </article>
+
+        <article class="stat-card pink">
+          <span>TOP SECRET</span>
+          <strong>15</strong>
+          <small>Конфигурирани в плана</small>
+        </article>
+
+        <article class="stat-card blue">
+          <span>ПЛАЩАНИЯ</span>
+          <strong id="paymentCount">—</strong>
+          <small>Няма заредени данни</small>
+        </article>
+      </div>
+
+      <div class="panel">
+        <h2>СИСТЕМЕН ПРЕГЛЕД</h2>
+        <p id="systemOverview">
+          Състоянието на сървъра не е проверено.
+        </p>
+      </div>
+    </section>
+
+    <section id="rooms" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>ROOM MANAGER</h2>
+          <span>49 планирани стаи</span>
+        </div>
+
+        <div class="filters">
+          <button data-filter="all" class="selected">ВСИЧКИ</button>
+          <button data-filter="ROOM">LEVEL 1</button>
+          <button data-filter="VAULT">LEVEL 2</button>
+          <button data-filter="TOPSEC">TOP SECRET</button>
+        </div>
+
+        <div id="roomsList" class="rooms-grid"></div>
+      </div>
+    </section>
+
+    <section id="access" class="view">
+      <div class="panel">
+        <h2>ACCESS MANAGER</h2>
+        <p>Управление на ключове и права за достъп.</p>
+        <p class="muted">
+          Издаването и отнемането на ключове изисква защитен API.
+        </p>
+      </div>
+    </section>
+
+    <section id="payments" class="view">
+      <div class="panel">
+        <h2>PAYMENT CENTER</h2>
+        <p>Плащания, абонаменти и закупени стаи.</p>
+        <div id="paymentsData" class="empty-state">
+          Няма заредени потвърдени транзакции.
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="view">
+      <div class="panel">
+        <h2>SECURITY CENTER</h2>
+        <p>Административни сесии, права и журнал на действията.</p>
+        <div class="empty-state">
+          Необходим е защитен административен API.
+        </div>
+      </div>
+    </section>
+
+    <section id="design" class="view">
+      <div class="panel">
+        <h2>DESIGN STUDIO</h2>
+        <p>Визуална конфигурация на административния панел.</p>
+
+        <label for="accentColor">Основен неонов цвят</label>
+        <input type="color" id="accentColor" value="#ff174f">
+
+        <button id="resetTheme" class="action-btn">
+          Възстанови цветовете
+        </button>
+      </div>
+    </section>
+
+    <section id="system" class="view">
+      <div class="panel">
+        <h2>SYSTEM MONITOR</h2>
+        <p id="serverStatus">Сървър: непроверен</p>
+        <p id="lastUpdate">Последна проверка: няма</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>
