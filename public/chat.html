@@ -168,6 +168,46 @@
     cursor: pointer;
   }
 </style>
+
+<!-- KUR_CHAT_CENTER_MOBILE_V1 -->
+<style>
+  html, body {
+    min-height: 100dvh;
+    margin: 0;
+    overflow-x: hidden;
+  }
+  .chat-shell, .chat-wrap, .room-panel, main, #chatContainer, #roomBox {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .chat-shell, .chat-wrap, #chatContainer {
+    width: min(960px, 100vw - 24px) !important;
+    max-width: 960px !important;
+    min-height: calc(100dvh - 88px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  @media (max-width: 768px) {
+    .chat-shell, .chat-wrap, #chatContainer {
+      width: calc(100vw - 12px) !important;
+      min-height: calc(100dvh - 76px);
+      padding: 8px !important;
+    }
+    .kur-top-actions {
+      top: 6px !important;
+      right: 6px !important;
+      gap: 4px !important;
+      flex-wrap: wrap;
+      max-width: 72vw;
+    }
+    .kur-hdr-btn {
+      font-size: 9px !important;
+      padding: 5px 7px !important;
+    }
+  }
+</style>
+
 </head>
 <body>
 
