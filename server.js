@@ -1476,3 +1476,64 @@ function writeEconomyRegistryAtomic(filePath, payload) {
   require("fs").writeFileSync(tmp, JSON.stringify(payload, null, 2), "utf8");
   require("fs").renameSync(tmp, filePath);
 }
+
+
+// KUR_PRO_2CLIENT_GATE_V1
+const KUR_ROOM_PRESENCE = new Map(); // roomId -> Map(clientId -> { lastSeen, role })
+
+function touchPresence(roomId, clientId) {
+  const rid = String(roomId || "").trim().toUpperCase();
+  const cid = String(clientId || "").trim();
+  if (!rid || !cid) return [];
+  const now = Date.now();
+  if (!KUR_ROOM_PRESENCE.has(rid)) KUR_ROOM_PRESENCE.set(rid, new Map());
+  const peers = KUR_ROOM_PRESENCE.get(rid);
+  peers.set(cid, { lastSeen: now });
+  for (const [k, v] of peers.entries()) {
+    if (now - Number(v?.lastSeen || 0) > 25000) peers.delete(k);
+  }
+  return Array.from(peers.keys());
+}
+
+app.post("/api/rooms/presence", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const { room, clientId } = req.body || {};
+  const peers = touchPresence(room, clientId);
+  return res.json({ ok: true, onlineCount: peers.length, peers });
+});
+
+app.get("/api/rooms/session-check", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (typeof purgeExpiredLeases === "function") purgeExpiredLeases();
+  const roomId = String(req.query.room || "").trim().toUpperCase();
+  const key = String(req.query.key || "").trim();
+  const catalogEntry = typeof KUR_ROOM_CATALOG !== "undefined"
+    ? KUR_ROOM_CATALOG.find((x) => x.roomId === roomId)
+    : null;
+  const rental = typeof ROOM_RENTALS !== "undefined" ? ROOM_RENTALS.get(roomId) : null;
+  const owner = typeof ROOM_OWNERSHIP !== "undefined" ? ROOM_OWNERSHIP.get(roomId) : null;
+  const now = Date.now();
+  const rentalActive = Boolean(rental && Number(rental.expiresAt || 0) > now);
+
+  let approvedKeyMatch = false;
+  if (key && typeof ADMIN_PAYMENT_QUEUE !== "undefined") {
+    for (const item of ADMIN_PAYMENT_QUEUE.values()) {
+      if (item && item.approved && String(item.roomId || "").toUpperCase() === roomId && String(item.issuedKey || "") === key) {
+        approvedKeyMatch = true;
+        break;
+      }
+    }
+  }
+
+  return res.json({
+    ok: true,
+    roomId,
+    knownRoom: Boolean(catalogEntry),
+    tier: catalogEntry ? catalogEntry.tier : null,
+    owner: owner || null,
+    rentalActive,
+    rentalExpiresAt: rentalActive ? rental.expiresAt : null,
+    keyProvided: Boolean(key),
+    approvedKeyMatch
+  });
+});

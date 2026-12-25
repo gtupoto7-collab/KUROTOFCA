@@ -1055,3 +1055,61 @@
   setTimeout(inject, 500);
 })();
 </script>
+
+
+<!-- KUR_PRO_2CLIENT_UI_V1 -->
+<script>
+(() => {
+  const qs = new URLSearchParams(window.location.search);
+  const room = (qs.getAll("room").pop() || "ROOM-01").toUpperCase();
+  const key = qs.get("key") || "";
+  const cid = sessionStorage.getItem("kur_ram_client_id") || ("c-" + Math.random().toString(36).slice(2, 10));
+  sessionStorage.setItem("kur_ram_client_id", cid);
+
+  const bar = document.createElement("div");
+  bar.id = "kurProStatusBar";
+  bar.style.cssText = "position:sticky;top:0;z-index:500;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 12px;background:#0b121d;border-bottom:1px solid #22324a;font-size:12px;color:#dbeafe;";
+  bar.innerHTML = '<span id="kurPeerBadge">СТАЯ ' + room + ' · ПРОВЕРКА...</span><span id="kurLeaseBadge"></span>';
+  document.body.prepend(bar);
+
+  async function syncPresence() {
+    try {
+      const r = await fetch("/api/rooms/presence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ room, clientId: cid })
+      });
+      const d = await r.json();
+      const others = Math.max(0, (d.onlineCount || 1) - 1);
+      const peerEl = document.getElementById("kurPeerBadge");
+      if (peerEl) {
+        peerEl.textContent = others > 0
+          ? "СТАЯ " + room + " · ДРУГИЯТ КЛИЕНТ Е ОНЛАЙН (" + others + ")"
+          : "СТАЯ " + room + " · ЧАКАШ 2-РИ КЛИЕНТ";
+      }
+    } catch {}
+  }
+
+  async function checkSession() {
+    try {
+      const r = await fetch("/api/rooms/session-check?room=" + encodeURIComponent(room) + "&key=" + encodeURIComponent(key), { cache: "no-store" });
+      const d = await r.json();
+      const leaseEl = document.getElementById("kurLeaseBadge");
+      if (!leaseEl) return;
+      if (d.rentalActive && d.rentalExpiresAt) {
+        const remMin = Math.max(1, Math.round((d.rentalExpiresAt - Date.now()) / 60000));
+        leaseEl.textContent = "НАЕМ АКТИВЕН · ~" + remMin + " мин (AUTO-WIPE)";
+      } else if (d.owner) {
+        leaseEl.textContent = "СОБСТВЕНОСТ: " + (d.owner.ownerTag || "LOCKED");
+      } else {
+        leaseEl.textContent = d.approvedKeyMatch ? "КЛЮЧ ВАЛИДЕН" : "RAM-ONLY РЕЖИМ";
+      }
+    } catch {}
+  }
+
+  syncPresence();
+  checkSession();
+  setInterval(syncPresence, 8000);
+  setInterval(checkSession, 20000);
+})();
+</script>
