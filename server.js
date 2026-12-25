@@ -960,6 +960,7 @@ app.post("/api/rooms/rent", (req, res) => {
     split
   };
   ROOM_RENTALS.set(id, rental);
+  if (typeof saveEconomyRegistry === "function") saveEconomyRegistry();
   res.json({ ok: true, roomId: id, tier, rental });
 });
 
@@ -1236,6 +1237,15 @@ function loadEconomyRegistry() {
         ADMIN_PAYMENT_QUEUE.set(String(k).toUpperCase(), v);
       }
     }
+    if (raw && typeof raw.rentals === "object" && raw.rentals !== null && typeof ROOM_RENTALS !== "undefined") {
+      ROOM_RENTALS.clear();
+      const now = Date.now();
+      for (const [k, v] of Object.entries(raw.rentals)) {
+        if (v && Number(v.expiresAt || 0) > now) {
+          ROOM_RENTALS.set(String(k).toUpperCase(), v);
+        }
+      }
+    }
   } catch (err) {
     console.error("[economy-registry] load error:", err.message);
   }
@@ -1248,7 +1258,8 @@ function saveEconomyRegistry() {
       version: 1,
       updatedAt: Date.now(),
       ownership: typeof ROOM_OWNERSHIP !== "undefined" ? Object.fromEntries(ROOM_OWNERSHIP.entries()) : {},
-      paymentQueue: typeof ADMIN_PAYMENT_QUEUE !== "undefined" ? Object.fromEntries(ADMIN_PAYMENT_QUEUE.entries()) : {}
+      paymentQueue: typeof ADMIN_PAYMENT_QUEUE !== "undefined" ? Object.fromEntries(ADMIN_PAYMENT_QUEUE.entries()) : {},
+      rentals: typeof ROOM_RENTALS !== "undefined" ? Object.fromEntries(ROOM_RENTALS.entries()) : {}
     };
     const tmpFile = ECONOMY_REG_FILE + ".tmp." + process.pid;
     fsNode.writeFileSync(tmpFile, JSON.stringify(payload, null, 2), "utf8");
